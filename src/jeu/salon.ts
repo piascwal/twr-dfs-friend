@@ -1,0 +1,180 @@
+/* Salon Wi-Fi : créer une partie ou rejoindre une partie du même réseau, puis lancer. */
+import { nettoiePseudo } from '@piascwal/lan-kit';
+import { LISTE_HEROS } from '../donnees/heros';
+import { Hote } from '../reseau/hote';
+import { LienHote, Recherche } from '../reseau/invite';
+import { JOUEURS_MAX, type PlaceSalon } from '../reseau/protocole';
+import { affiche, bouton, el } from '../ui/dom';
+import type { App } from './app';
+
+/** Ce qu'il faut fermer si le joueur revient au titre (recherche ou partie hébergée en cours). */
+let aFermer: (() => void) | null = null;
+
+function retourTitre(app: App): void {
+  aFermer?.();
+  aFermer = null;
+  app.titre();
+}
+
+function cadreSalon(app: App, titre: string, ...contenu: HTMLElement[]): HTMLElement {
+  return el(
+    'div',
+    { class: 'ecran' },
+    el('div', { class: 'titre', style: 'font-size:calc(var(--u)*5)' }, titre),
+    ...contenu,
+    el(
+      'div',
+      { class: 'coin-haut-gauche' },
+      bouton('←', () => retourTitre(app), 'rond', 'Retour'),
+    ),
+  );
+}
+
+function listePlaces(app: App, places: PlaceSalon[]): HTMLElement {
+  return el(
+    'div',
+    { class: 'rangee' },
+    ...places.map((p) => {
+      const portrait = app.ressources.personnages.get(p.heros)?.poses.get('portrait');
+      const carte = el(
+        'div',
+        { class: 'carte-heros', style: `width:calc(var(--u)*12)` },
+        el('span', {}, p.ia ? `🤖 ${p.nom}` : p.nom),
+      );
+      if (portrait) carte.style.backgroundImage = `url("${portrait.src}")`;
+      carte.title = `v${p.version}`;
+      return carte;
+    }),
+  );
+}
+
+const echec = (app: App): void =>
+  affiche(
+    cadreSalon(
+      app,
+      '📶 Wi-Fi introuvable',
+      el(
+        'div',
+        { class: 'rangee' },
+        bouton('Retour', () => app.titre(), 'btn principal'),
+      ),
+    ),
+  );
+
+function nomDuHeros(app: App, heros: string): string {
+  return nettoiePseudo(app.ressources.personnages.get(heros)?.fiche.name ?? heros);
+}
+
+function boutonsHote(app: App, hote: Hote, ia: string): HTMLElement {
+  const place = (): PlaceSalon => ({ nom: nomDuHeros(app, ia), heros: ia, ia: true, version: __VERSION__ });
+  return el(
+    'div',
+    { class: 'rangee' },
+    bouton('🤖 +', () => hote.ajouteIA(place())),
+    bouton('🤖 −', () => hote.retireIA()),
+    bouton(
+      '▶ Lancer',
+      () => {
+        if (hote.places().length < 2) hote.ajouteIA(place());
+        aFermer = null;
+        app.lance(hote.lance(), null);
+      },
+      'btn principal',
+    ),
+  );
+}
+
+async function heberge(app: App, heros: string): Promise<void> {
+  const hote = new Hote({ nom: nomDuHeros(app, heros), heros, ia: false, version: __VERSION__ });
+  const dessine = (): void => {
+    const places = hote.places();
+    const libres = LISTE_HEROS.filter((h) => !places.some((p) => p.heros === h.id));
+    const iaSuivante = libres[Math.floor(Math.random() * libres.length)]?.id ?? 'mat';
+    affiche(
+      cadreSalon(
+        app,
+        `📶 ${places.length} / ${JOUEURS_MAX}`,
+        listePlaces(app, places),
+        boutonsHote(app, hote, iaSuivante),
+      ),
+    );
+  };
+  hote.onChange = dessine;
+  aFermer = () => hote.ferme();
+  affiche(cadreSalon(app, '📶 …'));
+  try {
+    await hote.ouvre();
+    dessine();
+  } catch {
+    hote.ferme();
+    echec(app);
+  }
+}
+
+async function rejoins(app: App, recherche: Recherche, id: string, heros: string): Promise<void> {
+  const annonce = recherche.parties.get(id);
+  if (!annonce) return;
+  affiche(cadreSalon(app, `📶 ${annonce.nom} …`));
+  try {
+    const lien = new LienHote(await recherche.rejoins(annonce, nomDuHeros(app, heros)));
+    recherche.ferme();
+    lien.onSalon = (places) =>
+      affiche(cadreSalon(app, `📶 ${annonce.nom}`, listePlaces(app, places), el('div', {}, '⏳')));
+    aFermer = () => lien.ferme();
+    lien.onDebut = (session) => {
+      aFermer = null;
+      app.lance(session, null);
+    };
+    lien.onPerdu = () => app.titre();
+    lien.salue(nomDuHeros(app, heros), heros);
+  } catch {
+    recherche.ferme();
+    echec(app);
+  }
+}
+
+async function cherche(app: App, heros: string): Promise<void> {
+  const recherche = new Recherche();
+  const dessine = (): void => {
+    const parties = [...recherche.parties.values()].filter((p) => p.joueurs < JOUEURS_MAX);
+    affiche(
+      cadreSalon(
+        app,
+        '📶 Wi-Fi',
+        el(
+          'div',
+          { class: 'rangee', style: 'flex-direction:column' },
+          ...parties.map((p) =>
+            bouton(
+              `▶ ${p.nom}  ${p.joueurs}/${JOUEURS_MAX}  v${p.version}`,
+              () => void rejoins(app, recherche, p.id, heros),
+            ),
+          ),
+          parties.length === 0 ? el('div', { style: 'opacity:.7' }, '⏳') : null,
+        ),
+        bouton(
+          '＋ Créer une partie',
+          () => {
+            recherche.ferme();
+            void heberge(app, heros);
+          },
+          'btn principal',
+        ),
+      ),
+    );
+  };
+  recherche.onChange = dessine;
+  aFermer = () => recherche.ferme();
+  dessine();
+  try {
+    await recherche.ouvre();
+  } catch {
+    recherche.ferme();
+    echec(app);
+  }
+}
+
+/** Entrée du mode Wi-Fi : choix du héros, puis liste des parties du réseau. */
+export function ouvreSalon(app: App): void {
+  app.choixHeros('Continuer', (heros) => void cherche(app, heros));
+}
