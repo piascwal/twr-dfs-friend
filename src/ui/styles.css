@@ -1,0 +1,436 @@
+/* Plein écran sans défilement, gestes du navigateur bloqués, trois paliers de taille. */
+:root {
+  --fond: #1b2a1b;
+  --panneau: rgba(18, 24, 32, 0.88);
+  --clair: #fff8e7;
+  --accent: #ffcf3d;
+  --accent-sombre: #c79a10;
+  --danger: #ff5a5a;
+  --u: min(1vw, 1.8vh);
+  --bouton: max(56px, calc(var(--u) * 7));
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--fond);
+  color: var(--clair);
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
+  touch-action: none;
+  overscroll-behavior: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#jeu {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  image-rendering: pixelated;
+}
+
+#ui {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+#ui > * {
+  pointer-events: auto;
+}
+
+.ecran {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--u) * 2.5);
+  background: radial-gradient(circle at 50% 30%, rgba(60, 30, 90, 0.85), rgba(10, 12, 20, 0.95));
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+}
+
+.ecran.transparent {
+  background: rgba(5, 8, 12, 0.7);
+}
+
+.titre {
+  font-size: calc(var(--u) * 7);
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  text-align: center;
+  line-height: 0.95;
+  text-shadow:
+    0 0.08em 0 #6b2bd9,
+    0 0.16em 0.3em rgba(0, 0, 0, 0.6);
+}
+
+.titre small {
+  display: block;
+  font-size: 0.55em;
+  color: var(--accent);
+}
+
+.rangee {
+  display: flex;
+  gap: calc(var(--u) * 1.5);
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  border: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.btn {
+  min-height: var(--bouton);
+  min-width: calc(var(--bouton) * 2.6);
+  padding: 0 calc(var(--u) * 2.5);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  font-size: calc(var(--u) * 2.6);
+  font-weight: 700;
+  box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.3);
+}
+
+.btn.principal {
+  background: var(--accent);
+  color: #241500;
+}
+
+.btn:active,
+.rond:active {
+  transform: translateY(2px) scale(0.97);
+}
+
+.btn:disabled {
+  opacity: 0.4;
+}
+
+.rond {
+  width: var(--bouton);
+  height: var(--bouton);
+  border-radius: 50%;
+  background: var(--panneau);
+  font-size: calc(var(--bouton) * 0.45);
+  display: grid;
+  place-items: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.coin-haut-gauche {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + 10px);
+  left: calc(env(safe-area-inset-left) + 10px);
+}
+
+.version {
+  position: absolute;
+  right: 12px;
+  bottom: 8px;
+  font-size: 12px;
+  opacity: 0.55;
+}
+
+.bandeau-maj {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  background: var(--panneau);
+  padding: 6px 6px 6px 16px;
+  border-radius: 999px;
+  font-size: 14px;
+}
+
+.bandeau-maj .btn {
+  min-height: 40px;
+  min-width: 0;
+  font-size: 14px;
+}
+
+.panneau {
+  background: var(--panneau);
+  border-radius: calc(var(--u) * 2);
+  padding: calc(var(--u) * 2.5);
+  max-width: 92vw;
+  max-height: 88dvh;
+  overflow: auto;
+}
+
+@media (max-height: 500px) {
+  :root {
+    --u: min(1vw, 2.2vh);
+  }
+}
+
+@media (min-width: 1600px) and (min-height: 900px) {
+  :root {
+    --u: min(0.9vw, 1.6vh);
+  }
+}
+
+/* Choix du héros */
+.grille-heros {
+  display: grid;
+  grid-template-columns: repeat(7, calc(var(--u) * 10));
+  gap: calc(var(--u) * 1);
+}
+
+.carte-heros {
+  aspect-ratio: 1;
+  border-radius: calc(var(--u) * 1.4);
+  background: rgba(255, 255, 255, 0.08) center / cover no-repeat;
+  border: 3px solid transparent;
+  position: relative;
+  overflow: hidden;
+}
+
+.carte-heros span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  font-size: calc(var(--u) * 1.6);
+  font-weight: 800;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.8));
+  padding-top: 1em;
+}
+
+.carte-heros.choisi {
+  border-color: var(--accent);
+  transform: scale(1.06);
+}
+
+.fiche-heros {
+  display: flex;
+  gap: calc(var(--u) * 2);
+  align-items: center;
+  font-size: calc(var(--u) * 2.2);
+}
+
+.fiche-heros b {
+  font-size: 1.4em;
+  color: var(--accent);
+}
+
+.capa {
+  display: inline-flex;
+  gap: 0.4em;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+  padding: 0.2em 0.8em;
+}
+
+.bascule button {
+  min-width: 0;
+}
+
+.bascule button.actif {
+  background: var(--clair);
+  color: #1b1b1b;
+}
+
+/* Réglages */
+.table-commandes {
+  border-collapse: collapse;
+  font-size: calc(var(--u) * 1.8);
+}
+
+.table-commandes td,
+.table-commandes th {
+  padding: 0.3em 0.8em;
+  text-align: left;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.reglage {
+  display: flex;
+  gap: 1em;
+  align-items: center;
+  font-size: calc(var(--u) * 2.2);
+}
+
+input[type='range'] {
+  width: calc(var(--u) * 20);
+  accent-color: var(--accent);
+}
+
+@media (max-height: 500px) {
+  .grille-heros {
+    grid-template-columns: repeat(7, calc(var(--u) * 9));
+  }
+}
+
+/* Pendant la partie */
+.hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.hud > * {
+  pointer-events: auto;
+}
+
+.zone-tactile {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+}
+
+.ressources {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: calc(var(--u) * 2);
+  background: var(--panneau);
+  border-radius: 999px;
+  padding: 0.35em 1.1em;
+  font-size: calc(var(--u) * 2.4);
+  font-weight: 800;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.boutons-haut {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + 10px);
+  left: calc(env(safe-area-inset-left) + 10px);
+  display: flex;
+  gap: 10px;
+}
+
+.capacites {
+  position: absolute;
+  right: calc(env(safe-area-inset-right) + 3vw);
+  bottom: calc(env(safe-area-inset-bottom) + 4vh);
+  display: flex;
+  gap: calc(var(--u) * 2);
+  align-items: flex-end;
+}
+
+.capacites .rond {
+  width: calc(var(--bouton) * 1.35);
+  height: calc(var(--bouton) * 1.35);
+  border: 3px solid rgba(255, 255, 255, 0.5);
+}
+
+.capacites .rond:first-child {
+  margin-bottom: calc(var(--bouton) * 0.9);
+}
+
+.recharge {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+  transform-origin: bottom;
+  pointer-events: none;
+}
+
+.joystick {
+  position: absolute;
+  width: calc(var(--bouton) * 2.2);
+  height: calc(var(--bouton) * 2.2);
+  margin: calc(var(--bouton) * -1.1) 0 0 calc(var(--bouton) * -1.1);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  pointer-events: none;
+}
+
+.joystick i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 44%;
+  height: 44%;
+  margin: -22% 0 0 -22%;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.6);
+}
+
+.village {
+  position: absolute;
+  right: calc(env(safe-area-inset-right) + 10px);
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: calc(var(--u) * 2);
+  min-width: calc(var(--u) * 30);
+}
+
+.village h3 {
+  margin: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.choix-batiment {
+  display: flex;
+  justify-content: space-between;
+  gap: 1em;
+  align-items: center;
+  border-radius: calc(var(--u) * 1.2);
+  background: rgba(255, 255, 255, 0.1);
+  padding: 0.5em 0.9em;
+  min-height: 48px;
+  text-align: left;
+}
+
+.choix-batiment small {
+  opacity: 0.85;
+  white-space: nowrap;
+}
+
+.plan {
+  position: relative;
+  width: calc(var(--u) * 26);
+  height: calc(var(--u) * 26);
+  margin: auto;
+}
+
+.plan button {
+  position: absolute;
+  width: calc(var(--u) * 7);
+  height: calc(var(--u) * 7);
+  margin: calc(var(--u) * -3.5) 0 0 calc(var(--u) * -3.5);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  font-size: calc(var(--u) * 3);
+}
+
+.plan button.libre {
+  border: 2px dashed rgba(255, 255, 255, 0.6);
+}
