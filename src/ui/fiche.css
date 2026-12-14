@@ -20,6 +20,8 @@
 .fiche .fermer {
   position: sticky;
   top: 0;
+  /* au-dessus du texte qui défile dessous, sinon le toucher tombe sur ce texte */
+  z-index: 3;
   align-self: flex-end;
   margin-bottom: -44px;
   width: 40px;
