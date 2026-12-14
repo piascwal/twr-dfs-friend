@@ -6,7 +6,7 @@ import { positionQg, positionsEmplacements } from '../simulation/carte';
 import { batimentSur, herosDe } from '../simulation/etat';
 import type { Etat, Siege, Vec } from '../simulation/types';
 import { trace } from '../ui/icones';
-import { dessineBatiment, sommet } from './batiments';
+import { dessineBatiment, dessineRuine, sommet } from './batiments';
 import {
   creeBrouillard,
   dessineBrouillard,
@@ -26,6 +26,7 @@ import {
 } from './effets';
 import { echellePour, profondeur, tourPour, versEcran, visible, type Camera, type Tour } from './iso';
 import { dessineMinicarte, prepareMinicarte } from './minicarte';
+import { ruinesDe } from './ruines';
 import type { Ressources } from './ressources';
 import { dessineSol, prepareSol } from './sol';
 import { dessineHeros, dessineUnite } from './unites';
@@ -112,6 +113,8 @@ function elements(
   for (const bat of etat.batiments)
     if (bat.siege === siege || estExplore(b, bat.pos))
       ajoute(bat.pos, 10, () => dessineBatiment(ctx, cam, etat, bat, r));
+  for (const ruine of ruinesDe(etat))
+    if (estExplore(b, ruine.pos)) ajoute(ruine.pos, 10, () => dessineRuine(ctx, cam, ruine, r));
   for (const c of etat.camps) if (estExplore(b, c.pos)) ajoute(c.pos, 8, () => dessineCamp(ctx, cam, c, r));
   for (const a of etat.antennes)
     if (estExplore(b, a.pos)) ajoute(a.pos, 8, () => dessineAntenne(ctx, cam, a, r));
