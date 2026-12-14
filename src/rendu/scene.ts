@@ -3,6 +3,7 @@
 import { COULEURS } from '../donnees/equipes';
 import { TAILLE_CARTE } from '../donnees/reglages';
 import { cabaneCamp, positionQg, positionsEmplacements } from '../simulation/carte';
+import { cachePour, HERBES, SCENE_MASCOTTE } from '../simulation/lieux';
 import { batimentSur, herosDe } from '../simulation/etat';
 import type { Etat, Siege, Vec } from '../simulation/types';
 import { trace } from '../ui/icones';
@@ -26,6 +27,7 @@ import {
   dessineProjectile,
 } from './effets';
 import { echellePour, profondeur, tourPour, versEcran, visible, type Camera, type Tour } from './iso';
+import { dessineHerbe, dessinePlante, dessineSceneMascotte } from './jungle';
 import { dessineMinicarte, prepareMinicarte } from './minicarte';
 import { ruinesDe } from './ruines';
 import type { Ressources } from './ressources';
@@ -157,6 +159,12 @@ function elements(
     if (estExplore(b, ruine.pos)) ajoute(ruine.pos, 10, () => dessineRuine(ctx, cam, ruine, r));
   for (const c of etat.camps)
     if (estExplore(b, c.pos)) ajoute(cabaneCamp(c.pos), 8, () => dessineCamp(ctx, cam, c, r));
+  HERBES.forEach((herbe, i) => {
+    if (estExplore(b, herbe.pos)) ajoute(herbe.pos, 5, () => dessineHerbe(ctx, cam, etat, siege, i, r));
+  });
+  for (const p of etat.plantes)
+    if (estExplore(b, p.pos)) ajoute(p.pos, 3, () => dessinePlante(ctx, cam, p, r, t));
+  if (estExplore(b, SCENE_MASCOTTE)) ajoute(SCENE_MASCOTTE, 8, () => dessineSceneMascotte(ctx, cam, etat, r));
   for (const a of etat.antennes)
     if (estExplore(b, a.pos)) ajoute(a.pos, 8, () => dessineAntenne(ctx, cam, a, r));
   for (const c of etat.coffres)
@@ -165,7 +173,8 @@ function elements(
     if (u.camp === siege || estVisible(b, u.pos))
       ajoute(u.pos, 4, () => dessineUnite(ctx, cam, etat, u, r, t));
   for (const h of etat.heros)
-    if (h.siege === siege || estVisible(b, h.pos)) ajoute(h.pos, 4, () => dessineHeros(ctx, cam, h, r, t));
+    if ((h.siege === siege || estVisible(b, h.pos)) && !cachePour(etat, h, siege))
+      ajoute(h.pos, 4, () => dessineHeros(ctx, cam, h, r, t));
   for (const p of etat.projectiles)
     if (estVisible(b, p.pos)) ajoute(p.pos, 2, () => dessineProjectile(ctx, cam, p));
   return liste.sort((a, c) => a.p - c.p);
@@ -184,11 +193,12 @@ function barres(ctx: CanvasRenderingContext2D, cam: Camera, etat: Etat, siege: S
         u.genre === 'boss' ? 6.5 : u.genre === 'chef' ? 4.2 : 2.6,
         u.pv / u.pvMax,
         u.camp === -1 ? '#e0e0e0' : COULEURS[u.camp],
-        u.genre === 'boss' ? 4 : u.genre === 'chef' ? 2.4 : 1.2,
+        u.genre === 'boss' ? 4 : u.genre === 'mascotte' ? 3.6 : u.genre === 'chef' ? 2.4 : 1.2,
       );
   for (const h of etat.heros) {
     if (h.reapparition > 0 || !visible(cam, h.pos, 2) || (h.siege !== siege && !estVisible(b, h.pos)))
       continue;
+    if (cachePour(etat, h, siege)) continue;
     barreDeVie(ctx, cam, h.pos, 3.8, h.pv / h.pvMax, COULEURS[h.siege], 1.8);
     const c = versEcran(cam, h.pos, 3.8);
     ctx.font = `bold ${Math.round(Math.max(10, cam.echelle * 0.45))}px system-ui, sans-serif`;

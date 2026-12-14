@@ -1,10 +1,11 @@
 /* Le héros de chaque joueur : déplacement (le relief, les bâtiments et les cabanes des camps bloquent), frappe automatique,
    soins près du QG, chute et réapparition. Les capacités sont dans capacites.ts. */
-import { HEROS } from '../donnees/reglages';
+import { HEROS, MARAIS } from '../donnees/reglages';
+import { RAYON_SCENE, SCENE_MASCOTTE } from './lieux';
 import { borneCarte, cabaneCamp, distance, positionQg, RAYON_CABANE } from './carte';
 import { decompteEffets, eclat, facteurVitesse, inflige, plusProche, rayonBatiment } from './combat';
 import { statsHeros, type StatsHeros } from './progression';
-import { bloque } from './terrain';
+import { bloque, SOL, solEn } from './terrain';
 import type { Etat, Heros, Vec } from './types';
 
 export function prendPose(h: Heros, pose: string, duree: number): void {
@@ -31,6 +32,11 @@ function libre(etat: Etat, depuis: Vec, p: Vec): boolean {
     const d = distance(p, b.pos);
     if (d < rayonBatiment(b.type) * 0.8 && d <= distance(depuis, b.pos)) return false;
   }
+  if (
+    distance(p, SCENE_MASCOTTE) < RAYON_SCENE &&
+    distance(p, SCENE_MASCOTTE) <= distance(depuis, SCENE_MASCOTTE)
+  )
+    return false;
   for (const c of etat.camps) {
     const cabane = cabaneCamp(c.pos);
     const d = distance(p, cabane);
@@ -53,7 +59,8 @@ export function avanceLibre(etat: Etat, pos: Vec, dx: number, dy: number): Vec {
 function deplace(etat: Etat, h: Heros, s: StatsHeros, dt: number): void {
   const { x, y } = h.direction;
   if (x === 0 && y === 0) return;
-  const pas = s.vitesse * facteurVitesse(h.effets) * dt;
+  const marais = solEn(h.pos.x, h.pos.y) === SOL.marais ? MARAIS.vitesse : 1;
+  const pas = s.vitesse * facteurVitesse(h.effets) * marais * dt;
   h.pos = avanceLibre(etat, h.pos, x * pas, y * pas);
   h.regard = { x, y };
 }

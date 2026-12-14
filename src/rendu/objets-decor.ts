@@ -89,7 +89,7 @@ function contexte(cx: number, cy: number): Contexte | null {
   for (let dy = -1; dy <= 1; dy++)
     for (let dx = -1; dx <= 1; dx++) if (!vert(solDe(cx + dx, cy + dy))) return null;
   for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) autour.add(solDe(cx + dx, cy + dy));
-  if (autour.has(SOL.eau)) return 'eau';
+  if (autour.has(SOL.eau) || autour.has(SOL.mare) || autour.has(SOL.marais)) return 'eau';
   if (autour.has(SOL.place)) return 'place';
   if (autour.has(SOL.route) || autour.has(SOL.pont)) return 'rue';
   return 'nature';

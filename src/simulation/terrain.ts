@@ -1,4 +1,5 @@
-/* Le terrain de la carte, case par case : herbe, avenues, rivière et ponts, places, rochers et arbres.
+/* Le terrain de la carte, case par case : herbe, avenues, rivière et ponts, places, rochers, arbres, mares
+   et marécages.
    Il est fixe (le même à chaque partie, calculé une fois) : rien à transmettre sur le réseau. */
 import { CASE, TAILLE_CARTE } from '../donnees/reglages';
 import { bruit } from './alea';
@@ -14,6 +15,7 @@ import {
   positionsEmplacements,
   troncons,
 } from './carte';
+import { HERBES, LIEUX_PLANTES, MARES, SCENE_MASCOTTE } from './lieux';
 import type { Vec } from './types';
 
 export const SOL = {
@@ -25,6 +27,8 @@ export const SOL = {
   arbre: 5,
   place: 6,
   fleurs: 7,
+  mare: 8,
+  marais: 9,
 } as const;
 export type Sol = (typeof SOL)[keyof typeof SOL];
 
@@ -63,7 +67,20 @@ const LIBRES: readonly { pos: Vec; rayon: number }[] = [
   ...ANTENNES.map((pos) => ({ pos, rayon: 6 })),
   ...POINTS_COLIS.map((pos) => ({ pos, rayon: 3.5 })),
   { pos: CENTRE, rayon: 13 },
+  { pos: SCENE_MASCOTTE, rayon: 7 },
+  ...LIEUX_PLANTES.map((p) => ({ pos: p.pos, rayon: 3 })),
+  ...HERBES.map((h) => ({ pos: h.pos, rayon: h.rayon + 2 })),
+  ...MARES.map((m) => ({ pos: m.pos, rayon: m.marais + 2 })),
 ];
+
+/** Bord de rivière marécageux, loin du centre et par endroits seulement. */
+const RIVE_MARAIS = 2.6;
+function marecage(p: Vec, cx: number, cy: number): boolean {
+  const mare = MARES.find((m) => distance(p, m.pos) < m.marais);
+  if (mare) return true;
+  const rive = Math.abs(p.y - milieuRiviere(p.x)) < DEMI_RIVIERE + RIVE_MARAIS;
+  return rive && Math.abs(p.x - CENTRE.x) > 18 && relief(cx + 40, cy) > 0.5;
+}
 
 const procheRoute = (p: Vec, marge: number): boolean =>
   TRONCONS.some(([a, b]) => distanceSegment(p, a, b) < marge);
@@ -78,7 +95,9 @@ function solDe(cx: number, cy: number): Sol {
   const eau = Math.abs(p.y - milieuRiviere(p.x)) < DEMI_RIVIERE;
   if (route) return eau ? SOL.pont : SOL.route;
   if (eau) return SOL.eau;
+  if (MARES.some((m) => distance(p, m.pos) < m.eau)) return SOL.mare;
   if (EMPLACEMENTS.some((e) => distance(p, e) < 3)) return SOL.herbe;
+  if (marecage(p, cx, cy) && !procheRoute(p, 4)) return SOL.marais;
   const libre = LIBRES.some((l) => distance(p, l.pos) < l.rayon) || procheRoute(p, 5.5);
   if (!libre && relief(cx, cy) > SEUIL_ROCHE) return SOL.roche;
   const h = bruit(cx, cy, 3);
@@ -99,8 +118,8 @@ export function solEn(x: number, y: number): Sol {
   return (TERRAIN[cy * CASES + cx] ?? SOL.roche) as Sol;
 }
 
-/** Les héros ne traversent ni l'eau, ni les rochers, ni les arbres. */
+/** Les héros ne traversent ni l'eau (rivière, mares), ni les rochers, ni les arbres. */
 export function bloque(x: number, y: number): boolean {
   const s = solEn(x, y);
-  return s === SOL.eau || s === SOL.roche || s === SOL.arbre;
+  return s === SOL.eau || s === SOL.mare || s === SOL.roche || s === SOL.arbre;
 }

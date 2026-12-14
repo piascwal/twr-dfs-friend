@@ -126,3 +126,15 @@
   flex-direction: column;
   gap: 6px;
 }
+
+/* boutons compacts de la boutique du QG */
+.fiche .boutique .btn.btn {
+  min-height: 34px;
+  min-width: 96px;
+  padding: 4px 10px;
+  justify-content: center;
+}
+.fiche .boutique .btn.btn,
+.fiche .boutique .btn.btn span {
+  font-size: 12px;
+}

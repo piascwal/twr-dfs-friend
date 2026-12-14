@@ -8,6 +8,7 @@ import { capaciteDe } from '../simulation/capacites';
 import { joueurDe } from '../simulation/etat';
 import { statsHeros, xpPourNiveau } from '../simulation/progression';
 import type { Batiment, Etat, Heros, Siege, TypeBatiment } from '../simulation/types';
+import { blocBoutique, iconeObjet } from './boutique';
 import { icone } from './icones';
 import { htmlAmelioration } from './quartier';
 import { blocAge, blocEntrainement, ongletRecherches } from './quartier-onglets';
@@ -65,7 +66,7 @@ function ceQuIlFait(b: Batiment, mien: boolean): string {
 function gestionBatiment(etat: Etat, b: Batiment): string {
   const j = joueurDe(etat, b.siege);
   if (!j || b.type === 'tour') return '';
-  if (b.type === 'qg') return blocAge(etat, j);
+  if (b.type === 'qg') return blocBoutique(etat, j) + blocAge(etat, j);
   const plus =
     b.type === 'laboratoire'
       ? `<div class="sous-titre">Recherches</div>${ongletRecherches(etat, j)}`
@@ -130,13 +131,13 @@ function talentsEtObjets(h: Heros): string {
   const objets = h.objets
     .map(objetParId)
     .filter((o) => o !== undefined)
-    .map((o) => `<span class="pastille">${icone(o.id)}${o.nom} · ${o.texte}</span>`)
+    .map((o) => `<span class="pastille">${iconeObjet(o.id)}${o.nom} · ${o.texte}</span>`)
     .join('');
   const prochain = PALIERS_TALENTS.find((p) => p > h.niveau);
   return (
     `<div class="sous-titre">Talents</div><div class="pastilles">${talents || '<small>Aucun pour l’instant</small>'}</div>` +
     (prochain ? `<small class="suivant">Prochain talent au niveau ${prochain}</small>` : '') +
-    `<div class="sous-titre">Objets</div><div class="pastilles">${objets || '<small>Trouve-les dans les colis</small>'}</div>`
+    `<div class="sous-titre">Objets</div><div class="pastilles">${objets || '<small>Achète-les à la boutique du QG</small>'}</div>`
   );
 }
 

@@ -194,3 +194,24 @@
   width: 36px;
   height: 36px;
 }
+
+/* Boutique du QG : une ligne par objet (image, nom et effet, bouton) */
+.fiche .boutique .ligne-objet {
+  display: grid;
+  grid-template-columns: 36px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+  border-top: 1px solid rgb(255 255 255 / 8%);
+}
+.fiche .boutique .ligne-objet small {
+  display: block;
+  opacity: 0.8;
+}
+.fiche .boutique .objet-image {
+  width: 32px;
+  height: 32px;
+}
+.fiche .boutique .prix.manque {
+  color: #ff8a8a;
+}

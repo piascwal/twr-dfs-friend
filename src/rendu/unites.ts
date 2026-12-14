@@ -4,6 +4,7 @@
 import { COULEURS } from '../donnees/equipes';
 import { DUREE_FRAPPE } from '../donnees/reglages';
 import { prete, type AnimationPlanche } from '../moteur/sprites';
+import { MASCOTTES_SORTES } from '../simulation/mascottes';
 import type { Etat, Heros, Unite, Vec } from '../simulation/types';
 import { tourneVec, versEcran, type Camera } from './iso';
 import { imageQuartier, quartierDe, type Ressources } from './ressources';
@@ -183,12 +184,27 @@ export function dessineHeros(
   profil(ctx, cam, h.perso, h.pos, TAILLE_HEROS, orientation(cam, h.regard).miroir, r, bond, elan);
 }
 
+const GRANDEURS: Partial<Record<Unite['genre'], number>> = { super: 1.3, boss: 3, mascotte: 2.6, chef: 1.8 };
+
+/** L'image d'une créature neutre : le chef reprend celle du boss, la mascotte a sa planche par sorte. */
+function idNeutre(etat: Etat, u: Unite): string {
+  if (u.genre === 'chef') return 'boss';
+  if (u.genre === 'mascotte') return `mascotte-${MASCOTTES_SORTES[etat.mascotte.sorte]?.id ?? 'flamant'}`;
+  return u.genre;
+}
+
+/** L'image fixe de la mascotte du moment (seulement la sienne, pas celle d'une autre sorte). */
+function imageMascotte(etat: Etat, r: Ressources): HTMLImageElement | null {
+  const img = imageQuartier(r, 'mascotte', etat.mascotte.sorte);
+  return img && (r.quartiers.get('mascotte') ?? [])[etat.mascotte.sorte] === img ? img : null;
+}
+
 function neutre(ctx: CanvasRenderingContext2D, cam: Camera, u: Unite, elan: number): void {
   const sol = versEcran(cam, u.pos);
   const p = { x: sol.x + (u.gauche ? -1 : 1) * elan * cam.echelle * 0.5, y: sol.y };
-  const gros = u.genre === 'boss' || u.genre === 'chef';
-  const e = cam.echelle * (u.genre === 'boss' ? 2.2 : gros ? 1.4 : 0.8);
-  ctx.fillStyle = gros ? '#7d8fa8' : '#8c8478';
+  const gros = u.genre === 'boss' || u.genre === 'chef' || u.genre === 'mascotte';
+  const e = cam.echelle * (u.genre === 'boss' ? 2.2 : u.genre === 'mascotte' ? 1.9 : gros ? 1.4 : 0.8);
+  ctx.fillStyle = u.genre === 'mascotte' ? '#ff8fc0' : gros ? '#7d8fa8' : '#8c8478';
   ctx.beginPath();
   ctx.ellipse(p.x, p.y - e * 0.8, e * 0.7, e * 0.8, 0, 0, Math.PI * 2);
   ctx.fill();
@@ -222,13 +238,13 @@ export function dessineUnite(
   r: Ressources,
   temps: number,
 ): void {
-  const grand = u.genre === 'super' ? 1.3 : u.genre === 'boss' ? 3 : u.genre === 'chef' ? 1.8 : 1;
+  const grand = GRANDEURS[u.genre] ?? 1;
   const gauche = versLaGauche(cam, u);
   ombre(ctx, cam, u.pos, 0.45 * grand);
   if (u.camp !== -1) anneau(ctx, cam, u.pos, 0.5 * grand, COULEURS[u.camp]);
   const perso = u.camp === -1 ? '' : (etat.joueurs.find((j) => j.siege === u.camp)?.heros ?? '');
   // le chef d'une zone de boss reprend le dessin du boss, en plus petit
-  const id = u.camp === -1 ? (u.genre === 'chef' ? 'boss' : u.genre) : `${quartierDe(perso) ?? ''}-recrue`;
+  const id = u.camp === -1 ? idNeutre(etat, u) : `${quartierDe(perso) ?? ''}-recrue`;
   const pied = versEcran(cam, u.pos);
   const taille = (u.camp === -1 ? TAILLE_NEUTRE : TAILLE_RECRUE) * grand * cam.echelle;
   const elan = elanDeFrappe(u.frappe);
@@ -246,7 +262,10 @@ export function dessineUnite(
     return;
   }
   const variante = u.frappe > 0 ? 2 : u.camp === -1 ? 0 : 1;
-  const img = imageQuartier(r, id, u.camp === -1 ? (u.frappe > 0 ? 1 : 0) : variante);
+  const img =
+    u.genre === 'mascotte'
+      ? imageMascotte(etat, r)
+      : imageQuartier(r, id, u.camp === -1 ? (u.frappe > 0 ? 1 : 0) : variante);
   if (img) {
     const l = (taille * img.naturalWidth) / img.naturalHeight / 0.6;
     const h = taille / 0.6;

@@ -13,7 +13,11 @@ import type {
   GenreUnite,
   Heros,
   Joueur,
+  Mascotte,
+  Plante,
   Projectile,
+  Revele,
+  SortePlante,
   Son,
   TypeBatiment,
   Unite,
@@ -32,7 +36,7 @@ const SONS: readonly Son[] = [
   'coffre',
 ];
 const TYPES = Object.keys(BATIMENTS) as TypeBatiment[];
-const GENRES: readonly GenreUnite[] = ['melee', 'distance', 'super', 'bestiole', 'chef', 'boss'];
+const GENRES: readonly GenreUnite[] = ['melee', 'distance', 'super', 'bestiole', 'chef', 'boss', 'mascotte'];
 const ECLATS: readonly Eclat['genre'][] = [
   'impact',
   'explosion',
@@ -45,6 +49,8 @@ const ECLATS: readonly Eclat['genre'][] = [
   'ko',
   'thunes',
   'apparition',
+  'mascotte',
+  'plante',
 ];
 
 const arrondi = (_cle: string, v: unknown): unknown =>
@@ -70,6 +76,7 @@ function joueur(v: unknown): Joueur {
     recherches: liste(x.recherches, (y) => n(y, -1, 1), RECHERCHES.length),
     bonusCamp: n(x.bonusCamp, 0, 600),
     bonusBoss: n(x.bonusBoss, 0, 600),
+    mascottes: liste(x.mascottes, (y) => n(y, 0, 99), 3),
     superRoutes: liste(x.superRoutes, b, 3),
     entrainement: n(x.entrainement, 0, 999),
     tours: n(x.tours, 0, 99),
@@ -199,6 +206,21 @@ const antenne = (v: unknown): Antenne => {
     preneur: siegeOuNul(x.preneur),
   };
 };
+const SORTES_PLANTES: readonly SortePlante[] = ['soin', 'phare', 'petard'];
+const plante = (v: unknown): Plante => {
+  const x = o(v);
+  return {
+    id: n(x.id, 0),
+    pos: vec(x.pos),
+    sorte: parmi(x.sorte, SORTES_PLANTES),
+    repousse: n(x.repousse, 0, 999),
+  };
+};
+const revele = (v: unknown): Revele => {
+  const x = o(v);
+  return { siege: siege(x.siege), pos: vec(x.pos), duree: n(x.duree, 0, 60) };
+};
+const mascotte = (v: unknown): Mascotte => ({ sorte: n(o(v).sorte, 0, 2), retour: n(o(v).retour, 0, 9999) });
 const annonce = (v: unknown): Annonce => ({ texte: s(o(v).texte, 80), pour: siegeOuNul(o(v).pour) });
 
 /** L'état reçu, reconstruit avec seulement des champs connus et bornés, ou null s'il est invalide. */
@@ -221,6 +243,9 @@ export function valideInstantane(v: unknown): Etat | null {
       camps: liste(x.camps, campNeutre, 12),
       coffres: liste(x.coffres, coffre, 8),
       antennes: liste(x.antennes, antenne, 8),
+      mascotte: mascotte(x.mascotte),
+      plantes: liste(x.plantes, plante, 16),
+      reveles: liste(x.reveles, revele, 16),
       gagnant: siegeOuNul(x.gagnant),
       sons: liste(x.sons, (y) => (SONS.includes(y as Son) ? (y as Son) : 'coup')),
       annonces: liste(x.annonces, annonce, 20),

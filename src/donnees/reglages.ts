@@ -43,6 +43,7 @@ export const RECRUES = {
   bestiole: { pv: 420, degats: 22, portee: 1.6, vitesse: 4, cadence: 1.1 },
   chef: { pv: 2000, degats: 50, portee: 2.2, vitesse: 3.5, cadence: 1.3 },
   boss: { pv: 6000, degats: 90, portee: 3.5, vitesse: 3, cadence: 1.6 },
+  mascotte: { pv: 3800, degats: 70, portee: 3, vitesse: 3.2, cadence: 1.4 },
 };
 /** Distance à laquelle une unité repère un ennemi et quitte sa route. */
 export const PORTEE_REPERAGE = 8;
@@ -94,6 +95,7 @@ export const PRIMES = {
   bestiole: { argent: 20, reputation: 2, xp: 70 },
   chef: { argent: 90, reputation: 10, xp: 240 },
   boss: { argent: 200, reputation: 30, xp: 400 },
+  mascotte: { argent: 120, reputation: 15, xp: 300 },
 };
 
 export const NEUTRES = {
@@ -124,3 +126,30 @@ export const DUREE_FRAPPE = 0.35;
 
 /** Effets visuels déclenchés par la simulation : des pièces jaillissent pour une prime d'au moins `piecesMin`. */
 export const EFFETS = { piecesMin: 20 };
+
+/** Mascottes géantes : la première arrive à 5 min, la suivante 2 min 30 après la chute de la précédente. */
+export const MASCOTTES = {
+  premiere: 5 * 60,
+  retour: 150,
+  /** Bonus définitif à l'équipe qui l'abat, cumulable : dégâts (flamant), PV (taureau), vitesse (cigale). */
+  bonus: 0.08,
+};
+
+/** Plantes à cueillir : effet au contact, puis elles repoussent. */
+export const PLANTES = {
+  contact: 1.4,
+  repousse: 60,
+  /** Smoothie : part des PV rendus. Tournesol : rayon et durée de la vue. Cactus : longueur du bond. */
+  soin: 0.3,
+  rayonPhare: 16,
+  dureePhare: 12,
+  bond: 9,
+  etourditPetard: 1,
+  rayonPetard: 3,
+};
+
+/** Boutique : on achète près de son QG ; un objet revendu rapporte la moitié de son prix. */
+export const BOUTIQUE = { rayon: 9, revente: 0.5 };
+
+/** Marécages : les héros y avancent moins vite. */
+export const MARAIS = { vitesse: 0.65 };

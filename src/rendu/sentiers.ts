@@ -60,18 +60,18 @@ function bande(ctx: CanvasRenderingContext2D, demi: number, remplissage: string 
   });
 }
 
-/** La texture voulue si l'image est là, sinon `secours`. */
+/** La texture voulue (ou sa remplaçante), sinon la teinte `secours` sans textures. */
 function texture(ctx: CanvasRenderingContext2D, t: Textures | null, i: number, secours: string) {
-  return t?.[i] ? motif(ctx, t, i) : secours;
+  return t ? motif(ctx, t, i) : secours;
 }
 
 /** Les sentiers : sous-bois fondu sur les bords (plusieurs passes de plus en plus étroites) puis terre battue. */
 export function sentiers(ctx: CanvasRenderingContext2D, t: Textures | null): void {
-  const sousBois = texture(ctx, t, TEXTURE.sousBois, TEINTES.sousBois);
+  const sousBois = t?.[TEXTURE.sousBois] ? motif(ctx, t, TEXTURE.sousBois) : TEINTES.sousBois;
   ctx.save();
+  // sans sa texture, le sous-bois est une ombre verte
   ctx.globalAlpha = t?.[TEXTURE.sousBois] ? 0.35 : 0.4;
   for (const part of [1, 0.66, 0.33]) bande(ctx, DEMI_ROUTE + SOUS_BOIS * part, sousBois);
   ctx.restore();
-  const terre = t?.[TEXTURE.sentier] ? TEXTURE.sentier : TEXTURE.terre;
-  bande(ctx, DEMI_ROUTE, texture(ctx, t, terre, TEINTES.terre));
+  bande(ctx, DEMI_ROUTE, texture(ctx, t, TEXTURE.sentier, TEINTES.terre));
 }

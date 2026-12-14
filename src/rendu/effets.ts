@@ -19,6 +19,8 @@ const IMAGES_ECLATS: Record<Eclat['genre'], string> = {
   ko: 'effet-ko',
   thunes: 'effet-thunes',
   apparition: 'effet-apparition',
+  mascotte: 'effet-mascotte',
+  plante: 'effet-plante',
 };
 
 /** Dessin de secours (sans image dans la banque) pour les effets apparus après les premiers. */
@@ -34,10 +36,19 @@ const SECOURS: Record<Eclat['genre'], Eclat['genre']> = {
   ko: 'impact',
   thunes: 'niveau',
   apparition: 'soin',
+  mascotte: 'niveau',
+  plante: 'explosion',
 };
 
 /** Effets posés au sol (leur image monte depuis leur pied) ; les autres sont centrés. */
-const AU_SOL: readonly Eclat['genre'][] = ['poussiere', 'chantier', 'effondrement', 'apparition', 'thunes'];
+const AU_SOL: readonly Eclat['genre'][] = [
+  'poussiere',
+  'chantier',
+  'effondrement',
+  'apparition',
+  'thunes',
+  'mascotte',
+];
 
 export function dessineProjectile(ctx: CanvasRenderingContext2D, cam: Camera, p: Projectile): void {
   const c = versEcran(cam, p.pos, 1.2);

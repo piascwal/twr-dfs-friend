@@ -2,10 +2,13 @@
    C'est la seule fonction que l'hôte (ou le jeu solo) appelle pour faire vivre la partie. */
 import { HEROS } from '../donnees/reglages';
 import { lanceCapacite } from './capacites';
+import { achete, vend } from './boutique';
 import { ameliore, avanceAge, construit, entraine, produit, recherche } from './economie';
 import { herosDe } from './etat';
 import { agitLesHeros } from './heros';
+import { agitMascotte } from './mascottes';
 import { agitNeutres } from './neutres';
+import { agitPlantes } from './plantes';
 import { choisitTalent, gagneXp } from './progression';
 import { retireLesMorts } from './recompenses';
 import { avanceProjectiles, tirsDesBatiments } from './tirs';
@@ -45,6 +48,12 @@ export function appliqueCommande(etat: Etat, c: Commande): void {
     case 'recherche':
       recherche(etat, c.siege, c.paire, c.choix);
       break;
+    case 'achete':
+      achete(etat, c.siege, c.objet);
+      break;
+    case 'vend':
+      vend(etat, c.siege, c.objet);
+      break;
   }
 }
 
@@ -73,7 +82,9 @@ export function pas(etat: Etat, commandes: readonly Commande[], dt: number): voi
   produit(etat, dt);
   decompteVague(etat, dt);
   agitNeutres(etat, dt);
+  agitMascotte(etat, dt);
   agitLesHeros(etat, dt);
+  agitPlantes(etat, dt);
   xpPassive(etat, dt);
   agitUnites(etat, dt);
   tirsDesBatiments(etat, dt);

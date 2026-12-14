@@ -233,15 +233,47 @@ export interface Objet {
   id: string;
   nom: string;
   texte: string;
+  /** Prix en argent à la boutique du QG. */
+  prix: number;
   bonus: Partial<Bonus>;
 }
 
+/** Objets du héros, dans l'ordre des images de la banque (quartiers/objets-boutique). */
 export const OBJETS: readonly Objet[] = [
-  { id: 'baskets', nom: 'Baskets', texte: 'Vitesse +20 %', bonus: { herosVitesse: 0.2 } },
-  { id: 'gants', nom: 'Gants', texte: 'Dégâts +20 %', bonus: { herosDegats: 0.2 } },
-  { id: 'casque', nom: 'Casque', texte: 'PV +20 %', bonus: { herosPv: 0.2 } },
-  { id: 'montre', nom: 'Montre', texte: 'Recharges −15 %', bonus: { herosRecharge: 0.15 } },
-  { id: 'gourde', nom: 'Gourde', texte: 'Régénère 1,5 % PV/s', bonus: { herosRegen: 0.015 } },
+  { id: 'baskets', nom: 'Baskets', texte: 'Vitesse +20 %', prix: 300, bonus: { herosVitesse: 0.2 } },
+  { id: 'gants', nom: 'Gants', texte: 'Dégâts +20 %', prix: 400, bonus: { herosDegats: 0.2 } },
+  { id: 'casque', nom: 'Casque', texte: 'PV +20 %', prix: 350, bonus: { herosPv: 0.2 } },
+  { id: 'montre', nom: 'Montre', texte: 'Recharges −15 %', prix: 400, bonus: { herosRecharge: 0.15 } },
+  { id: 'gourde', nom: 'Gourde', texte: 'Régénère 1,5 % PV/s', prix: 300, bonus: { herosRegen: 0.015 } },
+  {
+    id: 'sono',
+    nom: 'Sono portable',
+    texte: 'Recrues : dégâts +15 %',
+    prix: 450,
+    bonus: { recruesDegats: 0.15 },
+  },
+  {
+    id: 'megaphone',
+    nom: 'Mégaphone',
+    texte: 'Contre les bâtiments +40 %',
+    prix: 400,
+    bonus: { herosContreBatiments: 0.4 },
+  },
+  { id: 'banane', nom: 'Sac banane', texte: '+1,5 argent/s', prix: 350, bonus: { argentFixe: 1.5 } },
+  {
+    id: 'lunettes',
+    nom: 'Lunettes de soleil',
+    texte: 'Vol de vie 12 %',
+    prix: 450,
+    bonus: { herosVol: 0.12 },
+  },
+  {
+    id: 'trottinette',
+    nom: 'Trottinette',
+    texte: 'Réapparition −30 %',
+    prix: 300,
+    bonus: { reapparition: 0.3 },
+  },
 ];
 export const OBJETS_MAX = 3;
 

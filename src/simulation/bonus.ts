@@ -1,8 +1,8 @@
-/* Bonus en vigueur pour un joueur et son héros : recherches choisies, monument, camps et boss libérés,
+/* Bonus en vigueur pour un joueur et son héros : recherches choisies, monument, camps, boss et mascottes battus,
    talents et objets du héros. Recalculés à la demande (peu d'entrées, rien à garder en mémoire). */
 import { bonusMonument } from '../donnees/batiments';
 import { BONUS_NUL, OBJETS, RECHERCHES, TALENTS, cumule, type Bonus } from '../donnees/progression';
-import { NEUTRES } from '../donnees/reglages';
+import { MASCOTTES, NEUTRES } from '../donnees/reglages';
 import type { Etat, Heros, Joueur, Siege } from './types';
 
 /** Bonus du quartier : recherches, monuments, camp neutre et boss. */
@@ -18,6 +18,15 @@ export function bonusJoueur(etat: Etat, j: Joueur | undefined): Bonus {
   if (j.bonusCamp > 0)
     liste.push({ recruesDegats: NEUTRES.bonusCamp, herosDegats: NEUTRES.bonusCamp, recruesVitesse: 0.1 });
   if (j.bonusBoss > 0) liste.push({ recruesDegats: NEUTRES.bonusBoss, recruesPv: NEUTRES.bonusBoss });
+  const [flamants = 0, taureaux = 0, cigales = 0] = j.mascottes.map((n) => n * MASCOTTES.bonus);
+  liste.push({
+    herosDegats: flamants,
+    recruesDegats: flamants,
+    herosPv: taureaux,
+    recruesPv: taureaux,
+    herosVitesse: cigales,
+    recruesVitesse: cigales,
+  });
   return cumule(liste);
 }
 

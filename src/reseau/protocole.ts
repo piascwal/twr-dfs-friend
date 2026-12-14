@@ -2,13 +2,13 @@
    Tout ce qui arrive du réseau est suspect : chaque message est vérifié et borné. */
 import { TEXTE_SUR, type AppLan } from '@piascwal/lan-kit';
 import { LISTE_HEROS } from '../donnees/heros';
-import { CHOIX_PAR_PALIER, RECHERCHES, PALIERS_TALENTS } from '../donnees/progression';
+import { CHOIX_PAR_PALIER, OBJETS, RECHERCHES, PALIERS_TALENTS } from '../donnees/progression';
 import { NB_EMPLACEMENTS } from '../simulation/carte';
 import { CONSTRUCTIBLES } from '../donnees/batiments';
 import type { Commande, Siege, TypeBatiment } from '../simulation/types';
 
 /** Augmenter `version` à chaque changement de protocole : deux versions différentes ne se voient pas. */
-export const APP: AppLan = { id: 'twr-dfs-friend', version: 5 };
+export const APP: AppLan = { id: 'twr-dfs-friend', version: 6 };
 export const JOUEURS_MAX = 4;
 
 export interface ContenuAnnonce {
@@ -66,6 +66,8 @@ export function valideCommande(o: unknown, siege: Siege): Commande | null {
   if (c.type === 'capacite' && (c.numero === 0 || c.numero === 1 || c.numero === 2))
     return { type: 'capacite', siege, numero: c.numero };
   if (c.type === 'age' || c.type === 'entraine') return { type: c.type, siege };
+  if ((c.type === 'achete' || c.type === 'vend') && OBJETS.some((x) => x.id === c.objet))
+    return { type: c.type, siege, objet: String(c.objet) };
   return valideCommandeChoix(c, siege) ?? valideCommandeEmplacement(c, siege);
 }
 
