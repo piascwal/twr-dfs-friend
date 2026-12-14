@@ -2,6 +2,7 @@
    un volume isométrique aux couleurs du quartier, avec l'icône de sa fonction sur le toit. */
 import { BATIMENTS } from '../donnees/batiments';
 import { COULEURS } from '../donnees/equipes';
+import { TOURS } from '../donnees/reglages';
 import type { Batiment, Etat } from '../simulation/types';
 import { trace } from '../ui/icones';
 import { decale, versEcran, type Camera } from './iso';
@@ -23,6 +24,12 @@ const PALETTES: Record<string, Palette> = {
 const PALETTE_NEUTRE: Palette = { toit: '#8e7cc3', mur: '#e8dcc8' };
 
 const COTE = { grand: 6.4, moyen: 4.4, petit: 3 };
+const COTE_TOUR = 3.2;
+const COTE_TOUR_INTERIEURE = 4;
+/** Variantes des tours dans la banque : intacte, endommagée, détruite. */
+const TOUR_ABIMEE = 1;
+const TOUR_DETRUITE = 2;
+const SEUIL_ABIMEE = 0.5;
 
 function assombrit(hex: string, f: number): string {
   const n = parseInt(hex.slice(1), 16);
@@ -31,13 +38,28 @@ function assombrit(hex: string, f: number): string {
 }
 
 function hauteurDe(b: Batiment): number {
-  if (b.type === 'tour') return 4.4;
+  if (b.type === 'tour') return interieure(b) ? 5.6 : 4.4;
   if (b.type === 'qg') return 2.6 + b.niveau * 0.6;
   if (b.type === 'tour-de-garde' || b.type === 'stand-de-tir') return 4;
   return 2.4 + b.niveau * 0.25;
 }
 
-const coteDe = (b: Batiment): number => (b.type === 'tour' ? 2.8 : COTE[BATIMENTS[b.type].taille]);
+/** La tour la plus proche du QG est la tour intérieure (plus grosse) ; les autres sont des tours d'avenue. */
+const interieure = (b: Batiment): boolean =>
+  TOURS.distances.length > 1 && b.rang === TOURS.distances.length - 1;
+
+/** Côté de la dalle, en mètres ; les tours d'avenue gardent la même empreinte que dans la simulation. */
+function coteDe(b: Batiment): number {
+  if (b.type !== 'tour') return COTE[BATIMENTS[b.type].taille];
+  return interieure(b) ? COTE_TOUR_INTERIEURE : COTE_TOUR;
+}
+
+/** Image de la banque : celle du quartier du héros, ou la tour d'avenue / intérieure. */
+function idImage(b: Batiment, heros: string): string | null {
+  if (b.type === 'tour') return interieure(b) ? 'tour-interieure' : 'tour-avenue';
+  const quartier = quartierDe(heros);
+  return quartier ? `${quartier}-${b.type}` : null;
+}
 
 function boite(
   ctx: CanvasRenderingContext2D,
@@ -103,7 +125,7 @@ function tour(ctx: CanvasRenderingContext2D, cam: Camera, b: Batiment, h: number
 
 function varianteImage(b: Batiment): number {
   if (b.type === 'qg') return b.niveau - 1;
-  if (b.type === 'tour') return b.pv > b.pvMax * 0.6 ? 0 : 1;
+  if (b.type === 'tour') return b.pv > b.pvMax * SEUIL_ABIMEE ? 0 : TOUR_ABIMEE;
   return b.niveau - 1; // une image par niveau (1 à 5)
 }
 
@@ -113,10 +135,10 @@ function image(
   b: Batiment,
   heros: string,
   r: Ressources,
+  variante = varianteImage(b),
 ): boolean {
-  const quartier = quartierDe(heros);
-  const id = b.type === 'tour' ? 'tour-avenue' : quartier ? `${quartier}-${b.type}` : null;
-  const img = id ? imageQuartier(r, id, varianteImage(b)) : null;
+  const id = idImage(b, heros);
+  const img = id ? imageQuartier(r, id, variante) : null;
   if (!img) return false;
   const cote = coteDe(b);
   // l'atelier recadre l'image sur le sujet : la dalle en occupe toute la largeur, sa pointe basse est en bas
@@ -156,8 +178,16 @@ export function dessineBatiment(
       enseigne(ctx, cam, b, b.type === 'qg' ? h + b.niveau * 0.8 : h, cote);
     }
   }
-  if (b.type !== 'tour') fanion(ctx, cam, b, cote, b.type === 'qg' ? h : h * 0.6);
+  // le fanion porte la couleur de l'équipe, y compris sur les tours (images grises neutres)
+  if (b.type === 'tour') fanion(ctx, cam, b, 0, h);
+  else fanion(ctx, cam, b, cote, b.type === 'qg' ? h : h * 0.6);
 }
 
 /** Hauteur du haut du bâtiment, en mètres (pour poser sa barre de vie). */
 export const sommet = (b: Batiment): number => hauteurDe(b) + 0 + 1;
+
+/** Gravats d'une tour tombée, quand la banque a l'image « Détruite ». */
+export function dessineRuine(ctx: CanvasRenderingContext2D, cam: Camera, b: Batiment, r: Ressources): void {
+  const id = idImage(b, '');
+  if (id && (r.quartiers.get(id)?.length ?? 0) > TOUR_DETRUITE) image(ctx, cam, b, '', r, TOUR_DETRUITE);
+}
