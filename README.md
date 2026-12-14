@@ -13,6 +13,9 @@ ou en multijoueur sur le même Wi-Fi grâce à [lan-kit](https://github.com/pias
 
 - **Ressources** : matériaux, argent et réputation. Le QG en produit un peu, l'atelier, le commerce et le
   monument davantage ; les recrues adverses abattues rapportent argent et réputation.
+- **Fiches** : toucher un bâtiment ouvre sa fiche (rôle, niveau, ce qu'il fait, PV), le portrait celle du
+  héros (caractéristiques, capacités, talents, objets). La minicarte se touche pour regarder ailleurs ; le
+  portrait (ou Espace, ou un déplacement) ramène la vue sur le héros.
 - **Quartier** : 9 emplacements autour du QG. Atelier, commerce, vestiaire (recrues), tour de garde, puis
   stand de tir et laboratoire (âge 2), monument (âge 3). Le niveau maximal d'un bâtiment dépend de l'âge.
 - **Âges** (1 à 4) et **recherches** par paires : prendre l'une ferme l'autre, chaque joueur suit sa voie.
@@ -50,7 +53,7 @@ pour récupérer de nouvelles images de la banque.
 | `src/simulation/` | Règles pures et testées : état, carte, économie, vagues, combat, héros, IA, pas de partie |
 | `src/moteur/`     | Boucle, écran, audio synthétisé, chargement des sprites, version et mise à jour           |
 | `src/rendu/`      | Vue isométrique : sol, relief, bâtiments, unités, effets, brouillard, minicarte           |
-| `src/ui/`         | Menus, choix du héros, HUD, icônes, panneau du quartier, talents, réglages                |
+| `src/ui/`         | Menus, choix du héros, HUD, icônes, panneau du quartier, fiches, talents, réglages        |
 | `src/jeu/`        | Enchaînement des écrans, sessions (solo / hôte / invité), commandes, salon Wi-Fi          |
 | `src/reseau/`     | Protocole lan-kit : annonces, messages validés, instantanés de l'état                     |
 

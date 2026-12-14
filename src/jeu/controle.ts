@@ -11,6 +11,7 @@ export interface Reactions {
   envoie: (c: Commande) => void;
   quartier: () => void;
   pause: () => void;
+  recentre: () => void;
 }
 
 const NUMEROS: Partial<Record<Action, 0 | 1 | 2>> = { capacite1: 0, capacite2: 1, ultime: 2 };
@@ -34,6 +35,7 @@ export class Controle {
     if (numero !== undefined) this.reactions.envoie({ type: 'capacite', siege: this.siege, numero });
     if (action === 'quartier') this.reactions.quartier();
     if (action === 'pause') this.reactions.pause();
+    if (action === 'recentre') this.reactions.recentre();
   };
 
   private readonly surRelache = (e: KeyboardEvent): void => {
@@ -58,6 +60,12 @@ export class Controle {
     const y = (a.has('bas') ? 1 : 0) - (a.has('haut') ? 1 : 0);
     const l = Math.hypot(x, y) || 1;
     return { x: x / l, y: y / l };
+  }
+
+  /** Le joueur fait bouger son héros (clavier ou joystick). */
+  get enMouvement(): boolean {
+    const d = this.tactile ?? this.directionClavier();
+    return Math.hypot(d.x, d.y) > 0.1;
   }
 
   /** À appeler à chaque image : envoie la direction (sur le sol) si elle a changé. */

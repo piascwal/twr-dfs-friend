@@ -2,7 +2,18 @@
    Réglages > Commandes les affiche. */
 
 export type Action =
-  'haut' | 'bas' | 'gauche' | 'droite' | 'capacite1' | 'capacite2' | 'ultime' | 'quartier' | 'pause';
+  | 'haut'
+  | 'bas'
+  | 'gauche'
+  | 'droite'
+  | 'capacite1'
+  | 'capacite2'
+  | 'ultime'
+  | 'quartier'
+  | 'recentre'
+  | 'fiche'
+  | 'vue'
+  | 'pause';
 
 export interface DescriptionCommande {
   action: Action;
@@ -70,7 +81,28 @@ export const COMMANDES: readonly DescriptionCommande[] = [
     libelle: 'Quartier : construire, âges, recherches',
     touches: ['KeyB', 'Tab'],
     clavier: 'B / Tab',
-    tactile: 'Bouton Quartier, ou toucher un emplacement libre',
+    tactile: 'Toucher un emplacement libre (+), ou la fiche du QG',
+  },
+  {
+    action: 'fiche',
+    libelle: "Fiche d'un bâtiment, ou du héros",
+    touches: [],
+    clavier: 'Clic sur un bâtiment, ou sur le portrait',
+    tactile: 'Toucher un bâtiment, ou le portrait',
+  },
+  {
+    action: 'vue',
+    libelle: 'Regarder ailleurs sur la carte',
+    touches: [],
+    clavier: 'Clic sur la minicarte',
+    tactile: 'Toucher la minicarte',
+  },
+  {
+    action: 'recentre',
+    libelle: 'Revenir sur le héros',
+    touches: ['Space', 'KeyH'],
+    clavier: 'Espace / H (ou se déplacer)',
+    tactile: 'Toucher le portrait, ou se déplacer',
   },
   {
     action: 'pause',

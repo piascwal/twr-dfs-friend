@@ -1,0 +1,151 @@
+/* Fiche d'un bâtiment ou du héros : à gauche, sous la carte du joueur, sans couvrir les ressources. */
+.fiche {
+  position: absolute;
+  top: calc(var(--haut) + max(112px, calc(var(--u) * 15)));
+  left: var(--gauche);
+  width: min(380px, 44vw);
+  max-height: calc(100dvh - var(--haut) - max(130px, calc(var(--u) * 17)));
+  overflow-y: auto;
+  padding: 12px 14px;
+  background: var(--panneau);
+  border: 2px solid rgba(255, 207, 61, 0.35);
+  border-radius: 14px;
+  color: var(--clair);
+  font-size: max(13px, calc(var(--u) * 1.7));
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.fiche .fermer {
+  position: sticky;
+  top: 0;
+  align-self: flex-end;
+  margin-bottom: -44px;
+  width: 40px;
+  height: 40px;
+}
+
+.fiche-titre {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-right: 44px;
+  font-size: 1.2em;
+}
+
+.fiche-titre span {
+  opacity: 0.75;
+  font-size: 0.8em;
+}
+
+.fiche .qui {
+  opacity: 0.75;
+}
+
+.fiche .qui.ennemi {
+  color: #ff8a7a;
+}
+
+.fiche .role {
+  margin: 2px 0;
+}
+
+.fiche .ligne {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.fiche .suivant {
+  opacity: 0.7;
+  font-size: 0.9em;
+}
+
+.fiche .jauge {
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.15);
+  overflow: hidden;
+}
+
+.fiche .jauge i {
+  display: block;
+  height: 100%;
+  background: #5fd36a;
+}
+
+.fiche .jauge.xp i {
+  background: #ffcf3d;
+}
+
+.fiche .sous-titre {
+  margin-top: 6px;
+  font-weight: bold;
+  color: var(--accent);
+}
+
+.fiche .capacite {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.fiche .capacite span {
+  display: flex;
+  flex-direction: column;
+}
+
+.fiche .capacite em {
+  font-size: 0.8em;
+  opacity: 0.7;
+}
+
+.fiche .pastilles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.fiche .pastille {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.1);
+  font-size: 0.9em;
+}
+
+.fiche .mini-portrait {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #2a3345 center 20% / 150% no-repeat;
+  border: 2px solid var(--accent);
+}
+
+.fiche .btn {
+  margin-top: 6px;
+}
+
+.carte-joueur .portrait {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.carte-joueur .recentrer {
+  pointer-events: auto;
+  width: 40px;
+  height: 40px;
+}
+
+.fiche > * {
+  flex-shrink: 0;
+}
+
+.fiche .btn.principal {
+  min-height: 40px;
+  font-size: 0.95em;
+  padding: 6px 12px;
+}
