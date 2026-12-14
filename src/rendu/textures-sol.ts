@@ -3,7 +3,8 @@
    masque adouci, puis le dessin isométrique (sol.ts) le projette. Sans les images, sol.ts garde ses teintes. */
 import { TAILLE_CARTE } from '../donnees/reglages';
 import { prete } from '../moteur/sprites';
-import { CASES, SOL, TERRAIN } from '../simulation/terrain';
+import { CASES, DEMI_ROUTE, SOL, TERRAIN } from '../simulation/terrain';
+import { masqueSentier, type Bande } from './bords-sentiers';
 import type { Ressources } from './ressources';
 
 /** Les textures, dans l'ordre des variantes de la fiche. */
@@ -111,7 +112,42 @@ function masque(matiere: number): HTMLCanvasElement {
   return toile;
 }
 
-/** Le sol entier vu de dessus, chaque matière en texture. */
+/** Sous-bois foulé autour des sentiers, puis la terre du sentier, aux bords irréguliers et fondus. */
+const BANDES_SENTIER: readonly { bande: Bande; texture: number; opacite: number }[] = [
+  {
+    bande: { demi: DEMI_ROUTE + 1.6, ampleur: 1.1, fondu: 1.8, graine: 71 },
+    texture: TEXTURE.sousBois,
+    opacite: 0.6,
+  },
+  { bande: { demi: DEMI_ROUTE, ampleur: 0.6, fondu: 0.9, graine: 73 }, texture: TEXTURE.sentier, opacite: 1 },
+];
+
+/** Pose une texture à travers un masque (le calque sert de brouillon). */
+function couche(
+  ctx: CanvasRenderingContext2D,
+  calque: HTMLCanvasElement,
+  forme: HTMLCanvasElement,
+  textures: Textures,
+  matiere: number,
+  opacite = 1,
+): void {
+  const c = calque.getContext('2d');
+  if (!c) return;
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.globalCompositeOperation = 'copy';
+  c.imageSmoothingEnabled = true;
+  c.imageSmoothingQuality = 'high';
+  c.drawImage(forme, 0, 0, calque.width, calque.height);
+  c.globalCompositeOperation = 'source-in';
+  c.scale(RESOLUTION, RESOLUTION);
+  c.fillStyle = motif(c, textures, matiere);
+  c.fillRect(0, 0, TAILLE_CARTE, TAILLE_CARTE);
+  ctx.globalAlpha = opacite;
+  ctx.drawImage(calque, 0, 0, TAILLE_CARTE, TAILLE_CARTE);
+  ctx.globalAlpha = 1;
+}
+
+/** Le sol entier vu de dessus, chaque matière en texture, les sentiers par-dessus. */
 export function solTexture(textures: Textures): HTMLCanvasElement {
   const cote = TAILLE_CARTE * RESOLUTION;
   const toile = document.createElement('canvas');
@@ -125,20 +161,9 @@ export function solTexture(textures: Textures): HTMLCanvasElement {
   const calque = document.createElement('canvas');
   calque.width = cote;
   calque.height = cote;
-  const c = calque.getContext('2d');
-  if (!c) return toile;
-  for (const matiere of new Set(Object.values(MATIERE))) {
-    if (matiere === TEXTURE.herbe) continue;
-    c.setTransform(1, 0, 0, 1, 0, 0);
-    c.globalCompositeOperation = 'copy';
-    c.imageSmoothingEnabled = true;
-    c.imageSmoothingQuality = 'high';
-    c.drawImage(masque(matiere), 0, 0, cote, cote);
-    c.globalCompositeOperation = 'source-in';
-    c.scale(RESOLUTION, RESOLUTION);
-    c.fillStyle = motif(c, textures, matiere);
-    c.fillRect(0, 0, TAILLE_CARTE, TAILLE_CARTE);
-    ctx.drawImage(calque, 0, 0, TAILLE_CARTE, TAILLE_CARTE);
-  }
+  for (const matiere of new Set(Object.values(MATIERE)))
+    if (matiere !== TEXTURE.herbe) couche(ctx, calque, masque(matiere), textures, matiere);
+  for (const { bande, texture, opacite } of BANDES_SENTIER)
+    couche(ctx, calque, masqueSentier(bande), textures, texture, opacite);
   return toile;
 }

@@ -88,7 +88,28 @@ export class Fiche {
     if (this.element.dataset.h === html) return;
     const defile = this.element.scrollTop;
     this.element.dataset.h = html;
-    this.element.innerHTML = html;
+    remplaceEnDouceur(this.element, html);
     this.element.scrollTop = defile;
   }
+}
+
+/**
+ * Remplace le contenu bloc par bloc : un bloc dont le HTML n'a pas changé garde ses éléments, donc ses
+ * animations (les cartes de talent ne rejouent pas leur entrée à chaque changement de PV).
+ */
+function remplaceEnDouceur(parent: HTMLElement, html: string): void {
+  const modele = document.createElement('template');
+  modele.innerHTML = html;
+  const nouveaux = [...modele.content.childNodes];
+  const anciens = [...parent.childNodes];
+  nouveaux.forEach((n, i) => {
+    const a = anciens[i];
+    if (!a) return parent.appendChild(n);
+    const pareil =
+      a instanceof Element && n instanceof Element
+        ? a.outerHTML === n.outerHTML
+        : a.textContent === n.textContent;
+    if (!pareil) parent.replaceChild(n, a);
+  });
+  for (const a of anciens.slice(nouveaux.length)) a.remove();
 }
