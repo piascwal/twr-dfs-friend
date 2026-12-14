@@ -36,8 +36,8 @@ function uniteTombee(etat: Etat, u: Unite): void {
     etat.boss = NEUTRES.retourBoss;
     return;
   }
-  if (u.genre === 'bestiole') {
-    recompense(etat, u.dernierCoup, PRIMES.bestiole, u.pos);
+  if (u.genre === 'bestiole' || u.genre === 'chef') {
+    recompense(etat, u.dernierCoup, PRIMES[u.genre], u.pos);
     campLibere(etat, u);
     return;
   }
@@ -91,9 +91,7 @@ function elimine(etat: Etat, siege: Siege, tueur: Camp): void {
   const nomTueur = tueur === -1 ? '' : joueurDe(etat, tueur)?.nom;
   annonce(
     etat,
-    nomTueur
-      ? `${nomTueur} a mis le plus d'ambiance : ${joueur?.nom ?? ''} quitte la fête`
-      : `${joueur?.nom ?? ''} quitte la fête`,
+    nomTueur ? `${joueur?.nom ?? ''} est éliminé par ${nomTueur}` : `${joueur?.nom ?? ''} est éliminé`,
   );
 }
 

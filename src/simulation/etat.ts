@@ -128,6 +128,10 @@ export function peupleCamp(etat: Etat, camp: CampNeutre): void {
     u.campNeutre = camp.id;
     etat.unites.push(u);
   }
+  if (!camp.chef) return;
+  const chef = creeUnite(etat, -1, 'chef', { ...camp.pos });
+  chef.campNeutre = camp.id;
+  etat.unites.push(chef);
 }
 
 function etatVide(graine: number): Etat {
@@ -176,7 +180,13 @@ export function creePartie(joueurs: readonly JoueurPartie[], graine = 1): Etat {
     etat.heros.push(creeHeros(etat, j));
   }
   for (const c of CAMPS) {
-    const camp: CampNeutre = { id: nouvelId(etat), pos: { ...c.pos }, bonus: c.bonus, retour: 0 };
+    const camp: CampNeutre = {
+      id: nouvelId(etat),
+      pos: { ...c.pos },
+      bonus: c.bonus,
+      chef: c.chef ?? false,
+      retour: 0,
+    };
     etat.camps.push(camp);
     peupleCamp(etat, camp);
   }

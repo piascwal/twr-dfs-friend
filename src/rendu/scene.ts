@@ -137,16 +137,16 @@ function barres(ctx: CanvasRenderingContext2D, cam: Camera, etat: Etat, siege: S
         ctx,
         cam,
         u.pos,
-        u.genre === 'boss' ? 6 : 2,
+        u.genre === 'boss' ? 6.5 : u.genre === 'chef' ? 4.2 : 2.6,
         u.pv / u.pvMax,
         u.camp === -1 ? '#e0e0e0' : COULEURS[u.camp],
-        u.genre === 'boss' ? 4 : 1,
+        u.genre === 'boss' ? 4 : u.genre === 'chef' ? 2.4 : 1.2,
       );
   for (const h of etat.heros) {
     if (h.reapparition > 0 || !visible(cam, h.pos, 2) || (h.siege !== siege && !estVisible(b, h.pos)))
       continue;
-    barreDeVie(ctx, cam, h.pos, 3, h.pv / h.pvMax, COULEURS[h.siege], 1.8);
-    const c = versEcran(cam, h.pos, 3);
+    barreDeVie(ctx, cam, h.pos, 3.8, h.pv / h.pvMax, COULEURS[h.siege], 1.8);
+    const c = versEcran(cam, h.pos, 3.8);
     ctx.font = `bold ${Math.round(Math.max(10, cam.echelle * 0.45))}px system-ui, sans-serif`;
     ctx.fillStyle = '#ffffff';
     ctx.textAlign = 'right';

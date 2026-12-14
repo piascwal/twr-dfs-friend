@@ -7,6 +7,8 @@ const ANNEAU = 'M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20zm0 3a7 7 0 1 1 0 14a7 7 
 const CIBLE = `${ANNEAU}m0 3a4 4 0 1 0 0 8a4 4 0 1 0 0-8z`;
 const GROUPE =
   'M8 4a3 3 0 1 1 0 6a3 3 0 1 1 0-6zM16 4a3 3 0 1 1 0 6a3 3 0 1 1 0-6zM2 20c0-4 3-7 6-7s6 3 6 7zM15 20c0-2-.6-4-1.6-5.4C15 13.5 16 13 16 13c3 0 6 3 6 7z';
+const POING =
+  'M6 10h12a2 2 0 0 1 2 2v4a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5v-4a2 2 0 0 1 2-2zM5 5h3.5v4H5zM9.5 4H13v5H9.5zM14 4h3.5v5H14z';
 const FIOLE = 'M9 2h6v2h-1v5l6 10a2 2 0 0 1-1.7 3H5.7A2 2 0 0 1 4 19l6-10V4H9z';
 const TROPHEE =
   'M7 3h10v2h4v3a5 5 0 0 1-5 5h-.3A4 4 0 0 1 13 15v3h3v3H8v-3h3v-3a4 4 0 0 1-2.7-2H8a5 5 0 0 1-5-5V5h4zM5 7v1a3 3 0 0 0 2 2.8V7zM19 7h-2v3.8A3 3 0 0 0 19 8z';
@@ -45,26 +47,22 @@ const TRACES: Record<string, string> = {
   trophee: TROPHEE,
   monument: TROPHEE,
   pv: 'M12 21l-8.2-8.2a5.2 5.2 0 0 1 8.2-6.3 5.2 5.2 0 0 1 8.2 6.3z',
-  gants: 'M3 9h4l10-5v16L7 15H3zM8 16h3l1 5H9zM19 9h3v2h-3zM19 13h3v2h-3z',
-  confettis:
-    'M4 4h3v3H4zM10 2h2v4h-2zM16 5l3-1 1 3-3 1zM3 12l3-1 1 3-3 1zM9 10h4v3H9zM17 11h3v3h-3zM5 18h3v3H5zM12 17l3-2 2 3-3 2zM18 18h3v2h-3z',
-  bulle:
-    'M9 3a6 6 0 1 0 0 12a6 6 0 1 0 0-12zM9 5a4 4 0 1 1 0 8a4 4 0 1 1 0-8zM17 13a4 4 0 1 0 0 8a4 4 0 1 0 0-8zM17 15a2 2 0 1 1 0 4a2 2 0 1 1 0-4z',
-  'stand-de-tir':
-    'M4 4h3v3H4zM10 2h2v4h-2zM16 5l3-1 1 3-3 1zM3 12l3-1 1 3-3 1zM9 10h4v3H9zM17 11h3v3h-3zM5 18h3v3H5zM12 17l3-2 2 3-3 2zM18 18h3v2h-3z',
-  note: 'M9 3h11v13a3 3 0 1 1-2-2.8V7h-7v11a3 3 0 1 1-2-2.8z',
-  ballon: 'M12 2a7 8 0 1 1 0 16a7 8 0 1 1 0-16zM11 18h2l1 2h-4zM11.5 20h1v2h-1z',
-  disco:
-    'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM8 6h3v3H8zM13 6h3v3h-3zM5 11h3v3H5zM10 11h4v3h-4zM16 11h3v3h-3zM8 16h3v3H8zM13 16h3v3h-3z',
+  degats: POING,
+  poing: POING,
+  gants: POING,
   vitesse: 'M13 2L4 14h6l-2 8 9-12h-6z',
   portee: CIBLE,
+  'stand-de-tir': CIBLE,
   recharge: 'M12 4a8 8 0 1 0 8 8h-3a5 5 0 1 1-5-5v3l5-4.5L12 1z',
+  impact: 'M12 1l2 7 6-4-3 6 6 2-6 2 3 6-6-4-2 7-2-7-6 4 3-6-6-2 6-2-3-6 6 4z',
   rayon: 'M2 10h13l7-5v14l-7-5H2z',
   onde: 'M2 15a10 6 0 0 1 20 0h-3a7 3.5 0 0 0-14 0zM7.5 15a4.5 2.6 0 0 1 9 0z',
   flocon:
     'M11 2h2v20h-2zM2 11h20v2H2zM4.9 6.3l1.4-1.4 12.8 12.8-1.4 1.4zM17.7 4.9l1.4 1.4L6.3 19.1l-1.4-1.4z',
   ruee: 'M10 5l9 7-9 7v-4H2V9h8zM20 4h2v16h-2z',
+  flamme: 'M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-7 0 3 1 4 2 4 0-3-1-6 1-9z',
   bouclier: 'M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z',
+  palet: 'M2 10a10 4 0 0 1 20 0v4a10 4 0 0 1-20 0z',
   balle: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z',
   soin: 'M9 3h6v6h6v6h-6v6H9v-6H3V9h6z',
   tourbillon: 'M12 4a8 8 0 1 1-8 8h3a5 5 0 1 0 5-5zM12 9a3 3 0 1 1-3 3h2a1 1 0 1 0 1-1z',
@@ -86,11 +84,8 @@ const TRACES: Record<string, string> = {
 /** Icônes de la banque disponibles (clé → chemin de l'image). */
 let banque = new Map<string, string>();
 
-/** Icônes de la banque écartées : trop proches de la bagarre (poing, crâne, cible) pour ce jeu sans violence. */
-const ECARTEES = ['balle', 'boss', 'stand-de-tir', 'poing', 'impact', 'degats', 'flamme', 'palet'];
-
 export function utiliseIconesBanque(icones: Map<string, string>): void {
-  banque = new Map([...icones].filter(([cle]) => !ECARTEES.includes(cle)));
+  banque = icones;
 }
 
 /** L'icône en HTML (image de la banque, sinon dessin vectoriel). */

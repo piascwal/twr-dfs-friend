@@ -31,37 +31,10 @@ export function dessineProjectile(ctx: CanvasRenderingContext2D, cam: Camera, p:
   ctx.lineTo(c.x, c.y);
   ctx.stroke();
   ctx.globalAlpha = 1;
-  // une petite boule de confettis multicolores
-  for (let i = 0; i < 5; i++) {
-    const a = (i / 5) * Math.PI * 2 + p.pos.x;
-    ctx.fillStyle = CONFETTIS[i % CONFETTIS.length]!;
-    ctx.fillRect(c.x + Math.cos(a) * r * 0.5 - 2, c.y + Math.sin(a) * r * 0.5 - 2, 4, 4);
-  }
-}
-
-const CONFETTIS = ['#ff5fa2', '#ffd23d', '#5fd3ff', '#7dff8a', '#c08bff', '#ffffff'];
-
-/** Une gerbe de confettis qui s'ouvre (jamais de fumée ni d'explosion). */
-function gerbe(
-  ctx: CanvasRenderingContext2D,
-  c: Vec,
-  r: number,
-  t: number,
-  nombre: number,
-  couleur: string,
-): void {
-  for (let i = 0; i < nombre; i++) {
-    const a = (i / nombre) * Math.PI * 2 + i;
-    const d = r * (0.2 + t * (0.6 + (i % 3) * 0.2));
-    ctx.fillStyle = i % 4 === 0 ? couleur : CONFETTIS[i % CONFETTIS.length]!;
-    const taille = 3 + (i % 3);
-    ctx.fillRect(
-      c.x + Math.cos(a) * d,
-      c.y + Math.sin(a) * d * 0.6 - t * r * 0.3 + t * t * r * 0.4,
-      taille,
-      taille * 0.6,
-    );
-  }
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath();
+  ctx.arc(c.x, c.y, r * 0.7, 0, Math.PI * 2);
+  ctx.fill();
 }
 
 function ellipse(ctx: CanvasRenderingContext2D, c: Vec, rx: number, ry: number): void {
@@ -79,7 +52,15 @@ function dessin(ctx: CanvasRenderingContext2D, cam: Camera, e: Eclat, t: number)
     ellipse(ctx, c, r * (0.3 + t * 0.7), r * (0.3 + t * 0.7) * 0.5);
     ctx.stroke();
   } else if (e.genre === 'explosion') {
-    gerbe(ctx, { x: c.x, y: c.y - r * 0.4 }, r, t, 22, e.couleur);
+    for (let i = 0; i < 9; i++) {
+      const a = (i / 9) * Math.PI * 2;
+      ctx.fillStyle = i % 3 === 0 ? e.couleur : i % 3 === 1 ? '#ffffff' : '#ffd23d';
+      const d = r * t;
+      ctx.fillRect(c.x + Math.cos(a) * d, c.y - r * 0.3 + Math.sin(a) * d * 0.6 - t * r * 0.4, 5, 5);
+    }
+    ctx.fillStyle = 'rgba(80,80,90,0.6)';
+    ellipse(ctx, { x: c.x, y: c.y - r * 0.3 }, r * 0.5 * (1 - t * 0.5), r * 0.4);
+    ctx.fill();
   } else if (e.genre === 'soin' || e.genre === 'niveau') {
     ctx.fillStyle = e.genre === 'soin' ? '#7dffa0' : '#ffd23d';
     for (let i = 0; i < 5; i++) {
@@ -88,7 +69,16 @@ function dessin(ctx: CanvasRenderingContext2D, cam: Camera, e: Eclat, t: number)
       ctx.fillRect(x - 4, y - 1.5, 8, 3);
       ctx.fillRect(x - 1.5, y - 4, 3, 8);
     }
-  } else gerbe(ctx, { x: c.x, y: c.y - cam.echelle }, Math.max(r, cam.echelle), t, 8, e.couleur);
+  } else {
+    ctx.fillStyle = e.couleur;
+    ctx.save();
+    ctx.translate(c.x, c.y - cam.echelle);
+    const s = (r / 12) * (0.6 + t);
+    ctx.scale(s, s);
+    ctx.translate(-12, -12);
+    ctx.fill(trace('impact'));
+    ctx.restore();
+  }
   ctx.globalAlpha = 1;
 }
 

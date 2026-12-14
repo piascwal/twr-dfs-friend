@@ -74,7 +74,7 @@ export interface Effets {
   ralenti: number;
 }
 
-export type GenreUnite = 'melee' | 'distance' | 'super' | 'bestiole' | 'boss';
+export type GenreUnite = 'melee' | 'distance' | 'super' | 'bestiole' | 'chef' | 'boss';
 
 /** Recrues des joueurs et créatures neutres. */
 export interface Unite {
@@ -171,6 +171,8 @@ export interface CampNeutre {
   pos: Vec;
   /** Bonus donné à l'équipe qui le libère. */
   bonus: 'force' | 'vitesse';
+  /** Zone de boss : un chef garde le camp avec ses bestioles. */
+  chef: boolean;
   /** Secondes avant le retour des bestioles (0 = occupé). */
   retour: number;
 }

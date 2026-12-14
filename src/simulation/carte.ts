@@ -116,11 +116,14 @@ export function distanceSegment(p: Vec, a: Vec, b: Vec): number {
 
 const m = TAILLE_CARTE / 2;
 /** Camps neutres, entre les avenues ; bonus de force au nord et au sud, de vitesse à l'ouest et à l'est. */
-export const CAMPS: readonly { pos: Vec; bonus: 'force' | 'vitesse' }[] = [
+export const CAMPS: readonly { pos: Vec; bonus: 'force' | 'vitesse'; chef?: boolean }[] = [
   { pos: { x: m, y: 34 }, bonus: 'force' },
   { pos: { x: m, y: TAILLE_CARTE - 34 }, bonus: 'force' },
   { pos: { x: 28, y: 46 }, bonus: 'vitesse' },
   { pos: { x: TAILLE_CARTE - 28, y: TAILLE_CARTE - 46 }, bonus: 'vitesse' },
+  // zones de boss : un chef et sa bande, entre le centre et les bords
+  { pos: { x: 36, y: 72 }, bonus: 'force', chef: true },
+  { pos: { x: TAILLE_CARTE - 36, y: TAILLE_CARTE - 72 }, bonus: 'vitesse', chef: true },
 ];
 
 /** Antennes relais à capturer. */
