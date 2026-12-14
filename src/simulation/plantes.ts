@@ -3,6 +3,7 @@
    héros dans le sens où il va (par-dessus les obstacles) et étourdit les ennemis où il retombe. */
 import { PLANTES } from '../donnees/reglages';
 import { borneCarte, distance } from './carte';
+import { relie } from './chemins';
 import { eclat, frappeZone } from './combat';
 import { bloque } from './terrain';
 import type { Etat, Heros, Plante, Vec } from './types';
@@ -17,7 +18,8 @@ function arrivee(h: Heros): Vec {
       x: borneCarte(h.pos.x + (h.regard.x / l) * d),
       y: borneCarte(h.pos.y + (h.regard.y / l) * d),
     };
-    if (!bloque(p.x, p.y)) return p;
+    // jamais dans une poche fermée par le relief ou l'eau : on doit pouvoir en ressortir à pied
+    if (!bloque(p.x, p.y) && relie(p)) return p;
   }
   return h.pos;
 }

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { MASCOTTES, PLANTES } from '../src/donnees/reglages';
 import { bonusJoueur } from '../src/simulation/bonus';
+import { relie } from '../src/simulation/chemins';
 import { positionQg } from '../src/simulation/carte';
 import { creePartie, type JoueurPartie } from '../src/simulation/etat';
 import { HERBES, LIEUX_PLANTES, MARES, SCENE_MASCOTTE, cachePour } from '../src/simulation/lieux';
@@ -73,5 +74,21 @@ describe('mascottes, plantes et cachettes', () => {
     expect(cachePour(etat, a!, 2)).toBe(true);
     b!.pos = { x: HERBES[0]!.pos.x + 1, y: HERBES[0]!.pos.y };
     expect(cachePour(etat, a!, 2)).toBe(false);
+  });
+});
+
+describe('cactus pétard', () => {
+  it('ne fait jamais atterrir dans une poche fermée', () => {
+    const etat = creePartie(DEUX);
+    const cactus = etat.plantes.filter((p) => p.sorte === 'petard');
+    const h = etat.heros[0]!;
+    for (const c of cactus)
+      for (let a = 0; a < 16; a++) {
+        c.repousse = 0;
+        h.regard = { x: Math.cos((a * Math.PI) / 8), y: Math.sin((a * Math.PI) / 8) };
+        h.pos = { ...c.pos };
+        pas(etat, [], 0.05);
+        expect(relie(h.pos)).toBe(true);
+      }
   });
 });

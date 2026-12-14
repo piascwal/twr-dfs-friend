@@ -17,7 +17,7 @@ const VOISINS = [
 
 const marchable = (i: number): boolean => {
   const s = TERRAIN[i];
-  return s !== SOL.eau && s !== SOL.roche && s !== SOL.arbre;
+  return s !== SOL.eau && s !== SOL.mare && s !== SOL.roche && s !== SOL.arbre;
 };
 
 const caseDe = (p: Vec): number =>
@@ -63,3 +63,26 @@ export function prochainPas(de: Vec, but: Vec): Vec {
   if (suivant < 0) return but;
   return suivant === arrivee ? but : centreDe(suivant);
 }
+
+/** Cases reliées au centre de la carte à pied (calculé une fois) : le reste est enclavé. */
+const RELIEES: Uint8Array = (() => {
+  const vues = new Uint8Array(CASES * CASES);
+  const depart = caseDe({ x: (CASES * CASE) / 2, y: (CASES * CASE) / 2 });
+  const file = [depart];
+  vues[depart] = 1;
+  while (file.length) {
+    const i = file.pop() ?? 0;
+    for (const [dx, dy] of VOISINS.slice(0, 4)) {
+      const x = (i % CASES) + dx;
+      const y = Math.floor(i / CASES) + dy;
+      const j = y * CASES + x;
+      if (x < 0 || y < 0 || x >= CASES || y >= CASES || vues[j] || !marchable(j)) continue;
+      vues[j] = 1;
+      file.push(j);
+    }
+  }
+  return vues;
+})();
+
+/** Un point d'où l'on peut rejoindre le reste de la carte à pied (pas une poche fermée). */
+export const relie = (p: Vec): boolean => RELIEES[caseDe(p)] === 1;
