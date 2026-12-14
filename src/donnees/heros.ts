@@ -257,7 +257,7 @@ export const HEROS_AVEC_QUARTIER = ['lolo', 'mat', 'bubu', 'roulie', 'mar-1'] as
 /** Le quartier de chaque héros (thème de ses bâtiments). */
 export const NOMS_QUARTIERS: Record<string, string> = {
   lolo: 'Le chantier',
-  mat: 'Le club de boxe',
+  mat: 'Le festival de glisse',
   bubu: 'La centrale',
   roulie: 'La station de ski',
   'mar-1': 'La patinoire',
