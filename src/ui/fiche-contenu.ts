@@ -9,6 +9,8 @@ import { joueurDe } from '../simulation/etat';
 import { statsHeros, xpPourNiveau } from '../simulation/progression';
 import type { Batiment, Etat, Heros, Siege, TypeBatiment } from '../simulation/types';
 import { icone } from './icones';
+import { htmlAmelioration } from './quartier';
+import { blocAge, blocEntrainement, ongletRecherches } from './quartier-onglets';
 import { htmlTalents, palierEnAttente } from './talents';
 
 /** Ce que fait chaque bâtiment, en une phrase. */
@@ -58,6 +60,21 @@ function ceQuIlFait(b: Batiment, mien: boolean): string {
   );
 }
 
+/** Ce qu'on fait sur son propre bâtiment : l'améliorer, plus l'âge au QG, les recherches au
+    laboratoire et l'entraînement au vestiaire. */
+function gestionBatiment(etat: Etat, b: Batiment): string {
+  const j = joueurDe(etat, b.siege);
+  if (!j || b.type === 'tour') return '';
+  if (b.type === 'qg') return blocAge(etat, j);
+  const plus =
+    b.type === 'laboratoire'
+      ? `<div class="sous-titre">Recherches</div>${ongletRecherches(etat, j)}`
+      : b.type === 'caserne'
+        ? blocEntrainement(etat, j)
+        : '';
+  return htmlAmelioration(etat, j, b) + plus;
+}
+
 /** La fiche d'un bâtiment, vu par le joueur `siege`. */
 export function htmlFicheBatiment(
   etat: Etat,
@@ -66,18 +83,14 @@ export function htmlFicheBatiment(
   nom: (perso: string) => string,
 ): string {
   const mien = b.siege === siege;
-  const texte = b.type === 'qg' ? 'Gérer le quartier' : 'Améliorer';
-  const bouton =
-    mien && (b.emplacement >= 0 || b.type === 'qg')
-      ? `<button class="btn principal" data-fiche="quartier" data-ou="${b.emplacement}">${icone('construire')}<span>${texte}</span></button>`
-      : '';
+  const gestion = mien ? gestionBatiment(etat, b) : '';
   return `<div class="fiche-titre">${icone(b.type)}<b>${nomBatiment(b)}</b></div>
     ${proprietaire(etat, b, siege, nom)}
     <p class="role">${ROLES[b.type]}</p>
     ${niveauBatiment(etat, b)}
-    ${ceQuIlFait(b, mien)}
+    ${ceQuIlFait(b, mien && !gestion)}
     ${ligne('pv', `${Math.round(b.pv)} / ${b.pvMax} PV`)}${jauge(b.pv / b.pvMax, 'pv')}
-    ${bouton}`;
+    ${gestion}`;
 }
 
 const arrondi = (v: number): string => (Number.isInteger(v) ? String(v) : v.toFixed(1).replace('.', ','));

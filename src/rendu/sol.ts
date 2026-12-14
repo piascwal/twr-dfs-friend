@@ -1,7 +1,7 @@
 /* Le sol de la carte, dessiné une seule fois puis recopié à chaque image (seule la portion visible).
    Il est lisse, façon carte de MOBA : une case de couleur par mètre carré de terrain, agrandie avec
-   lissage (les teintes se fondent), puis les avenues tracées comme de vraies routes continues (bas-côtés,
-   bitume, ligne médiane dans le sens de la route), les ponts sur la rivière et les places pavées. */
+   lissage (les teintes se fondent), puis les avenues tracées comme des sentiers de forêt (sentiers.ts),
+   les ponts de bois sur la rivière et les places pavées. */
 import { CASE, TAILLE_CARTE } from '../donnees/reglages';
 import { bruit } from '../simulation/alea';
 import { CENTRE, SIEGES, positionQg, troncons } from '../simulation/carte';
@@ -16,6 +16,7 @@ import {
   milieuRiviere,
 } from '../simulation/terrain';
 import { tourne, type Camera, type Tour } from './iso';
+import { sentiers } from './sentiers';
 import { TEXTURE, motif, solTexture, type Textures } from './textures-sol';
 
 /** Pixels par mètre du dessin préparé (agrandi ensuite avec lissage). */
@@ -36,7 +37,7 @@ const TEINTES: Record<number, [number, number, number]> = {
 const NB_TACHES = 2600;
 const FLEURS = ['#ffe07a', '#ff9fd0', '#ffffff', '#b7a4ff'];
 
-const ROUTE = { bord: '#d8d0bd', bitume: '#4f535c', ligne: '#f3e7bf', pont: '#a07b52', parapet: '#e9dfc8' };
+const ROUTE = { bord: '#d8d0bd', pont: '#a07b52', parapet: '#6e4e30' };
 
 /** Le terrain en petite image : un pixel par case, légèrement nuancé (le lissage fond les nuances). */
 function terrainEnImage(): HTMLCanvasElement {
@@ -132,12 +133,12 @@ function nuances(ctx: CanvasRenderingContext2D): void {
   }
 }
 
-/** Les avenues : bas-côtés clairs, bitume, ligne médiane ; sur la rivière, un tablier et ses parapets. */
+/** Les avenues : sentiers de forêt ; sur la rivière, un pont de bois et ses garde-corps. */
 function avenues(ctx: CanvasRenderingContext2D, textures: Textures | null): void {
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
   places(ctx, textures);
-  trace(ctx, ROUTE.bord, DEMI_ROUTE * 2 + 0.9);
+  sentiers(ctx, textures);
   ctx.save();
   bandeRiviere(ctx, 0.4);
   ctx.clip();
@@ -145,8 +146,6 @@ function avenues(ctx: CanvasRenderingContext2D, textures: Textures | null): void
   trace(ctx, ROUTE.parapet, DEMI_ROUTE * 2 + 1.4);
   trace(ctx, ROUTE.pont, DEMI_ROUTE * 2 + 0.8);
   ctx.restore();
-  trace(ctx, textures ? motif(ctx, textures, TEXTURE.bitume) : ROUTE.bitume, DEMI_ROUTE * 2);
-  trace(ctx, ROUTE.ligne, 0.25, [1.6, 1.6]);
 }
 
 /** Prépare le sol pour ce quart de tour de la vue, avec les textures de la banque si elles sont prêtes. */

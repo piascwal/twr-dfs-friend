@@ -1,7 +1,7 @@
-/* Le héros de chaque joueur : déplacement (le relief et les bâtiments bloquent), frappe automatique,
+/* Le héros de chaque joueur : déplacement (le relief, les bâtiments et les cabanes des camps bloquent), frappe automatique,
    soins près du QG, chute et réapparition. Les capacités sont dans capacites.ts. */
 import { HEROS } from '../donnees/reglages';
-import { borneCarte, distance, positionQg } from './carte';
+import { borneCarte, cabaneCamp, distance, positionQg, RAYON_CABANE } from './carte';
 import { decompteEffets, eclat, facteurVitesse, inflige, plusProche, rayonBatiment } from './combat';
 import { statsHeros, type StatsHeros } from './progression';
 import { bloque } from './terrain';
@@ -30,6 +30,11 @@ function libre(etat: Etat, depuis: Vec, p: Vec): boolean {
   for (const b of etat.batiments) {
     const d = distance(p, b.pos);
     if (d < rayonBatiment(b.type) * 0.8 && d <= distance(depuis, b.pos)) return false;
+  }
+  for (const c of etat.camps) {
+    const cabane = cabaneCamp(c.pos);
+    const d = distance(p, cabane);
+    if (d < RAYON_CABANE && d <= distance(depuis, cabane)) return false;
   }
   return true;
 }

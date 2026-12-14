@@ -1,21 +1,25 @@
-/* Fiche ouverte d'un clic : celle d'un bâtiment de la carte, ou celle du héros (clic sur son portrait).
-   Elle se met à jour en direct (PV, niveau) et se referme par sa croix, ou d'elle-même si le bâtiment
-   tombe. */
+/* Fiche ouverte d'un toucher : construire sur l'emplacement libre touché, gérer le bâtiment touché
+   (l'améliorer ; âge au QG, recherches au laboratoire), ou le héros (portrait). Elle se met à jour en
+   direct et se referme par sa croix, ou d'elle-même si le bâtiment tombe. */
 import { herosDe } from '../simulation/etat';
-import type { Etat, Siege } from '../simulation/types';
+import { batimentSur } from '../simulation/etat';
+import type { Commande, Etat, Siege } from '../simulation/types';
 import { el } from './dom';
 import { htmlFicheBatiment, htmlFicheHeros } from './fiche-contenu';
 import { icone } from './icones';
+import { actionQuartier, htmlConstruction } from './quartier';
 import { palierEnAttente, talentChoisi } from './talents';
 
-export type Sujet = { genre: 'batiment'; id: number } | { genre: 'heros' };
+export type Sujet =
+  { genre: 'batiment'; id: number } | { genre: 'heros' } | { genre: 'emplacement'; ou: number };
 
 export interface OptionsFiche {
   siege: Siege;
   nom: (perso: string) => string;
   portrait: (perso: string) => string | null;
-  /** Ouvre le panneau du quartier, sur cet emplacement (null : celui du QG, avec âges et recherches). */
-  ouvreQuartier: (emplacement: number | null) => void;
+  envoie: (c: Commande) => void;
+  /** Prévient le rendu de l'emplacement mis en avant (celui où l'on construit). */
+  surChoix: (emplacement: number | null) => void;
   /** Le joueur prend ce talent (cartes de la fiche du héros). */
   choisitTalent: (palier: number, choix: number) => void;
 }
@@ -29,23 +33,18 @@ export class Fiche {
     this.element.addEventListener('click', (e) => {
       const t = talentChoisi(e.target as HTMLElement);
       if (t) return o.choisitTalent(t.palier, t.choix);
+      const commande = actionQuartier(e.target as HTMLElement, o.siege);
+      if (commande) return o.envoie(commande);
       const b = (e.target as HTMLElement).closest<HTMLElement>('[data-fiche]');
       if (b?.dataset.fiche === 'fermer') this.ferme();
-      if (b?.dataset.fiche === 'quartier') {
-        this.ferme();
-        const ou = Number(b.dataset.ou);
-        o.ouvreQuartier(ou >= 0 ? ou : null);
-      }
     });
   }
 
   /** Ouvre la fiche de ce sujet ; un second clic sur le même la referme. */
   bascule(sujet: Sujet): void {
-    const meme =
-      this.sujet?.genre === sujet.genre &&
-      (sujet.genre === 'heros' || (this.sujet.genre === 'batiment' && this.sujet.id === sujet.id));
-    if (meme) return this.ferme();
+    if (JSON.stringify(this.sujet) === JSON.stringify(sujet)) return this.ferme();
     this.sujet = sujet;
+    this.o.surChoix(sujet.genre === 'emplacement' ? sujet.ou : null);
     this.element.hidden = false;
     delete this.element.dataset.h;
     this.element.scrollTop = 0;
@@ -53,12 +52,22 @@ export class Fiche {
 
   ferme(): void {
     this.sujet = null;
+    this.o.surChoix(null);
     this.element.hidden = true;
   }
 
   private contenu(etat: Etat): string | null {
     const s = this.sujet;
     if (!s) return null;
+    if (s.genre === 'emplacement') {
+      // une fois construit, la fiche devient celle du nouveau bâtiment
+      const bati = batimentSur(etat, this.o.siege, s.ou);
+      if (bati) {
+        this.sujet = { genre: 'batiment', id: bati.id };
+        this.o.surChoix(null);
+      }
+      return bati ? this.contenu(etat) : htmlConstruction(etat, this.o.siege, s.ou);
+    }
     if (s.genre === 'heros') {
       const h = herosDe(etat, this.o.siege);
       return h ? htmlFicheHeros(etat, h, this.o.nom(h.perso), this.o.portrait(h.perso)) : null;
@@ -73,7 +82,8 @@ export class Fiche {
     const contenu = this.contenu(etat);
     if (contenu === null) return this.ferme();
     const h = herosDe(etat, this.o.siege);
-    this.element.classList.toggle('avec-talents', this.sujet.genre === 'heros' && palierEnAttente(h) >= 0);
+    this.element.classList.toggle('avec-talents', this.sujet?.genre === 'heros' && palierEnAttente(h) >= 0);
+    this.element.classList.toggle('large', this.sujet?.genre !== 'heros');
     const html = `<button class="rond fermer" data-fiche="fermer" title="Fermer">${icone('fermer')}</button>${contenu}`;
     if (this.element.dataset.h === html) return;
     const defile = this.element.scrollTop;

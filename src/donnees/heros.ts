@@ -258,8 +258,8 @@ export const HEROS_AVEC_QUARTIER = ['lolo', 'mat', 'bubu', 'roulie', 'mar-1'] as
 export const NOMS_QUARTIERS: Record<string, string> = {
   lolo: 'Le bar du Lez',
   mat: 'Le festival de glisse',
-  bubu: 'La centrale',
-  roulie: 'La station de ski',
+  bubu: 'La Tarasque',
+  roulie: 'Le temple des oracles',
   'mar-1': 'La patinoire',
   roro: 'Le club de padel',
   clem: 'Le refuge animalier',

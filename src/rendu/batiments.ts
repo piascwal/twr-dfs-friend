@@ -13,7 +13,7 @@ interface Palette {
   mur: string;
 }
 
-/** Couleurs de chaque quartier, en attendant ses images (bar du Lez, festival de glisse, centrale…). */
+/** Couleurs de chaque quartier, en attendant ses images (bar du Lez, festival de glisse, Tarasque…). */
 const PALETTES: Record<string, Palette> = {
   lolo: { toit: '#e07b39', mur: '#f1e3c6' },
   mat: { toit: '#ff4fa3', mur: '#a7adb5' },

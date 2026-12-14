@@ -16,7 +16,12 @@ export const TEXTURE = {
   eau: 5,
   roche: 6,
   neige: 7,
+  sentier: 8,
+  sousBois: 9,
 } as const;
+
+/** Les textures sans lesquelles le sol garde ses teintes (les autres ont un secours). */
+const ESSENTIELLES = 8;
 
 /** Largeur au sol d'une répétition de chaque texture, en mètres (l'échelle de ses détails). */
 const METRES: Record<number, number> = {
@@ -28,6 +33,8 @@ const METRES: Record<number, number> = {
   [TEXTURE.eau]: 9,
   [TEXTURE.roche]: 8,
   [TEXTURE.neige]: 8,
+  [TEXTURE.sentier]: 6,
+  [TEXTURE.sousBois]: 7,
 };
 
 /** La matière posée sur chaque sol (les avenues ont l'herbe dessous, la route est tracée par-dessus). */
@@ -45,13 +52,17 @@ const MATIERE: Record<number, number> = {
 /** Pixels par mètre du sol vu de dessus. */
 const RESOLUTION = 12;
 
-export type Textures = HTMLImageElement[];
+/** Les textures dans l'ordre de TEXTURE ; une texture facultative absente vaut undefined. */
+export type Textures = (HTMLImageElement | undefined)[];
 
 /** Les textures prêtes, ou null s'il en manque une (le sol garde alors ses teintes). */
 export function texturesSol(r: Ressources): Textures | null {
   const images = r.quartiers.get('tuiles') ?? [];
-  const liste = Object.values(TEXTURE).map((i) => images[i]);
-  return liste.every(prete) ? (liste as HTMLImageElement[]) : null;
+  const liste = Object.values(TEXTURE).map((i) => {
+    const img = images[i];
+    return img && prete(img) ? img : undefined;
+  });
+  return liste.slice(0, ESSENTIELLES).every(Boolean) ? liste : null;
 }
 
 /** Le motif répété d'une texture, à l'échelle du sol (le contexte est en mètres). */

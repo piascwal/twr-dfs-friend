@@ -1,11 +1,12 @@
 /* Petits objets de décor semés sur l'herbe pour densifier la carte (banque : quartiers/ catégorie décor) :
-   mobilier et véhicules le long des avenues, roseaux au bord de l'eau, fontaine et fête près des places,
+   arbres, souches et fougères le long des sentiers, roseaux au bord de l'eau, fontaine et fête près des places,
    fleurs, rochers et buissons ailleurs. Rien n'est dessiné tant que l'image n'est pas dans la banque. */
 import { CASE, TAILLE_CARTE } from '../donnees/reglages';
 import { bruit } from '../simulation/alea';
 import {
   ANTENNES,
   CAMPS,
+  cabaneCamp,
   CENTRE,
   NB_ROUTES,
   POINTS_COLIS,
@@ -32,18 +33,18 @@ type Contexte = 'rue' | 'eau' | 'place' | 'nature';
 
 /** Ce qu'on peut poser selon l'endroit : [élément, variante, largeur en mètres]. */
 const CHOIX: Record<Contexte, readonly (readonly [string, number, number])[]> = {
+  // les avenues sont des sentiers de forêt : arbres, fougères et souches sur leurs bords
   rue: [
-    ['mobilier', 0, 1.2],
-    ['mobilier', 1, 1.8],
-    ['mobilier', 2, 1],
-    ['vehicules', 0, 1.8],
-    ['vehicules', 1, 1.6],
-    ['vehicules', 2, 3.2],
-    ['vehicules', 3, 1.3],
-    ['panneaux', 0, 1.4],
-    ['panneaux', 1, 1.4],
-    ['panneaux', 2, 0.9],
-    ['panneaux', 3, 2.6],
+    ['foret', 0, 3.4],
+    ['foret', 1, 3],
+    ['foret', 2, 3.2],
+    ['foret', 3, 1.4],
+    ['foret', 4, 1.4],
+    ['foret', 5, 2.6],
+    ['vegetation', 0, 3],
+    ['vegetation', 1, 2.6],
+    ['vegetation', 2, 1.8],
+    ['rochers', 1, 1.4],
   ],
   eau: [
     ['bord-de-l-eau', 0, 1.8],
@@ -73,7 +74,7 @@ const CHOIX: Record<Contexte, readonly (readonly [string, number, number])[]> = 
 };
 
 /** Part des cases d'herbe qui reçoivent un objet, selon l'endroit. */
-const DENSITE: Record<Contexte, number> = { rue: 0.25, eau: 0.5, place: 0.35, nature: 0.2 };
+const DENSITE: Record<Contexte, number> = { rue: 0.4, eau: 0.5, place: 0.35, nature: 0.2 };
 
 const solDe = (cx: number, cy: number): Sol =>
   cx < 0 || cy < 0 || cx >= CASES || cy >= CASES
@@ -100,6 +101,7 @@ const RESERVES: readonly (readonly [Vec, number])[] = [
   ...SIEGES.map((s) => [positionQg(s), 9] as const),
   ...SIEGES.flatMap((s) => Array.from({ length: NB_ROUTES }, (_, r) => [positionTour(s, r, 0), 4] as const)),
   ...CAMPS.map((c) => [c.pos, 7] as const),
+  ...CAMPS.map((c) => [cabaneCamp(c.pos), 4] as const),
   ...ANTENNES.map((p) => [p, 4] as const),
   ...POINTS_COLIS.map((p) => [p, 3] as const),
   [CENTRE, 10],
