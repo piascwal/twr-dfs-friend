@@ -1,0 +1,111 @@
+/* Textures de sol de la banque (quartiers/tuiles : carrés peints vus de dessus, raccordables) : le sol est
+   d'abord composé vu de dessus, chaque matière répétée en motif et fondue dans ses voisines par un
+   masque adouci, puis le dessin isométrique (sol.ts) le projette. Sans les images, sol.ts garde ses teintes. */
+import { TAILLE_CARTE } from '../donnees/reglages';
+import { prete } from '../moteur/sprites';
+import { CASES, SOL, TERRAIN } from '../simulation/terrain';
+import type { Ressources } from './ressources';
+
+/** Les textures, dans l'ordre des variantes de la fiche. */
+export const TEXTURE = {
+  herbe: 0,
+  fleurs: 1,
+  terre: 2,
+  bitume: 3,
+  paves: 4,
+  eau: 5,
+  roche: 6,
+  neige: 7,
+} as const;
+
+/** Largeur au sol d'une répétition de chaque texture, en mètres (l'échelle de ses détails). */
+const METRES: Record<number, number> = {
+  [TEXTURE.herbe]: 7,
+  [TEXTURE.fleurs]: 7,
+  [TEXTURE.terre]: 7,
+  [TEXTURE.bitume]: 6,
+  [TEXTURE.paves]: 5,
+  [TEXTURE.eau]: 9,
+  [TEXTURE.roche]: 8,
+  [TEXTURE.neige]: 8,
+};
+
+/** La matière posée sur chaque sol (les avenues ont l'herbe dessous, la route est tracée par-dessus). */
+const MATIERE: Record<number, number> = {
+  [SOL.herbe]: TEXTURE.herbe,
+  [SOL.fleurs]: TEXTURE.fleurs,
+  [SOL.route]: TEXTURE.herbe,
+  [SOL.eau]: TEXTURE.eau,
+  [SOL.pont]: TEXTURE.eau,
+  [SOL.place]: TEXTURE.paves,
+  [SOL.roche]: TEXTURE.roche,
+  [SOL.arbre]: TEXTURE.herbe,
+};
+
+/** Pixels par mètre du sol vu de dessus. */
+const RESOLUTION = 12;
+
+export type Textures = HTMLImageElement[];
+
+/** Les textures prêtes, ou null s'il en manque une (le sol garde alors ses teintes). */
+export function texturesSol(r: Ressources): Textures | null {
+  const images = r.quartiers.get('tuiles') ?? [];
+  const liste = Object.values(TEXTURE).map((i) => images[i]);
+  return liste.every(prete) ? (liste as HTMLImageElement[]) : null;
+}
+
+/** Le motif répété d'une texture, à l'échelle du sol (le contexte est en mètres). */
+export function motif(ctx: CanvasRenderingContext2D, textures: Textures, i: number): CanvasPattern | string {
+  const img = textures[i];
+  const m = img && ctx.createPattern(img, 'repeat');
+  if (!img || !m) return '#777';
+  const k = (METRES[i] ?? 7) / img.naturalWidth;
+  m.setTransform(new DOMMatrix().scale(k, k));
+  return m;
+}
+
+/** Masque d'une matière : une case par pixel, agrandi avec lissage pour des bords fondus. */
+function masque(matiere: number): HTMLCanvasElement {
+  const toile = document.createElement('canvas');
+  toile.width = CASES;
+  toile.height = CASES;
+  const ctx = toile.getContext('2d');
+  if (!ctx) return toile;
+  const image = ctx.createImageData(CASES, CASES);
+  for (let i = 0; i < CASES * CASES; i++)
+    if (MATIERE[TERRAIN[i] ?? 0] === matiere) image.data.set([255, 255, 255, 255], i * 4);
+  ctx.putImageData(image, 0, 0);
+  return toile;
+}
+
+/** Le sol entier vu de dessus, chaque matière en texture. */
+export function solTexture(textures: Textures): HTMLCanvasElement {
+  const cote = TAILLE_CARTE * RESOLUTION;
+  const toile = document.createElement('canvas');
+  toile.width = cote;
+  toile.height = cote;
+  const ctx = toile.getContext('2d');
+  if (!ctx) return toile;
+  ctx.scale(RESOLUTION, RESOLUTION);
+  ctx.fillStyle = motif(ctx, textures, TEXTURE.herbe);
+  ctx.fillRect(0, 0, TAILLE_CARTE, TAILLE_CARTE);
+  const calque = document.createElement('canvas');
+  calque.width = cote;
+  calque.height = cote;
+  const c = calque.getContext('2d');
+  if (!c) return toile;
+  for (const matiere of new Set(Object.values(MATIERE))) {
+    if (matiere === TEXTURE.herbe) continue;
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.globalCompositeOperation = 'copy';
+    c.imageSmoothingEnabled = true;
+    c.imageSmoothingQuality = 'high';
+    c.drawImage(masque(matiere), 0, 0, cote, cote);
+    c.globalCompositeOperation = 'source-in';
+    c.scale(RESOLUTION, RESOLUTION);
+    c.fillStyle = motif(c, textures, matiere);
+    c.fillRect(0, 0, TAILLE_CARTE, TAILLE_CARTE);
+    ctx.drawImage(calque, 0, 0, TAILLE_CARTE, TAILLE_CARTE);
+  }
+  return toile;
+}

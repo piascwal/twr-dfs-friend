@@ -30,6 +30,7 @@ import { dessineMinicarte, prepareMinicarte } from './minicarte';
 import { ruinesDe } from './ruines';
 import type { Ressources } from './ressources';
 import { dessineSol, prepareSol } from './sol';
+import { texturesSol } from './textures-sol';
 import { dessineHeros, dessineUnite } from './unites';
 
 export interface Vue {
@@ -37,6 +38,8 @@ export interface Vue {
   sol: HTMLCanvasElement;
   /** Quart de tour pour lequel le sol a été préparé. */
   tourSol: Tour;
+  /** Le sol préparé a-t-il déjà ses textures (sinon on le refait dès qu'elles sont chargées) ? */
+  solTexture: boolean;
   minicarte: HTMLCanvasElement;
   brouillard: Brouillard;
   decor: ElementDecor[];
@@ -54,6 +57,7 @@ export const creeVue = (ressources: Ressources): Vue => ({
   ressources,
   sol: prepareSol(0),
   tourSol: 0,
+  solTexture: false,
   minicarte: prepareMinicarte(),
   brouillard: creeBrouillard(),
   decor: placeDecor(),
@@ -207,9 +211,11 @@ export function dessineScene(
   const h = herosDe(etat, siege);
   if (h && h.reapparition <= 0) vue.suivi = { ...h.pos };
   const tour = tourPour(positionQg(siege));
-  if (vue.tourSol !== tour) {
-    vue.sol = prepareSol(tour);
+  const textures = vue.solTexture ? null : texturesSol(vue.ressources);
+  if (vue.tourSol !== tour || textures) {
+    vue.sol = prepareSol(tour, textures ?? texturesSol(vue.ressources));
     vue.tourSol = tour;
+    vue.solTexture = vue.solTexture || !!textures;
   }
   const cam: Camera = {
     centre: vue.vueLibre ?? vue.suivi,
