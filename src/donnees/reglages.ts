@@ -121,3 +121,6 @@ export const VITESSE_TIR = 24;
 
 /** Durée de l'animation d'un coup de sbire, en secondes. */
 export const DUREE_FRAPPE = 0.35;
+
+/** Effets visuels déclenchés par la simulation : des pièces jaillissent pour une prime d'au moins `piecesMin`. */
+export const EFFETS = { piecesMin: 20 };

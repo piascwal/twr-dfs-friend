@@ -12,7 +12,31 @@ const IMAGES_ECLATS: Record<Eclat['genre'], string> = {
   soin: 'effet-soin',
   niveau: 'effet-niveau',
   onde: 'effet-onde',
+  poussiere: 'effet-poussiere',
+  chantier: 'effet-chantier',
+  effondrement: 'effet-effondrement',
+  ko: 'effet-ko',
+  thunes: 'effet-thunes',
+  apparition: 'effet-apparition',
 };
+
+/** Dessin de secours (sans image dans la banque) pour les effets apparus après les premiers. */
+const SECOURS: Record<Eclat['genre'], Eclat['genre']> = {
+  impact: 'impact',
+  explosion: 'explosion',
+  soin: 'soin',
+  niveau: 'niveau',
+  onde: 'onde',
+  poussiere: 'onde',
+  chantier: 'niveau',
+  effondrement: 'explosion',
+  ko: 'impact',
+  thunes: 'niveau',
+  apparition: 'soin',
+};
+
+/** Effets posés au sol (leur image monte depuis leur pied) ; les autres sont centrés. */
+const AU_SOL: readonly Eclat['genre'][] = ['poussiere', 'chantier', 'effondrement', 'apparition', 'thunes'];
 
 export function dessineProjectile(ctx: CanvasRenderingContext2D, cam: Camera, p: Projectile): void {
   const c = versEcran(cam, p.pos, 1.2);
@@ -82,14 +106,26 @@ function dessin(ctx: CanvasRenderingContext2D, cam: Camera, e: Eclat, t: number)
   ctx.globalAlpha = 1;
 }
 
+/** Image de l'effet à cet instant : début, pic, fin ; « sonné » tourne en boucle. */
+function imageEclat(r: Ressources, e: Eclat, t: number): HTMLImageElement | null {
+  const n = e.genre === 'ko' ? Math.floor(t * 9) % 3 : Math.min(2, Math.floor(t * 3));
+  return r.quartiers.get(IMAGES_ECLATS[e.genre]) ? imageQuartier(r, IMAGES_ECLATS[e.genre], n) : null;
+}
+
 export function dessineEclat(ctx: CanvasRenderingContext2D, cam: Camera, e: Eclat, r: Ressources): void {
   const t = 1 - e.duree / e.dureeMax;
-  const images = r.quartiers.get(IMAGES_ECLATS[e.genre]);
-  const img = images ? imageQuartier(r, IMAGES_ECLATS[e.genre], Math.min(2, Math.floor(t * 3))) : null;
-  if (!img) return dessin(ctx, cam, e, t);
-  const c = versEcran(cam, e.pos, 0.6);
+  const img = imageEclat(r, e, t);
+  if (!img) return dessin(ctx, cam, { ...e, genre: SECOURS[e.genre] }, t);
   const l = e.rayon * 2 * cam.echelle * 1.6;
-  ctx.drawImage(img, c.x - l / 2, c.y - l / 2, l, l);
+  const h = (l * img.naturalHeight) / img.naturalWidth;
+  if (AU_SOL.includes(e.genre)) {
+    const pied = versEcran(cam, e.pos);
+    ctx.drawImage(img, pied.x - l / 2, pied.y - h * 0.85, l, h);
+    return;
+  }
+  // « sonné » tourne au-dessus de la tête
+  const c = versEcran(cam, e.pos, e.genre === 'ko' ? 2.3 : 0.6);
+  ctx.drawImage(img, c.x - l / 2, c.y - h / 2, l, h);
 }
 
 /** Barre de vie au-dessus de quelque chose (couleur de l'équipe), avec un niveau éventuel. */

@@ -33,7 +33,19 @@ const SONS: readonly Son[] = [
 ];
 const TYPES = Object.keys(BATIMENTS) as TypeBatiment[];
 const GENRES: readonly GenreUnite[] = ['melee', 'distance', 'super', 'bestiole', 'chef', 'boss'];
-const ECLATS: readonly Eclat['genre'][] = ['impact', 'explosion', 'soin', 'niveau', 'onde'];
+const ECLATS: readonly Eclat['genre'][] = [
+  'impact',
+  'explosion',
+  'soin',
+  'niveau',
+  'onde',
+  'poussiere',
+  'chantier',
+  'effondrement',
+  'ko',
+  'thunes',
+  'apparition',
+];
 
 const arrondi = (_cle: string, v: unknown): unknown =>
   typeof v === 'number' && !Number.isInteger(v) ? Math.round(v * 100) / 100 : v;

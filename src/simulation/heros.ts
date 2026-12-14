@@ -2,7 +2,7 @@
    soins près du QG, chute et réapparition. Les capacités sont dans capacites.ts. */
 import { HEROS } from '../donnees/reglages';
 import { borneCarte, distance, positionQg } from './carte';
-import { decompteEffets, facteurVitesse, inflige, plusProche, rayonBatiment } from './combat';
+import { decompteEffets, eclat, facteurVitesse, inflige, plusProche, rayonBatiment } from './combat';
 import { statsHeros, type StatsHeros } from './progression';
 import { bloque } from './terrain';
 import type { Etat, Heros, Vec } from './types';
@@ -18,6 +18,7 @@ function reapparait(etat: Etat, h: Heros): void {
   h.pvMax = statsHeros(etat, h).pvMax;
   h.pv = h.pvMax;
   h.effets = { etourdi: 0, ralenti: 0 };
+  eclat(etat, 'apparition', h.pos, 1.6, '#ffffff', 1);
 }
 
 /**

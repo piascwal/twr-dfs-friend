@@ -4,6 +4,7 @@ import { recruesEnPlus } from '../donnees/batiments';
 import { ENTRAINEMENT } from '../donnees/progression';
 import { MONTEE, VAGUES } from '../donnees/reglages';
 import { bonusJoueur } from './bonus';
+import { eclat } from './combat';
 import { cheminRoute, cibleDeRoute, distance, NB_ROUTES, positionQg } from './carte';
 import { oublieCibles } from './combat';
 import { creeUnite, siegesVivants } from './etat';
@@ -66,6 +67,7 @@ function envoieSurRoute(etat: Etat, j: Joueur, route: number): void {
     u.degats *= f * (1 + b.recruesDegats);
     u.vitesse *= 1 + b.recruesVitesse;
     etat.unites.push(u);
+    if (rang === 0) eclat(etat, 'poussiere', u.pos, 1.6, '#ffffff', 0.6);
   });
 }
 

@@ -84,7 +84,7 @@ export function construit(etat: Etat, siege: Siege, emplacement: number, type: T
   if (!paie(j, coutReel(etat, siege, BATIMENTS[type].cout))) return;
   const b = creeBatiment(etat, siege, type, emplacement, { ...pos });
   b.pv = b.pvMax = pvMaxAvecBonus(etat, siege, type, 1);
-  eclat(etat, 'niveau', pos, 2.5, '#ffffff', 0.6);
+  eclat(etat, 'chantier', pos, 2.5, '#ffffff', 0.9);
   etat.sons.push('construction');
 }
 
@@ -97,7 +97,7 @@ export function ameliore(etat: Etat, siege: Siege, emplacement: number): void {
   const pvMax = pvMaxAvecBonus(etat, siege, b.type, b.niveau);
   b.pv += pvMax - b.pvMax;
   b.pvMax = pvMax;
-  eclat(etat, 'niveau', b.pos, 2.5, '#ffd23d', 0.8);
+  eclat(etat, 'chantier', b.pos, 2.5, '#ffd23d', 0.9);
   etat.sons.push('construction');
 }
 
