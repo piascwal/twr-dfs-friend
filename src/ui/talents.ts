@@ -22,7 +22,7 @@ export function htmlTalents(palier: number): string {
         </button>`,
     )
     .join('');
-  return `<button class="rond fermer-talent" data-ferme-talent title="Plus tard">${icone('fermer')}</button><div class="titre-talent"><span class="ruban">${icone('etoile')}Niveau ${PALIERS_TALENTS[palier]}${icone('etoile')}</span><small>Choisis un talent</small></div><div class="cartes">${cartes}</div>`;
+  return `<div class="titre-talent"><span class="ruban">${icone('etoile')}Talent niv. ${PALIERS_TALENTS[palier]}${icone('etoile')}</span><small>Choisis un talent</small></div><div class="cartes">${cartes}</div>`;
 }
 
 export function talentChoisi(cible: HTMLElement): { palier: number; choix: number } | null {

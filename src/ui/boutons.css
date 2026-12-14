@@ -81,13 +81,15 @@
     0 3px 0 var(--contour);
 }
 
-/* Niveau du héros sur son portrait : écusson violet détouré plutôt qu'une pastille jaune. */
-.carte-joueur .portrait b {
-  background: linear-gradient(180deg, var(--violet-haut), var(--violet-bas));
+/* Niveau du héros : petit texte au-dessus de ses jauges, rien sur le visage. */
+.niveau-heros {
+  font-size: 11px;
+  font-weight: 900;
+  font-style: italic;
+  text-transform: uppercase;
   color: #fff;
-  border: 2px solid var(--contour);
-  border-radius: 6px;
   text-shadow: 0 1px 0 var(--contour);
+  line-height: 1;
 }
 
 .fiche .btn.principal {

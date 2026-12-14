@@ -9,6 +9,7 @@ import { joueurDe } from '../simulation/etat';
 import { statsHeros, xpPourNiveau } from '../simulation/progression';
 import type { Batiment, Etat, Heros, Siege, TypeBatiment } from '../simulation/types';
 import { icone } from './icones';
+import { htmlTalents, palierEnAttente } from './talents';
 
 /** Ce que fait chaque bâtiment, en une phrase. */
 const ROLES: Record<TypeBatiment, string> = {
@@ -132,7 +133,9 @@ export function htmlFicheHeros(etat: Etat, h: Heros, nom: string, portrait: stri
   const max = h.niveau >= HEROS.niveauMax;
   const xp = max ? 'niveau maximum' : `${Math.floor(h.xp)} / ${xpPourNiveau(h.niveau)} XP`;
   const fond = portrait ? ` style="background-image:url('${portrait}')"` : '';
+  const palier = palierEnAttente(h);
   return `<div class="fiche-titre"><i class="mini-portrait"${fond}></i><b>${nom}</b><span>Niveau ${h.niveau}</span></div>
+    ${palier >= 0 ? `<div class="talents">${htmlTalents(palier)}</div>` : ''}
     <small class="qui">${herosParId(h.perso).style} · ${NOMS_QUARTIERS[h.perso] ?? ''}</small>
     ${ligne('etoile', xp)}${jauge(max ? 1 : h.xp / xpPourNiveau(h.niveau), 'xp')}
     ${ligne('pv', `${Math.round(h.pv)} / ${s.pvMax} PV${s.regen > 0 ? `, +${arrondi(s.regen * 100)} %/s` : ''}`)}${jauge(h.pv / h.pvMax, 'pv')}

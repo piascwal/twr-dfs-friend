@@ -14,7 +14,7 @@ import { Fiche } from './fiche';
 import { icone } from './icones';
 import { Joystick } from './joystick';
 import { actionQuartier, htmlQuartier, signatureQuartier, type Onglet } from './quartier';
-import { htmlTalents, palierEnAttente, talentChoisi } from './talents';
+import { palierEnAttente } from './talents';
 
 export interface OptionsHud {
   siege: Siege;
@@ -57,7 +57,6 @@ export class Hud {
   private readonly chrono = el('div', { class: 'chrono' });
   private readonly annonces = el('div', { class: 'annonces' });
   private readonly capacites = el('div', { class: 'capacites' });
-  private readonly talents = el('div', { class: 'talents' });
   private readonly panneau = el('div', { class: 'panneau-quartier' });
   private readonly retour = el('div', { class: 'reapparition' });
   private readonly pauseBouton = el('button', { class: 'rond bouton-pause', title: 'Pause' });
@@ -67,8 +66,6 @@ export class Hud {
   /** Appui en cours : où et quand il a commencé, et s'il déplace la vue sur la minicarte. */
   private appui: { x: number; y: number; t: number; minicarte: boolean } | null = null;
   private ouvert = false;
-  /** Choix de talent affiché (ouvert en touchant le portrait quand un palier attend). */
-  private talentOuvert = false;
   private onglet: Onglet = 'batiments';
   private choisi = 0;
   private messages: { texte: string; reste: number }[] = [];
@@ -85,6 +82,7 @@ export class Hud {
       nom: o.nom,
       portrait: o.portrait,
       ouvreQuartier: (emplacement) => this.ouvreQuartier(emplacement),
+      choisitTalent: (palier, choix) => o.envoie({ type: 'talent', siege: o.siege, palier, choix }),
     });
     this.pauseBouton.innerHTML = icone('pause');
     this.pauseBouton.addEventListener('click', () => o.pause());
@@ -92,11 +90,6 @@ export class Hud {
     this.capacites.addEventListener('pointerdown', (e) => {
       const b = (e.target as HTMLElement).closest<HTMLElement>('[data-capa]');
       if (b) o.envoie({ type: 'capacite', siege: o.siege, numero: Number(b.dataset.capa) as 0 | 1 | 2 });
-    });
-    this.talents.addEventListener('click', (e) => {
-      if ((e.target as HTMLElement).closest('[data-ferme-talent]')) this.talentOuvert = false;
-      const t = talentChoisi(e.target as HTMLElement);
-      if (t) o.envoie({ type: 'talent', siege: o.siege, ...t });
     });
     this.panneau.addEventListener('click', (e) => this.appuiQuartier(e.target as HTMLElement));
     this.element.append(
@@ -108,7 +101,6 @@ export class Hud {
       this.pauseBouton,
       this.capacites,
       this.fiche.element,
-      this.talents,
       this.retour,
       this.joystick.element,
       this.panneau,
@@ -151,10 +143,6 @@ export class Hud {
     if (!cible.closest('.portrait')) return;
     this.o.recentre();
     this.fermeQuartier();
-    if (palierEnAttente(herosDe(this.o.etat(), this.o.siege)) >= 0) {
-      this.talentOuvert = !this.talentOuvert;
-      return this.fiche.ferme();
-    }
     this.fiche.bascule({ genre: 'heros' });
   }
 
@@ -226,13 +214,13 @@ export class Hud {
     const h = herosDe(etat, this.o.siege);
     if (!h) return html(this.herosCarte, '');
     const portrait = this.o.portrait(h.perso);
-    const talent = palierEnAttente(h) >= 0 && !this.talentOuvert;
+    const talent = palierEnAttente(h) >= 0;
     const xp = h.niveau >= HEROS.niveauMax ? 1 : h.xp / xpPourNiveau(h.niveau);
     const objets = h.objets.map((id) => `<span class="objet" title="${id}">${icone(id)}</span>`).join('');
     html(
       this.herosCarte,
-      `<div class="portrait${talent ? ' a-choisir' : ''}"${portrait ? ` style="background-image:url('${portrait}')"` : ''}><b>${h.niveau}</b>${talent ? `<span class="pastille-talent">${icone('etoile')}Talent</span>` : ''}</div>
-      <div class="jauges"><i class="pv" style="width:${Math.round((h.pv / h.pvMax) * 100)}%"></i><i class="xp" style="width:${Math.round(xp * 100)}%"></i></div><div class="objets">${objets}</div>${this.o.vueLibre() ? `<button class="rond recentrer" data-recentre title="Revenir sur le héros">${icone('joueurs')}</button>` : ''}`,
+      `<div class="portrait${talent ? ' a-choisir' : ''}"${portrait ? ` style="background-image:url('${portrait}')"` : ''}>${talent ? `<span class="pastille-talent" title="Talent à choisir">${icone('etoile')}</span>` : ''}</div>
+      <div class="jauges"><span class="niveau-heros">Niv. ${h.niveau}</span><i class="pv" style="width:${Math.round((h.pv / h.pvMax) * 100)}%"></i><i class="xp" style="width:${Math.round(xp * 100)}%"></i></div><div class="objets">${objets}</div>${this.o.vueLibre() ? `<button class="rond recentrer" data-recentre title="Revenir sur le héros">${icone('joueurs')}</button>` : ''}`,
     );
     html(this.retour, h.reapparition > 0 ? `<span>Retour dans ${Math.ceil(h.reapparition)} s</span>` : '');
   }
@@ -266,9 +254,6 @@ export class Hud {
           ${icone(verrou ? 'verrou' : c.icone)}<i class="voile" style="transform:scaleY(${part.toFixed(2)})"></i>${reste}${verrou ? `<em>${HEROS.niveauUltime}</em>` : ''}</button>`;
     });
     html(this.capacites, boutons.join(''));
-    const palier = palierEnAttente(h);
-    if (palier < 0) this.talentOuvert = false;
-    html(this.talents, this.talentOuvert ? htmlTalents(palier) : '');
   }
 
   /** À appeler à chaque image. */
