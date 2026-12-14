@@ -6,6 +6,7 @@ import type { Etat, Siege } from '../simulation/types';
 import { el } from './dom';
 import { htmlFicheBatiment, htmlFicheHeros } from './fiche-contenu';
 import { icone } from './icones';
+import { palierEnAttente, talentChoisi } from './talents';
 
 export type Sujet = { genre: 'batiment'; id: number } | { genre: 'heros' };
 
@@ -15,6 +16,8 @@ export interface OptionsFiche {
   portrait: (perso: string) => string | null;
   /** Ouvre le panneau du quartier, sur cet emplacement (null : celui du QG, avec âges et recherches). */
   ouvreQuartier: (emplacement: number | null) => void;
+  /** Le joueur prend ce talent (cartes de la fiche du héros). */
+  choisitTalent: (palier: number, choix: number) => void;
 }
 
 export class Fiche {
@@ -24,6 +27,8 @@ export class Fiche {
   constructor(private readonly o: OptionsFiche) {
     this.element.hidden = true;
     this.element.addEventListener('click', (e) => {
+      const t = talentChoisi(e.target as HTMLElement);
+      if (t) return o.choisitTalent(t.palier, t.choix);
       const b = (e.target as HTMLElement).closest<HTMLElement>('[data-fiche]');
       if (b?.dataset.fiche === 'fermer') this.ferme();
       if (b?.dataset.fiche === 'quartier') {
@@ -67,6 +72,8 @@ export class Fiche {
     if (!this.sujet) return;
     const contenu = this.contenu(etat);
     if (contenu === null) return this.ferme();
+    const h = herosDe(etat, this.o.siege);
+    this.element.classList.toggle('avec-talents', this.sujet.genre === 'heros' && palierEnAttente(h) >= 0);
     const html = `<button class="rond fermer" data-fiche="fermer" title="Fermer">${icone('fermer')}</button>${contenu}`;
     if (this.element.dataset.h === html) return;
     const defile = this.element.scrollTop;

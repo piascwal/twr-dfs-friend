@@ -80,20 +80,6 @@
   position: relative;
 }
 
-.carte-joueur .portrait b {
-  position: absolute;
-  right: -6px;
-  bottom: -6px;
-  min-width: 24px;
-  height: 24px;
-  border-radius: 12px;
-  background: var(--accent);
-  color: #241500;
-  font-size: 14px;
-  display: grid;
-  place-items: center;
-}
-
 .jauges {
   display: flex;
   flex-direction: column;
