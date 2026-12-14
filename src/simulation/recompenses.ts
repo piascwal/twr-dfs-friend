@@ -91,7 +91,9 @@ function elimine(etat: Etat, siege: Siege, tueur: Camp): void {
   const nomTueur = tueur === -1 ? '' : joueurDe(etat, tueur)?.nom;
   annonce(
     etat,
-    nomTueur ? `${joueur?.nom ?? ''} est éliminé par ${nomTueur}` : `${joueur?.nom ?? ''} est éliminé`,
+    nomTueur
+      ? `${nomTueur} a mis le plus d'ambiance : ${joueur?.nom ?? ''} quitte la fête`
+      : `${joueur?.nom ?? ''} quitte la fête`,
   );
 }
 

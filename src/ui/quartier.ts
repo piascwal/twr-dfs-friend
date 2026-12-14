@@ -50,7 +50,7 @@ function detailBatiment(etat: Etat, j: Joueur, b: Batiment): string {
   const def = BATIMENTS[b.type];
   const max = niveauMaxPourAge(j.age);
   const entete = `<div class="detail-titre">${icone(b.type)}<b>${def.nom}</b><span>Niv. ${b.niveau} / ${max}</span></div>`;
-  const pv = `<div class="ligne">${icone('pv')}${Math.round(b.pv)} / ${b.pvMax} PV</div>`;
+  const pv = `<div class="ligne">${icone('pv')}${Math.round(b.pv)} / ${b.pvMax} d’énergie</div>`;
   if (b.niveau >= max) {
     const raison = max >= 5 ? 'Niveau maximum' : `Passe à l'âge ${j.age + 1} pour monter plus haut`;
     return `${entete}<div class="effet">${effet(b.type, b.niveau)}</div>${pv}<div class="raison">${raison}</div>`;

@@ -60,7 +60,7 @@ export const COMMANDES: readonly DescriptionCommande[] = [
   },
   {
     action: 'ultime',
-    libelle: 'Ultime (dès le niveau 6)',
+    libelle: 'Grand show (dès le niveau 6)',
     touches: ['KeyR', 'Digit3', 'KeyL'],
     clavier: 'R / 3 / L',
     tactile: 'Grand bouton',

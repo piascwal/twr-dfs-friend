@@ -70,7 +70,7 @@ export interface Choix {
 export interface Paire {
   /** Âge à partir duquel la paire est proposée. */
   age: number;
-  domaine: 'Économie' | 'Attaque' | 'Défense';
+  domaine: 'Économie' | 'Ambiance' | 'Défense';
   choix: [Choix, Choix];
 }
 
@@ -87,9 +87,9 @@ export const RECHERCHES: readonly Paire[] = [
   },
   {
     age: 2,
-    domaine: 'Attaque',
+    domaine: 'Ambiance',
     choix: [
-      c('Échauffement', 'Recrues : dégâts +25 %', { recruesDegats: 0.25 }),
+      c('Échauffement', 'Recrues : puissance +25 %', { recruesDegats: 0.25 }),
       c('Recrutement', '+1 recrue par avenue', { recruesEnPlus: 1 }),
     ],
   },
@@ -97,7 +97,7 @@ export const RECHERCHES: readonly Paire[] = [
     age: 2,
     domaine: 'Défense',
     choix: [
-      c('Béton armé', 'Bâtiments : PV +30 %', { batimentsPv: 0.3 }),
+      c('Béton armé', 'Bâtiments : énergie +30 %', { batimentsPv: 0.3 }),
       c('Projecteurs', 'Tours : portée +25 %', { toursPortee: 0.25 }),
     ],
   },
@@ -111,9 +111,9 @@ export const RECHERCHES: readonly Paire[] = [
   },
   {
     age: 3,
-    domaine: 'Attaque',
+    domaine: 'Ambiance',
     choix: [
-      c('Coaching', 'Recrues : PV +30 %', { recruesPv: 0.3 }),
+      c('Coaching', 'Recrues : énergie +30 %', { recruesPv: 0.3 }),
       c('Baskets neuves', 'Recrues : vitesse +30 %', { recruesVitesse: 0.3 }),
     ],
   },
@@ -121,8 +121,8 @@ export const RECHERCHES: readonly Paire[] = [
     age: 3,
     domaine: 'Défense',
     choix: [
-      c('Sono puissante', 'Tours : dégâts +35 %', { toursDegats: 0.35 }),
-      c('Réparations', 'Bâtiments : +1 % PV/s', { reparation: 0.01 }),
+      c('Sono puissante', 'Tours : puissance +35 %', { toursDegats: 0.35 }),
+      c('Réparations', 'Bâtiments : +1 % d’énergie/s', { reparation: 0.01 }),
     ],
   },
   {
@@ -135,9 +135,9 @@ export const RECHERCHES: readonly Paire[] = [
   },
   {
     age: 4,
-    domaine: 'Attaque',
+    domaine: 'Ambiance',
     choix: [
-      c('Star du quartier', 'Héros : dégâts +30 %', { herosDegats: 0.3 }),
+      c('Star du quartier', 'Héros : puissance +30 %', { herosDegats: 0.3 }),
       c('Fanfare', 'Super-recrues sur toutes les avenues', { superPartout: 1 }),
     ],
   },
@@ -179,21 +179,24 @@ export const AGE_MAX = 4;
 export const PALIERS_TALENTS = [2, 4, 6, 8, 10];
 
 export const TALENTS: readonly [Choix, Choix][] = [
-  [c('Costaud', 'PV +15 %', { herosPv: 0.15 }), c('Cogneur', 'Dégâts +15 %', { herosDegats: 0.15 })],
+  [
+    c('Costaud', 'Énergie +15 %', { herosPv: 0.15 }),
+    c('Boute-en-train', 'Puissance +15 %', { herosDegats: 0.15 }),
+  ],
   [
     c('Rapide', 'Vitesse +15 %', { herosVitesse: 0.15 }),
-    c('Récup', 'Régénère 1 % PV/s', { herosRegen: 0.01 }),
+    c('Récup', 'Régénère 1 % d’énergie/s', { herosRegen: 0.01 }),
   ],
   [
     c('Concentré', 'Recharges −20 %', { herosRecharge: 0.2 }),
-    c('Vampire', 'Soigne 15 % des dégâts', { herosVol: 0.15 }),
+    c('Bonne humeur', 'Récupère 15 % de sa puissance en énergie', { herosVol: 0.15 }),
   ],
   [
-    c('Meneur', 'Recrues : dégâts +15 %', { recruesDegats: 0.15 }),
-    c('Démolisseur', 'Dégâts aux bâtiments +40 %', { herosContreBatiments: 0.4 }),
+    c('Meneur', 'Recrues : puissance +15 %', { recruesDegats: 0.15 }),
+    c('Fêtard de façade', 'Puissance contre les bâtiments +40 %', { herosContreBatiments: 0.4 }),
   ],
   [
-    c('Increvable', 'PV +30 %', { herosPv: 0.3 }),
+    c('Increvable', 'Énergie +30 %', { herosPv: 0.3 }),
     c('Ultime chargé', 'Ultime : recharge −40 %', { ultimeRecharge: 0.4 }),
   ],
 ];
@@ -207,10 +210,10 @@ export interface Objet {
 
 export const OBJETS: readonly Objet[] = [
   { id: 'baskets', nom: 'Baskets', texte: 'Vitesse +20 %', bonus: { herosVitesse: 0.2 } },
-  { id: 'gants', nom: 'Gants', texte: 'Dégâts +20 %', bonus: { herosDegats: 0.2 } },
-  { id: 'casque', nom: 'Casque', texte: 'PV +20 %', bonus: { herosPv: 0.2 } },
+  { id: 'gants', nom: 'Mégaphone', texte: 'Puissance +20 %', bonus: { herosDegats: 0.2 } },
+  { id: 'casque', nom: 'Casque', texte: 'Énergie +20 %', bonus: { herosPv: 0.2 } },
   { id: 'montre', nom: 'Montre', texte: 'Recharges −15 %', bonus: { herosRecharge: 0.15 } },
-  { id: 'gourde', nom: 'Gourde', texte: 'Régénère 1,5 % PV/s', bonus: { herosRegen: 0.015 } },
+  { id: 'gourde', nom: 'Gourde', texte: 'Régénère 1,5 % d’énergie/s', bonus: { herosRegen: 0.015 } },
 ];
 export const OBJETS_MAX = 3;
 

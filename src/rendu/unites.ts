@@ -69,9 +69,10 @@ function animationDe(
   const sens = haut ? 'ne' : 'se';
   const bouge = h.direction.x !== 0 || h.direction.y !== 0;
   const demandes = [
-    h.pose && h.pose !== 'attaque' ? `${h.pose}_se` : '',
-    h.pose ? `attaque_${sens}` : '',
-    h.pose ? 'attaque_se' : '',
+    // planches iso_fete et iso_capacites : on lance des confettis, on ne frappe jamais
+    h.pose && h.pose !== 'lancer' ? `${h.pose}_se` : '',
+    h.pose ? `lancer_${sens}` : '',
+    h.pose ? 'lancer_se' : '',
     bouge ? `marche_${sens}` : `repos_${sens}`,
     bouge ? 'marche_se' : 'repos_se',
   ];
