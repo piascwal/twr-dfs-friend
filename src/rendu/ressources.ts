@@ -30,9 +30,13 @@ export async function chargeRessources(): Promise<Ressources> {
 
 /** Image prête d'une variante d'un élément de quartier (ou null : le rendu dessine une forme simple). */
 export function imageQuartier(r: Ressources, id: string, variante: number): HTMLImageElement | null {
-  const images = r.quartiers.get(id);
-  const img = images?.[variante] ?? images?.[0];
-  return prete(img) ? img : null;
+  // la variante demandée, sinon la plus proche en dessous (image pas encore générée)
+  const images = r.quartiers.get(id) ?? [];
+  for (let i = Math.min(variante, images.length - 1); i >= 0; i--) {
+    const img = images[i];
+    if (prete(img)) return img;
+  }
+  return null;
 }
 
 /** Préfixe des images de quartier d'un héros, s'il a déjà son quartier dans la banque. */

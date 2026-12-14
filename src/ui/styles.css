@@ -355,3 +355,35 @@ input[type='range'] {
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.6);
 }
+
+/* Un élément masqué l'est toujours, même si sa classe lui donne un display. */
+[hidden] {
+  display: none !important;
+}
+
+/* Téléphone ou tablette en portrait : le jeu se joue en paysage, on demande de tourner l'appareil. */
+#tourne {
+  display: none;
+}
+
+@media (orientation: portrait) and (pointer: coarse) {
+  #tourne {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    background: var(--fond);
+    color: var(--clair);
+    font-size: 22px;
+  }
+
+  #tourne svg {
+    width: 96px;
+    height: 96px;
+    color: var(--accent);
+  }
+}
