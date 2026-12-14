@@ -2,13 +2,13 @@
    Tout ce qui arrive du réseau est suspect : chaque message est vérifié et borné. */
 import { TEXTE_SUR, type AppLan } from '@piascwal/lan-kit';
 import { LISTE_HEROS } from '../donnees/heros';
-import { RECHERCHES, PALIERS_TALENTS } from '../donnees/progression';
+import { CHOIX_PAR_PALIER, RECHERCHES, PALIERS_TALENTS } from '../donnees/progression';
 import { NB_EMPLACEMENTS } from '../simulation/carte';
 import { CONSTRUCTIBLES } from '../donnees/batiments';
 import type { Commande, Siege, TypeBatiment } from '../simulation/types';
 
 /** Augmenter `version` à chaque changement de protocole : deux versions différentes ne se voient pas. */
-export const APP: AppLan = { id: 'twr-dfs-friend', version: 3 };
+export const APP: AppLan = { id: 'twr-dfs-friend', version: 4 };
 export const JOUEURS_MAX = 4;
 
 export interface ContenuAnnonce {
@@ -50,7 +50,9 @@ export function valideAnnonce(o: Record<string, unknown>): ContenuAnnonce | null
 
 const herosSur = (v: unknown): string | null => (typeof v === 'string' && HEROS_IDS.has(v) ? v : null);
 
-const choixSur = (v: unknown): number | null => (v === 0 || v === 1 ? v : null);
+/** Un choix entre 0 et `max` (deux recherches, trois talents). */
+const choixSur = (v: unknown, max: number): number | null =>
+  typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= max ? v : null;
 
 /** Commande d'un invité : le siège est toujours celui de sa liaison, jamais celui qu'il annonce. */
 export function valideCommande(o: unknown, siege: Siege): Commande | null {
@@ -68,14 +70,14 @@ export function valideCommande(o: unknown, siege: Siege): Commande | null {
 }
 
 function valideCommandeChoix(c: Record<string, unknown>, siege: Siege): Commande | null {
-  const choix = choixSur(c.choix);
-  if (choix === null) return null;
   const paire = nombreBorne(c.paire, 0, RECHERCHES.length - 1);
-  if (c.type === 'recherche' && paire !== null)
-    return { type: 'recherche', siege, paire: Math.round(paire), choix };
+  const recherche = choixSur(c.choix, 1);
+  if (c.type === 'recherche' && paire !== null && recherche !== null)
+    return { type: 'recherche', siege, paire: Math.round(paire), choix: recherche };
   const palier = nombreBorne(c.palier, 0, PALIERS_TALENTS.length - 1);
-  if (c.type === 'talent' && palier !== null)
-    return { type: 'talent', siege, palier: Math.round(palier), choix };
+  const talent = choixSur(c.choix, CHOIX_PAR_PALIER - 1);
+  if (c.type === 'talent' && palier !== null && talent !== null)
+    return { type: 'talent', siege, palier: Math.round(palier), choix: talent };
   return null;
 }
 

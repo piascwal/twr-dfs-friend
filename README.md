@@ -21,7 +21,8 @@ ou en multijoueur sur le même Wi-Fi grâce à [lan-kit](https://github.com/pias
 - **Âges** (1 à 4) et **recherches** par paires : prendre l'une ferme l'autre, chaque joueur suit sa voie.
 - **Avenues** : une tour de défense par avenue (l'icône de tour sur son toit) ; l'abattre chez un voisin
   donne des super-recrues sur cette avenue. À 15 min, l'**heure de pointe** durcit les vagues pour finir la partie.
-- **Héros** : niveaux et XP, capacités et ultime (niveau 6), talents aux niveaux pairs, objets trouvés dans les
+- **Héros** : niveaux et XP, capacités et ultime (niveau 6), talents aux niveaux pairs (3 cartes : attaque,
+  défense, équipe ; une pastille « Talent » sur le portrait, on touche la tête pour choisir), objets trouvés dans les
   colis. Camps neutres, deux zones de boss gardées par un chef, boss central et antennes relais à capturer,
   sous le brouillard.
 - Les images (bâtiments par quartier, tours, terrain, effets) viennent de la collection `quartiers/` de
@@ -47,15 +48,15 @@ pour récupérer de nouvelles images de la banque.
 
 ## Architecture
 
-| Dossier           | Rôle                                                                                      |
-| ----------------- | ----------------------------------------------------------------------------------------- |
-| `src/donnees/`    | Réglages : bâtiments, héros et capacités, couleurs, nombres du jeu                        |
-| `src/simulation/` | Règles pures et testées : état, carte, économie, vagues, combat, héros, IA, pas de partie |
-| `src/moteur/`     | Boucle, écran, audio synthétisé, chargement des sprites, version et mise à jour           |
-| `src/rendu/`      | Vue isométrique : sol, relief, bâtiments, unités, effets, brouillard, minicarte           |
-| `src/ui/`         | Menus, choix du héros, HUD, icônes, panneau du quartier, fiches, talents, réglages        |
-| `src/jeu/`        | Enchaînement des écrans, sessions (solo / hôte / invité), commandes, salon Wi-Fi          |
-| `src/reseau/`     | Protocole lan-kit : annonces, messages validés, instantanés de l'état                     |
+| Dossier           | Rôle                                                                                                                      |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `src/donnees/`    | Réglages : bâtiments, héros et capacités, couleurs, nombres du jeu                                                        |
+| `src/simulation/` | Règles pures et testées : état, carte, économie, vagues, combat, héros, IA, pas de partie                                 |
+| `src/moteur/`     | Boucle, écran, audio synthétisé, chargement des sprites, version et mise à jour                                           |
+| `src/rendu/`      | Vue isométrique : sol lisse et avenues tracées, relief, objets de décor, bâtiments, unités, effets, brouillard, minicarte |
+| `src/ui/`         | Menus, choix du héros, HUD, icônes, panneau du quartier, fiches, talents, réglages                                        |
+| `src/jeu/`        | Enchaînement des écrans, sessions (solo / hôte / invité), commandes, salon Wi-Fi                                          |
+| `src/reseau/`     | Protocole lan-kit : annonces, messages validés, instantanés de l'état                                                     |
 
 La simulation avance par pas fixes de 1/20 s à partir de **commandes** (déplacer, capacité, construire,
 améliorer, âge, recherche, entraînement, talent). En Wi-Fi, l'hôte fait tourner la simulation, reçoit les commandes des invités (le siège

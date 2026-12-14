@@ -1,0 +1,244 @@
+/* Cartes de talent : façon cartes de jeu mobile (médaillon, ruban, couleur par famille, apparition). */
+.talents {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--bas) + 6px);
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.talents:empty {
+  display: none;
+}
+
+.titre-talent {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  animation: talent-titre 0.4s ease-out both;
+}
+
+.titre-talent .ruban {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 22px;
+  font-weight: 900;
+  font-size: max(16px, calc(var(--u) * 2.4));
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #2b1600;
+  background: linear-gradient(180deg, #ffe680, #ffb800);
+  clip-path: polygon(0 0, 100% 0, 94% 50%, 100% 100%, 0 100%, 6% 50%);
+  filter: drop-shadow(0 3px 0 #9a5a00);
+}
+
+.titre-talent small {
+  font-weight: 800;
+  color: #fff;
+  text-shadow: 0 2px 3px rgba(0, 0, 0, 0.9);
+}
+
+.talents .cartes {
+  display: flex;
+  gap: max(8px, calc(var(--u) * 1.4));
+  align-items: stretch;
+}
+
+.carte-talent {
+  --c1: #ff7a45;
+  --c2: #b3261e;
+  position: relative;
+  width: clamp(104px, calc(var(--u) * 19), 176px);
+  padding: 22px 10px 12px;
+  border: 3px solid #fff3c4;
+  border-radius: 16px;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.35), transparent 60%),
+    linear-gradient(170deg, var(--c1), var(--c2));
+  box-shadow:
+    0 5px 0 rgba(0, 0, 0, 0.45),
+    inset 0 -6px 0 rgba(0, 0, 0, 0.2),
+    0 0 18px color-mix(in srgb, var(--c1) 60%, transparent);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+  overflow: hidden;
+  cursor: pointer;
+  animation:
+    talent-entree 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both,
+    talent-flotte 2.4s ease-in-out infinite;
+  animation-delay: calc(var(--rang) * 0.09s), calc(0.5s + var(--rang) * 0.3s);
+}
+
+.carte-talent.defense {
+  --c1: #4fd88a;
+  --c2: #13795b;
+}
+
+.carte-talent.equipe {
+  --c1: #6aa7ff;
+  --c2: #4b2fb3;
+}
+
+/* reflet qui traverse la carte */
+.carte-talent::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, 0.45) 50%, transparent 65%);
+  transform: translateX(-120%);
+  animation: talent-reflet 3s ease-in-out infinite;
+  animation-delay: calc(1s + var(--rang) * 0.4s);
+  pointer-events: none;
+}
+
+.carte-talent:active {
+  transform: scale(0.94);
+}
+
+.carte-talent .famille {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: 2px 0;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  background: rgba(0, 0, 0, 0.28);
+}
+
+.carte-talent .medaillon {
+  width: max(40px, calc(var(--u) * 6));
+  height: max(40px, calc(var(--u) * 6));
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 35% 30%, #fff8d8, #ffcf3d 55%, #c98600);
+  border: 3px solid #fff;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35);
+  color: #4a2a00;
+}
+
+.carte-talent .medaillon .ico {
+  width: 60%;
+  height: 60%;
+}
+
+.carte-talent b {
+  font-size: max(15px, calc(var(--u) * 2.1));
+  font-weight: 900;
+  line-height: 1.1;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+}
+
+.carte-talent small {
+  font-size: max(12px, calc(var(--u) * 1.6));
+  font-weight: 700;
+  line-height: 1.15;
+  padding: 3px 6px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.25);
+}
+
+@keyframes talent-entree {
+  from {
+    opacity: 0;
+    transform: translateY(40px) scale(0.6) rotate(-6deg);
+  }
+}
+
+@keyframes talent-flotte {
+  50% {
+    translate: 0 -4px;
+  }
+}
+
+@keyframes talent-reflet {
+  40%,
+  100% {
+    transform: translateX(120%);
+  }
+}
+
+@keyframes talent-titre {
+  from {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+
+@media (max-height: 420px) {
+  .carte-talent {
+    padding-top: 18px;
+    gap: 2px;
+  }
+  .carte-talent .famille {
+    font-size: 9px;
+  }
+}
+
+/* Fermer le choix (il reste en attente sur le portrait). */
+.talents .fermer-talent {
+  position: absolute;
+  top: -4px;
+  right: -48px;
+  width: 40px;
+  height: 40px;
+  font-size: 18px;
+  pointer-events: auto;
+}
+
+/* Pastille sur le portrait du héros : un talent attend, on touche la tête pour choisir. */
+.carte-joueur .portrait.a-choisir {
+  animation: portrait-talent 1.2s ease-in-out infinite;
+}
+
+.pastille-talent {
+  position: absolute;
+  left: -4px;
+  top: -14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 8px 2px 6px;
+  border-radius: 10px;
+  white-space: nowrap;
+  font-size: 11px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #fff;
+  background: linear-gradient(135deg, #7b3cff, #ff4fa3);
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.45);
+  animation: pastille-talent 1.2s ease-in-out infinite;
+}
+
+.pastille-talent svg {
+  width: 11px;
+  height: 11px;
+}
+
+@keyframes portrait-talent {
+  50% {
+    box-shadow:
+      0 0 0 4px rgba(255, 79, 163, 0.55),
+      0 0 16px 4px rgba(123, 60, 255, 0.6);
+  }
+}
+
+@keyframes pastille-talent {
+  50% {
+    transform: translateY(-3px);
+  }
+}

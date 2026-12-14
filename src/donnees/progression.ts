@@ -175,26 +175,57 @@ export const coutEntrainement = (fait: number): Stock => {
 export const NOMS_AGES = ['', 'Quartier', 'Ville', 'Métropole', 'Capitale'];
 export const AGE_MAX = 4;
 
-/** Paliers de talents du héros : au niveau 2, 4, 6, 8 et 10, un choix sur deux. */
+/** Paliers de talents du héros : au niveau 2, 4, 6, 8 et 10, un choix parmi trois. */
 export const PALIERS_TALENTS = [2, 4, 6, 8, 10];
 
-export const TALENTS: readonly [Choix, Choix][] = [
-  [c('Costaud', 'PV +15 %', { herosPv: 0.15 }), c('Cogneur', 'Dégâts +15 %', { herosDegats: 0.15 })],
+/** Famille d'un talent : sa couleur et son icône sur la carte. */
+export type FamilleTalent = 'attaque' | 'defense' | 'equipe';
+
+export interface Talent extends Choix {
+  famille: FamilleTalent;
+  icone: string;
+}
+
+const t = (
+  famille: FamilleTalent,
+  icone: string,
+  nom: string,
+  texte: string,
+  bonus: Partial<Bonus>,
+): Talent => ({
+  ...c(nom, texte, bonus),
+  famille,
+  icone,
+});
+
+/** Nombre de cartes proposées à chaque palier. */
+export const CHOIX_PAR_PALIER = 3;
+
+export const TALENTS: readonly [Talent, Talent, Talent][] = [
   [
-    c('Rapide', 'Vitesse +15 %', { herosVitesse: 0.15 }),
-    c('Récup', 'Régénère 1 % PV/s', { herosRegen: 0.01 }),
+    t('attaque', 'degats', 'Cogneur', 'Dégâts +15 %', { herosDegats: 0.15 }),
+    t('defense', 'pv', 'Costaud', 'PV +15 %', { herosPv: 0.15 }),
+    t('equipe', 'caserne', 'Supporters', 'Recrues : PV +15 %', { recruesPv: 0.15 }),
   ],
   [
-    c('Concentré', 'Recharges −20 %', { herosRecharge: 0.2 }),
-    c('Vampire', 'Soigne 15 % des dégâts', { herosVol: 0.15 }),
+    t('attaque', 'vitesse', 'Rapide', 'Vitesse +15 %', { herosVitesse: 0.15 }),
+    t('defense', 'soin', 'Récup', 'Régénère 1 % PV/s', { herosRegen: 0.01 }),
+    t('equipe', 'tour', 'Tours gonflées', 'Tours : dégâts +20 %', { toursDegats: 0.2 }),
   ],
   [
-    c('Meneur', 'Recrues : dégâts +15 %', { recruesDegats: 0.15 }),
-    c('Démolisseur', 'Dégâts aux bâtiments +40 %', { herosContreBatiments: 0.4 }),
+    t('attaque', 'recharge', 'Concentré', 'Recharges −20 %', { herosRecharge: 0.2 }),
+    t('defense', 'gants', 'Vampire', 'Soigne 15 % des dégâts', { herosVol: 0.15 }),
+    t('equipe', 'caserne', 'Meneur', 'Recrues : dégâts +15 %', { recruesDegats: 0.15 }),
   ],
   [
-    c('Increvable', 'PV +30 %', { herosPv: 0.3 }),
-    c('Ultime chargé', 'Ultime : recharge −40 %', { ultimeRecharge: 0.4 }),
+    t('attaque', 'qg', 'Démolisseur', 'Dégâts aux bâtiments +40 %', { herosContreBatiments: 0.4 }),
+    t('defense', 'horloge', 'Retour express', 'Réapparition −30 %', { reapparition: 0.3 }),
+    t('equipe', 'ameliorer', 'Chantier rapide', 'Bâtiments : PV +20 %', { batimentsPv: 0.2 }),
+  ],
+  [
+    t('attaque', 'etoile', 'Ultime chargé', 'Ultime : recharge −40 %', { ultimeRecharge: 0.4 }),
+    t('defense', 'pv', 'Increvable', 'PV +30 %', { herosPv: 0.3 }),
+    t('equipe', 'caserne', 'Bande de potes', '+1 recrue par avenue', { recruesEnPlus: 1 }),
   ],
 ];
 

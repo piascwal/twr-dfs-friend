@@ -2,7 +2,14 @@
    oriente ses constructions, ses recherches et ses âges ; son héros est mené par ia-heros.ts.
    Elle ne triche pas : elle produit les mêmes commandes qu'un joueur. */
 import { BATIMENTS, coutAmelioration, niveauMaxPourAge } from '../donnees/batiments';
-import { AGE_MAX, COUTS_AGE, PALIERS_TALENTS, RECHERCHES, coutEntrainement } from '../donnees/progression';
+import {
+  AGE_MAX,
+  CHOIX_PAR_PALIER,
+  COUTS_AGE,
+  PALIERS_TALENTS,
+  RECHERCHES,
+  coutEntrainement,
+} from '../donnees/progression';
 import { NB_EMPLACEMENTS } from './carte';
 import { coutDeRecherche, coutReel, peutPayer } from './economie';
 import { batimentSur, herosDe, joueurDe } from './etat';
@@ -116,7 +123,12 @@ function talent(etat: Etat, siege: Siege): Commande | null {
   const h = herosDe(etat, siege);
   const palier = h?.talents.indexOf(-1) ?? -1;
   if (!h || palier < 0) return null;
-  return { type: 'talent', siege, palier, choix: (siege + (PALIERS_TALENTS[palier] ?? 0)) % 2 };
+  return {
+    type: 'talent',
+    siege,
+    palier,
+    choix: (siege + (PALIERS_TALENTS[palier] ?? 0)) % CHOIX_PAR_PALIER,
+  };
 }
 
 /** Commandes de l'IA qui tient ce siège pour ce pas. */
