@@ -109,7 +109,7 @@ function tour(ctx: CanvasRenderingContext2D, cam: Camera, b: Batiment, h: number
 function varianteImage(b: Batiment): number {
   if (b.type === 'qg') return b.niveau - 1;
   if (b.type === 'tour') return b.pv > b.pvMax * 0.6 ? 0 : 1;
-  return b.niveau >= 3 ? 1 : 0;
+  return b.niveau - 1; // une image par niveau (1 à 5)
 }
 
 function image(

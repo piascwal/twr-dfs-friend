@@ -1,7 +1,7 @@
 /* Enchaînement des écrans : titre, choix du héros, partie, pause, fin, réglages, salon Wi-Fi. */
 import { LISTE_HEROS } from '../donnees/heros';
 import { Audio } from '../moteur/audio';
-import type { Ecran } from '../moteur/ecran';
+import { passePaysage, type Ecran } from '../moteur/ecran';
 import { surveilleMiseAJour } from '../moteur/maj';
 import { ecris, lis } from '../moteur/stockage';
 import type { Ressources } from '../rendu/ressources';
@@ -55,8 +55,14 @@ export class App {
     affiche(
       ecranTitre(
         {
-          solo: () => this.choixSolo(),
-          wifi: () => ouvreSalon(this),
+          solo: () => {
+            void passePaysage();
+            this.choixSolo();
+          },
+          wifi: () => {
+            void passePaysage();
+            ouvreSalon(this);
+          },
           reglages: () => this.reglages(() => this.titre()),
         },
         this.nouvelleVersion,
