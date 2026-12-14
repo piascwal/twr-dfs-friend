@@ -30,8 +30,8 @@ export const HERBES: readonly { pos: Vec; rayon: number; sorte: number }[] = [
   { pos: { x: 80, y: 22 }, rayon: 3, sorte: 2 },
   { pos: { x: 40, y: T - 22 }, rayon: 3, sorte: 2 },
   { pos: { x: 80, y: T - 22 }, rayon: 3, sorte: 0 },
-  { pos: { x: 22, y: 30 }, rayon: 3, sorte: 0 },
-  { pos: { x: T - 22, y: 90 }, rayon: 3, sorte: 0 },
+  { pos: { x: 20, y: 70 }, rayon: 3, sorte: 1 },
+  { pos: { x: T - 20, y: T - 70 }, rayon: 3, sorte: 1 },
   { pos: { x: 60, y: 46 }, rayon: 2.6, sorte: 2 },
   { pos: { x: 60, y: 74 }, rayon: 2.6, sorte: 2 },
 ];

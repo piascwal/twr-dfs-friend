@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { MASCOTTES, PLANTES } from '../src/donnees/reglages';
 import { bonusJoueur } from '../src/simulation/bonus';
 import { relie } from '../src/simulation/chemins';
-import { positionQg } from '../src/simulation/carte';
+import { SIEGES, distance, positionQg, positionsEmplacements } from '../src/simulation/carte';
 import { creePartie, type JoueurPartie } from '../src/simulation/etat';
 import { HERBES, LIEUX_PLANTES, MARES, SCENE_MASCOTTE, cachePour } from '../src/simulation/lieux';
 import { pas } from '../src/simulation/partie';
@@ -21,6 +21,16 @@ describe('entre les avenues', () => {
       expect(solEn(m.pos.x, m.pos.y)).toBe(SOL.mare);
       expect(solEn(m.pos.x + m.eau + 1, m.pos.y)).toBe(SOL.marais);
     }
+  });
+
+  it('rien ne déborde sur un emplacement à bâtir', () => {
+    const emplacements = SIEGES.flatMap(positionsEmplacements);
+    const lieux = [
+      ...HERBES.map((h) => [h.pos, h.rayon] as const),
+      ...LIEUX_PLANTES.map((p) => [p.pos, 1] as const),
+    ];
+    for (const [pos, rayon] of lieux)
+      for (const e of emplacements) expect(distance(pos, e) - rayon).toBeGreaterThan(3);
   });
 
   it('la boutique vend un objet au héros près de son QG, pas ailleurs', () => {
