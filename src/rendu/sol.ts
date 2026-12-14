@@ -140,7 +140,8 @@ function avenues(ctx: CanvasRenderingContext2D, textures: Textures | null): void
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
   places(ctx, textures);
-  sentiers(ctx, textures);
+  // avec les textures, les sentiers sont déjà peints dans le sol (textures-sol.ts)
+  if (!textures) sentiers(ctx, null);
   ctx.save();
   bandeRiviere(ctx, 0.4);
   ctx.clip();
