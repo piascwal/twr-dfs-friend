@@ -31,10 +31,12 @@
   font-size: max(16px, calc(var(--u) * 2.4));
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: #2b1600;
-  background: linear-gradient(180deg, #ffe680, #ffb800);
+  font-style: italic;
+  color: #fff;
+  text-shadow: 0 2px 0 #140c26;
+  background: linear-gradient(180deg, #8f82ff 0%, #6a5af0 48%, #5546d6 52%, #4231b8 100%);
   clip-path: polygon(0 0, 100% 0, 94% 50%, 100% 100%, 0 100%, 6% 50%);
-  filter: drop-shadow(0 3px 0 #9a5a00);
+  filter: drop-shadow(0 3px 0 #140c26);
 }
 
 .titre-talent small {

@@ -65,7 +65,7 @@ export function htmlFicheBatiment(
   nom: (perso: string) => string,
 ): string {
   const mien = b.siege === siege;
-  const texte = b.type === 'qg' ? 'Quartier : bâtiments, recherches, âge' : 'Améliorer dans le quartier';
+  const texte = b.type === 'qg' ? 'Gérer le quartier' : 'Améliorer';
   const bouton =
     mien && (b.emplacement >= 0 || b.type === 'qg')
       ? `<button class="btn principal" data-fiche="quartier" data-ou="${b.emplacement}">${icone('construire')}<span>${texte}</span></button>`
