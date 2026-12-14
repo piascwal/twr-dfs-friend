@@ -29,6 +29,7 @@ import { dessineMinicarte, prepareMinicarte } from './minicarte';
 import { ruinesDe } from './ruines';
 import type { Ressources } from './ressources';
 import { dessineSol, prepareSol } from './sol';
+import { tuilesPretes } from './tuiles';
 import { dessineHeros, dessineUnite } from './unites';
 
 export interface Vue {
@@ -36,6 +37,8 @@ export interface Vue {
   sol: HTMLCanvasElement;
   /** Quart de tour pour lequel le sol a été préparé. */
   tourSol: Tour;
+  /** Le sol a-t-il été préparé avec les tuiles de la banque (sinon on le refait dès qu'elles sont prêtes). */
+  solEnTuiles: boolean;
   minicarte: HTMLCanvasElement;
   brouillard: Brouillard;
   decor: ElementDecor[];
@@ -50,6 +53,7 @@ export const creeVue = (ressources: Ressources): Vue => ({
   ressources,
   sol: prepareSol(0),
   tourSol: 0,
+  solEnTuiles: false,
   minicarte: prepareMinicarte(),
   brouillard: creeBrouillard(),
   decor: placeDecor(),
@@ -171,9 +175,13 @@ export function dessineScene(
   const h = herosDe(etat, siege);
   if (h && h.reapparition <= 0) vue.suivi = { ...h.pos };
   const tour = tourPour(positionQg(siege));
-  if (vue.tourSol !== tour) {
-    vue.sol = prepareSol(tour);
-    vue.tourSol = tour;
+  if (vue.tourSol !== tour || !vue.solEnTuiles) {
+    const tuiles = tuilesPretes(vue.ressources);
+    if (vue.tourSol !== tour || tuiles) {
+      vue.sol = prepareSol(tour, tuiles);
+      vue.tourSol = tour;
+      vue.solEnTuiles = tuiles !== null;
+    }
   }
   const cam: Camera = { centre: vue.suivi, echelle: echellePour(largeur, hauteur), largeur, hauteur, tour };
   metAJour(vue.brouillard, etat, siege);

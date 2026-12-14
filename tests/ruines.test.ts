@@ -22,3 +22,18 @@ describe('ruines des tours', () => {
     expect(ruinesDe(creePartie(joueurs))).toHaveLength(0);
   });
 });
+
+describe('ruines des bâtiments', () => {
+  it('disparaissent quand on reconstruit au même endroit', () => {
+    const etat = creePartie(joueurs);
+    ruinesDe(etat);
+    const qg = etat.batiments.find((b) => b.type === 'qg');
+    expect(qg).toBeDefined();
+    etat.batiments = etat.batiments.filter((b) => b !== qg);
+    etat.temps += 1;
+    expect(ruinesDe(etat).some((g) => g.type === 'qg')).toBe(true);
+    if (qg) etat.batiments.push({ ...qg, id: 9999 });
+    etat.temps += 1;
+    expect(ruinesDe(etat).some((g) => g.type === 'qg')).toBe(false);
+  });
+});

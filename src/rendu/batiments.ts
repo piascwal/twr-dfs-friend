@@ -133,11 +133,10 @@ function image(
   ctx: CanvasRenderingContext2D,
   cam: Camera,
   b: Batiment,
-  heros: string,
+  id: string | null,
   r: Ressources,
   variante = varianteImage(b),
 ): boolean {
-  const id = idImage(b, heros);
   const img = id ? imageQuartier(r, id, variante) : null;
   if (!img) return false;
   const cote = coteDe(b);
@@ -168,7 +167,7 @@ export function dessineBatiment(
   const heros = etat.joueurs.find((j) => j.siege === b.siege)?.heros ?? '';
   const cote = coteDe(b);
   const h = hauteurDe(b);
-  if (!image(ctx, cam, b, heros, r)) {
+  if (!image(ctx, cam, b, idImage(b, heros), r)) {
     if (b.type === 'tour') tour(ctx, cam, b, h);
     else {
       dalle(ctx, cam, b, cote);
@@ -186,8 +185,15 @@ export function dessineBatiment(
 /** Hauteur du haut du bâtiment, en mètres (pour poser sa barre de vie). */
 export const sommet = (b: Batiment): number => hauteurDe(b) + 0 + 1;
 
-/** Gravats d'une tour tombée, quand la banque a l'image « Détruite ». */
+/** Variante de quartiers/ruines selon la taille du bâtiment tombé (petites, moyennes, grandes). */
+const RUINES = { petit: 0, moyen: 1, grand: 2 } as const;
+
+/** Gravats d'un bâtiment tombé : l'état « Détruite » d'une tour, les ruines de la banque sinon. */
 export function dessineRuine(ctx: CanvasRenderingContext2D, cam: Camera, b: Batiment, r: Ressources): void {
+  if (b.type !== 'tour') {
+    image(ctx, cam, b, 'ruines', r, RUINES[BATIMENTS[b.type].taille]);
+    return;
+  }
   const id = idImage(b, '');
-  if (id && (r.quartiers.get(id)?.length ?? 0) > TOUR_DETRUITE) image(ctx, cam, b, '', r, TOUR_DETRUITE);
+  if (id && (r.quartiers.get(id)?.length ?? 0) > TOUR_DETRUITE) image(ctx, cam, b, id, r, TOUR_DETRUITE);
 }
