@@ -74,6 +74,7 @@ export function dessineMinicarte(
     echelle: l / (2 * TAILLE_CARTE),
     largeur: l,
     hauteur: l / 2,
+    tour: cam.tour,
   };
   ctx.save();
   ctx.translate(cam.largeur - l - MARGE_MINICARTE, MARGE_MINICARTE);

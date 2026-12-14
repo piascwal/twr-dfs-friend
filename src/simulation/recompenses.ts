@@ -1,7 +1,7 @@
 /* Ce qui tombe : primes et XP pour celui qui a porté le dernier coup, bonus des camps et du boss,
    super-recrues après une tour intérieure, élimination d'un joueur dont le QG tombe. */
 import { COULEURS } from '../donnees/equipes';
-import { PRIMES, NEUTRES, HEROS } from '../donnees/reglages';
+import { PRIMES, NEUTRES, HEROS, TOURS } from '../donnees/reglages';
 import { bonusDe } from './bonus';
 import { cibleDeRoute, distance, NB_ROUTES } from './carte';
 import { eclat } from './combat';
@@ -65,7 +65,7 @@ function batimentTombe(etat: Etat, b: Batiment): void {
     recompense(etat, tueur, { ...PRIMES.tour, argent: PRIMES.tour.argent * prime }, b.pos);
     const j = tueur === -1 ? undefined : joueurDe(etat, tueur);
     if (j) j.tours++;
-    if (j && b.rang === 1) superRecrues(etat, j.siege, b.siege);
+    if (j && b.rang === TOURS.distances.length - 1) superRecrues(etat, j.siege, b.siege);
   } else recompense(etat, tueur, PRIMES.batiment, b.pos);
   if (b.type === 'qg') elimine(etat, b.siege, tueur);
 }

@@ -76,10 +76,12 @@ export function poseSurLeSol(
   toile: HTMLCanvasElement,
   lisse: boolean,
 ): void {
+  // axes de la toile (une case par pixel) à l'écran, quel que soit le quart de tour de la vue
   const o = versEcran(cam, { x: 0, y: 0 });
-  const k = CASE * cam.echelle;
+  const ax = versEcran(cam, { x: CASE, y: 0 });
+  const ay = versEcran(cam, { x: 0, y: CASE });
   ctx.save();
-  ctx.transform(k, k / 2, -k, k / 2, o.x, o.y);
+  ctx.transform(ax.x - o.x, ax.y - o.y, ay.x - o.x, ay.y - o.y, o.x, o.y);
   ctx.imageSmoothingEnabled = lisse;
   ctx.drawImage(toile, 0, 0);
   ctx.restore();

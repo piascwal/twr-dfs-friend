@@ -4,7 +4,7 @@ import { BATIMENTS } from '../donnees/batiments';
 import { COULEURS } from '../donnees/equipes';
 import type { Batiment, Etat } from '../simulation/types';
 import { trace } from '../ui/icones';
-import { versEcran, type Camera } from './iso';
+import { decale, versEcran, type Camera } from './iso';
 import { imageQuartier, quartierDe, type Ressources } from './ressources';
 
 interface Palette {
@@ -31,14 +31,13 @@ function assombrit(hex: string, f: number): string {
 }
 
 function hauteurDe(b: Batiment): number {
-  if (b.type === 'tour') return b.rang === 1 ? 4.6 : 4;
+  if (b.type === 'tour') return 4.4;
   if (b.type === 'qg') return 2.6 + b.niveau * 0.6;
   if (b.type === 'tour-de-garde' || b.type === 'stand-de-tir') return 4;
   return 2.4 + b.niveau * 0.25;
 }
 
-const coteDe = (b: Batiment): number =>
-  b.type === 'tour' ? (b.rang === 1 ? 3.2 : 2.6) : COTE[BATIMENTS[b.type].taille];
+const coteDe = (b: Batiment): number => (b.type === 'tour' ? 2.8 : COTE[BATIMENTS[b.type].taille]);
 
 function boite(
   ctx: CanvasRenderingContext2D,
@@ -49,7 +48,7 @@ function boite(
   p: Palette,
 ): void {
   const r = cote / 2;
-  const pt = (x: number, y: number, z: number) => versEcran(cam, { x: b.pos.x + x, y: b.pos.y + y }, z);
+  const pt = (x: number, y: number, z: number) => versEcran(cam, decale(cam, b.pos, x, y), z);
   const face = (points: { x: number; y: number }[], couleur: string): void => {
     ctx.beginPath();
     points.forEach((q, i) => (i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y)));
@@ -99,11 +98,7 @@ function tour(ctx: CanvasRenderingContext2D, cam: Camera, b: Batiment, h: number
   const cote = coteDe(b);
   boite(ctx, cam, b, cote, h * 0.8, { toit: '#c8ccd4', mur: '#9aa0aa' });
   boite(ctx, cam, { ...b }, cote * 0.6, h, { toit: COULEURS[b.siege], mur: '#b8bdc6' });
-  const haut = versEcran(cam, b.pos, h + 0.4);
-  ctx.fillStyle = COULEURS[b.siege];
-  ctx.beginPath();
-  ctx.arc(haut.x, haut.y, cam.echelle * 0.35, 0, Math.PI * 2);
-  ctx.fill();
+  enseigne(ctx, cam, b, h, cote * 1.6);
 }
 
 function varianteImage(b: Batiment): number {
@@ -120,27 +115,20 @@ function image(
   r: Ressources,
 ): boolean {
   const quartier = quartierDe(heros);
-  const id =
-    b.type === 'tour'
-      ? b.rang === 1
-        ? 'tour-interieure'
-        : 'tour-avenue'
-      : quartier
-        ? `${quartier}-${b.type}`
-        : null;
+  const id = b.type === 'tour' ? 'tour-avenue' : quartier ? `${quartier}-${b.type}` : null;
   const img = id ? imageQuartier(r, id, varianteImage(b)) : null;
   if (!img) return false;
   const cote = coteDe(b);
   // l'atelier recadre l'image sur le sujet : la dalle en occupe toute la largeur, sa pointe basse est en bas
   const largeur = 2 * cote * cam.echelle;
   const hauteur = (largeur * img.naturalHeight) / img.naturalWidth;
-  const sud = versEcran(cam, { x: b.pos.x + cote / 2, y: b.pos.y + cote / 2 });
+  const sud = versEcran(cam, decale(cam, b.pos, cote / 2, cote / 2));
   ctx.drawImage(img, sud.x - largeur / 2, sud.y - hauteur, largeur, hauteur);
   return true;
 }
 
 function fanion(ctx: CanvasRenderingContext2D, cam: Camera, b: Batiment, cote: number, h: number): void {
-  const pied = versEcran(cam, { x: b.pos.x - cote / 2, y: b.pos.y - cote / 2 }, h);
+  const pied = versEcran(cam, decale(cam, b.pos, -cote / 2, -cote / 2), h);
   const e = cam.echelle;
   ctx.fillStyle = '#3c3f46';
   ctx.fillRect(pied.x - 1, pied.y - e * 1.6, 2, e * 1.6);

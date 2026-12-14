@@ -4,7 +4,7 @@ import { CASE } from '../donnees/reglages';
 import { bruit } from '../simulation/alea';
 import { CASES, SOL, TERRAIN } from '../simulation/terrain';
 import type { Vec } from '../simulation/types';
-import { versEcran, visible, type Camera } from './iso';
+import { decale, versEcran, visible, type Camera } from './iso';
 import { imageQuartier, type Ressources } from './ressources';
 
 export interface ElementDecor {
@@ -19,6 +19,8 @@ const solDe = (cx: number, cy: number): number =>
   cx < 0 || cy < 0 || cx >= CASES || cy >= CASES ? SOL.roche : (TERRAIN[cy * CASES + cx] ?? SOL.herbe);
 
 function hauteurRoche(cx: number, cy: number): number {
+  // le bord de la carte reste un muret bas : selon le coin du joueur, il peut être au premier plan
+  if (cx === 0 || cy === 0 || cx === CASES - 1 || cy === CASES - 1) return 0.7;
   let voisins = 0;
   for (let dy = -2; dy <= 2; dy++)
     for (let dx = -2; dx <= 2; dx++) if (solDe(cx + dx, cy + dy) === SOL.roche) voisins++;
@@ -43,7 +45,7 @@ function prisme(ctx: CanvasRenderingContext2D, cam: Camera, d: ElementDecor): vo
   const r = CASE / 2;
   const p = d.pos;
   const h = d.hauteur;
-  const pt = (x: number, y: number, z: number): Vec => versEcran(cam, { x: p.x + x, y: p.y + y }, z);
+  const pt = (x: number, y: number, z: number): Vec => versEcran(cam, decale(cam, p, x, y), z);
   const [n, e, s, o] = [pt(-r, -r, h), pt(r, -r, h), pt(r, r, h), pt(-r, r, h)];
   const [eb, sb, ob] = [pt(r, -r, 0), pt(r, r, 0), pt(-r, r, 0)];
   const face = (points: Vec[], couleur: string): void => {

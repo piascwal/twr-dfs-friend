@@ -4,7 +4,7 @@
 import { COULEURS } from '../donnees/equipes';
 import { prete, type AnimationPlanche } from '../moteur/sprites';
 import type { Etat, Heros, Unite, Vec } from '../simulation/types';
-import { versEcran, type Camera } from './iso';
+import { tourneVec, versEcran, type Camera } from './iso';
 import { imageQuartier, quartierDe, type Ressources } from './ressources';
 
 /** Taille d'un héros debout, en mètres. */
@@ -56,7 +56,8 @@ function pose(
 }
 
 /** Diagonale à l'écran d'une direction du sol : vers le bas (se) ou le haut (ne), et miroir à gauche. */
-function orientation(regard: Vec): { haut: boolean; miroir: boolean } {
+function orientation(cam: Camera, sol: Vec): { haut: boolean; miroir: boolean } {
+  const regard = tourneVec(sol, cam.tour);
   return { haut: regard.x + regard.y < -0.05, miroir: regard.x - regard.y < 0 };
 }
 
@@ -90,7 +91,7 @@ function herosAnime(
 ): boolean {
   const anims = r.animations.get(h.perso);
   if (!anims) return false;
-  const o = orientation(h.regard);
+  const o = orientation(cam, h.regard);
   const a = animationDe(anims, h, o.haut);
   if (!a) return false;
   const k = (TAILLE_HEROS * cam.echelle) / a.hauteurDebout;
@@ -154,7 +155,7 @@ export function dessineHeros(
   if (herosAnime(ctx, cam, h, r, temps)) return;
   const bouge = h.direction.x !== 0 || h.direction.y !== 0;
   const bond = bouge ? Math.abs(Math.sin(temps * 12)) * cam.echelle * 0.15 : 0;
-  profil(ctx, cam, h.perso, h.pos, TAILLE_HEROS, orientation(h.regard).miroir, r, bond);
+  profil(ctx, cam, h.perso, h.pos, TAILLE_HEROS, orientation(cam, h.regard).miroir, r, bond);
 }
 
 function neutre(ctx: CanvasRenderingContext2D, cam: Camera, u: Unite): void {
@@ -171,6 +172,21 @@ function neutre(ctx: CanvasRenderingContext2D, cam: Camera, u: Unite): void {
   ctx.fillRect(p.x + e * 0.16, p.y - e * 1.22, e * 0.14, e * 0.14);
 }
 
+/** Dernière position et sens vu de chaque unité, pour la tourner vers où elle va (selon la vue). */
+const suivis = new Map<number, { pos: Vec; gauche: boolean }>();
+
+function versLaGauche(cam: Camera, u: Unite): boolean {
+  const avant = suivis.get(u.id);
+  let gauche = avant?.gauche ?? u.gauche;
+  if (avant) {
+    const d = tourneVec({ x: u.pos.x - avant.pos.x, y: u.pos.y - avant.pos.y }, cam.tour);
+    if (Math.abs(d.x - d.y) > 0.01) gauche = d.x - d.y < 0;
+  }
+  if (suivis.size > 2000) suivis.clear();
+  suivis.set(u.id, { pos: { ...u.pos }, gauche });
+  return gauche;
+}
+
 export function dessineUnite(
   ctx: CanvasRenderingContext2D,
   cam: Camera,
@@ -180,6 +196,7 @@ export function dessineUnite(
   temps: number,
 ): void {
   const grand = u.genre === 'super' ? 1.3 : u.genre === 'boss' ? 3 : 1;
+  const gauche = versLaGauche(cam, u);
   ombre(ctx, cam, u.pos, 0.45 * grand);
   if (u.camp !== -1) anneau(ctx, cam, u.pos, 0.5 * grand, COULEURS[u.camp]);
   const perso = u.camp === -1 ? '' : (etat.joueurs.find((j) => j.siege === u.camp)?.heros ?? '');
@@ -191,10 +208,10 @@ export function dessineUnite(
   if (img) {
     const l = (taille * img.naturalWidth) / img.naturalHeight / 0.6;
     const h = taille / 0.6;
-    pose(ctx, img, 0, 0, img.naturalWidth, img.naturalHeight, pied, l, h, h * 0.9, u.gauche);
+    pose(ctx, img, 0, 0, img.naturalWidth, img.naturalHeight, pied, l, h, h * 0.9, gauche);
     return;
   }
   if (u.camp === -1) return neutre(ctx, cam, u);
   const bond = Math.abs(Math.sin(temps * 10 + u.id)) * cam.echelle * 0.1;
-  profil(ctx, cam, perso, u.pos, TAILLE_RECRUE * grand, u.gauche, r, bond);
+  profil(ctx, cam, perso, u.pos, TAILLE_RECRUE * grand, gauche, r, bond);
 }

@@ -3,7 +3,8 @@
 Un mélange de tower defense, de LoL et de jeu de construction, au ton décalé, en vue isométrique : chaque
 joueur fait grandir le **quartier** de son héros (un personnage de Fighting Friends) dans un coin de la
 ville, ses **recrues** partent toutes seules par trois avenues, et il pilote son héros au joystick.
-Le dernier QG debout gagne.
+Le dernier QG debout gagne. Chaque joueur voit son propre QG dans le coin gauche de l'écran (la vue est
+tournée d'un quart de tour selon son coin).
 
 Jeu web plein écran, paysage, jouable au tactile et au clavier, en solo contre l'IA (1 contre 1 ou à 4)
 ou en multijoueur sur le même Wi-Fi grâce à [lan-kit](https://github.com/piascwal/lan-kit).
@@ -15,8 +16,8 @@ ou en multijoueur sur le même Wi-Fi grâce à [lan-kit](https://github.com/pias
 - **Quartier** : 9 emplacements autour du QG. Atelier, commerce, vestiaire (recrues), tour de garde, puis
   stand de tir et laboratoire (âge 2), monument (âge 3). Le niveau maximal d'un bâtiment dépend de l'âge.
 - **Âges** (1 à 4) et **recherches** par paires : prendre l'une ferme l'autre, chaque joueur suit sa voie.
-- **Avenues** : deux tours par avenue (avenue puis intérieure) ; abattre la tour intérieure d'un voisin donne
-  des super-recrues sur cette avenue. À 15 min, l'**heure de pointe** durcit les vagues pour finir la partie.
+- **Avenues** : une tour de défense par avenue (l'icône de tour sur son toit) ; l'abattre chez un voisin
+  donne des super-recrues sur cette avenue. À 15 min, l'**heure de pointe** durcit les vagues pour finir la partie.
 - **Héros** : niveaux et XP, capacités et ultime (niveau 6), talents aux niveaux pairs, objets trouvés dans les
   colis. Camps neutres, boss central et antennes relais à capturer, sous le brouillard.
 - Les images (bâtiments par quartier, tours, terrain, effets) viennent de la collection `quartiers/` de

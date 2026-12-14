@@ -114,3 +114,17 @@ describe('partie complète', () => {
     expect(etat.gagnant).not.toBeNull();
   }, 60_000);
 });
+
+describe('héros et bâtiments', () => {
+  it('un héros sur lequel on bâtit peut toujours en sortir', () => {
+    const etat = creePartie(DEUX, 1);
+    riche(etat);
+    const h = etat.heros.find((x) => x.siege === 0)!;
+    const ici = positionsEmplacements(0)[4]!;
+    h.pos = { ...ici };
+    construit(etat, 0, 4, 'atelier');
+    expect(etat.batiments.some((b) => b.siege === 0 && b.emplacement === 4)).toBe(true);
+    joue(etat, 2, () => [{ type: 'deplace', siege: 0, x: 1, y: 0 }]);
+    expect(Math.hypot(h.pos.x - ici.x, h.pos.y - ici.y)).toBeGreaterThan(3);
+  });
+});
