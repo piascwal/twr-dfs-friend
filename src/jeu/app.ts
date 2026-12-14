@@ -103,7 +103,7 @@ export class App {
 
   private choixSolo(): void {
     let mode = lis(CLE_MODE, 0);
-    this.choixHeros('▶ Jouer', (h) => this.lanceSolo(h, mode), {
+    this.choixHeros('Jouer', (h) => this.lanceSolo(h, mode), {
       libelles: ['1 contre 1', '4 joueurs'],
       valeur: mode,
       change: (i) => {

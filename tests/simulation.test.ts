@@ -1,10 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import { INTERVALLE_VAGUE, PAS, PREMIERE_VAGUE } from '../src/donnees/reglages';
-import { cheminRoute, cibleDeRoute } from '../src/simulation/carte';
-import { construit } from '../src/simulation/economie';
+import { COUTS_AGE } from '../src/donnees/progression';
+import { PAS, VAGUES } from '../src/donnees/reglages';
+import {
+  cheminRoute,
+  cibleDeRoute,
+  positionQg,
+  positionTour,
+  positionsEmplacements,
+} from '../src/simulation/carte';
+import { avanceAge, construit, recherche } from '../src/simulation/economie';
 import { creePartie, type JoueurPartie } from '../src/simulation/etat';
 import { decideIA } from '../src/simulation/ia';
 import { pas } from '../src/simulation/partie';
+import { gagneXp } from '../src/simulation/progression';
+import { bloque } from '../src/simulation/terrain';
 import type { Commande, Etat } from '../src/simulation/types';
 
 const DEUX: JoueurPartie[] = [
@@ -16,49 +25,92 @@ function joue(etat: Etat, secondes: number, commandes: (e: Etat) => Commande[] =
   for (let t = 0; t < secondes && etat.gagnant === null; t += PAS) pas(etat, commandes(etat), PAS);
 }
 
+const riche = (etat: Etat): void => {
+  etat.joueurs[0]!.stock = { materiaux: 99999, argent: 99999, reputation: 9999 };
+};
+
 describe('carte', () => {
-  it('les trois routes mènent au QG adverse en face', () => {
-    expect(cibleDeRoute(0, 0, [0, 2])).toBe(2);
+  it('les avenues mènent au QG adverse, les bords visent les voisins à quatre', () => {
     expect(cibleDeRoute(0, 1, [0, 2])).toBe(2);
     expect(cheminRoute(0, 0, 2)).toHaveLength(2);
-    expect(cheminRoute(0, 1, 2)).toHaveLength(2);
-  });
-  it('à quatre, les bords visent les voisins', () => {
     expect(cibleDeRoute(0, 0, [0, 1, 2, 3])).toBe(1);
     expect(cibleDeRoute(0, 2, [0, 1, 2, 3])).toBe(3);
   });
+  it('QG, emplacements et tours ne sont jamais dans le relief', () => {
+    for (const s of [0, 1, 2, 3] as const) {
+      const points = [
+        positionQg(s),
+        ...positionsEmplacements(s),
+        ...[0, 1, 2].flatMap((r) => [positionTour(s, r, 0), positionTour(s, r, 1)]),
+      ];
+      for (const p of points) expect(bloque(p.x, p.y), `${s} ${p.x},${p.y}`).toBe(false);
+    }
+  });
 });
 
-describe('économie', () => {
-  it('construire coûte et occupe l’emplacement', () => {
+describe('quartier', () => {
+  it('construire coûte et occupe l’emplacement ; le stand de tir attend l’âge 2', () => {
     const etat = creePartie(DEUX);
-    const avant = etat.joueurs[0]!.stock.matos;
-    expect(construit(etat, 0, 0, 'foodtruck')).toBe(true);
-    expect(etat.joueurs[0]!.stock.matos).toBeLessThan(avant);
-    expect(construit(etat, 0, 0, 'skateshop')).toBe(false);
+    const avant = etat.joueurs[0]!.stock.materiaux;
+    construit(etat, 0, 0, 'atelier');
+    expect(etat.joueurs[0]!.stock.materiaux).toBeLessThan(avant);
+    riche(etat);
+    construit(etat, 0, 0, 'commerce');
+    construit(etat, 0, 1, 'stand-de-tir');
+    expect(etat.batiments.filter((b) => b.siege === 0 && b.emplacement >= 0)).toHaveLength(1);
+    avanceAge(etat, 0);
+    construit(etat, 0, 1, 'stand-de-tir');
+    expect(etat.joueurs[0]!.age).toBe(2);
+    expect(etat.batiments.some((b) => b.type === 'stand-de-tir')).toBe(true);
   });
-  it('un food-truck produit des pizzas', () => {
+  it('passer un âge demande ses ressources', () => {
     const etat = creePartie(DEUX);
-    construit(etat, 0, 0, 'foodtruck');
-    const avant = etat.joueurs[0]!.stock.pizza;
-    joue(etat, 5);
-    expect(etat.joueurs[0]!.stock.pizza).toBeGreaterThan(avant + 10);
+    etat.joueurs[0]!.stock = { ...COUTS_AGE[2]!, materiaux: 0 };
+    avanceAge(etat, 0);
+    expect(etat.joueurs[0]!.age).toBe(1);
+  });
+  it('une recherche est exclusive : l’autre choix de la paire est perdu', () => {
+    const etat = creePartie(DEUX);
+    riche(etat);
+    avanceAge(etat, 0);
+    construit(etat, 0, 0, 'laboratoire');
+    recherche(etat, 0, 0, 1);
+    recherche(etat, 0, 0, 0);
+    expect(etat.joueurs[0]!.recherches[0]).toBe(1);
+  });
+});
+
+describe('héros', () => {
+  it('l’XP fait monter de niveau et ouvre un choix de talent au niveau 2', () => {
+    const etat = creePartie(DEUX);
+    const h = etat.heros[0]!;
+    const pv = h.pvMax;
+    gagneXp(etat, h, 500);
+    expect(h.niveau).toBeGreaterThan(2);
+    expect(h.pvMax).toBeGreaterThan(pv);
+    expect(h.talents).toContain(-1);
   });
 });
 
 describe('vagues', () => {
-  it('le QG envoie des fêtards à la première vague', () => {
+  it('chaque avenue reçoit des recrues à la première vague', () => {
     const etat = creePartie(DEUX);
-    joue(etat, PREMIERE_VAGUE + 0.5);
-    expect(etat.fetards.length).toBeGreaterThanOrEqual(4);
+    joue(etat, VAGUES.premiere + 0.5);
+    const routes = new Set(etat.unites.filter((u) => u.camp === 0).map((u) => u.route));
+    expect(routes.size).toBe(3);
   });
 });
 
 describe('partie complète', () => {
-  it('deux IA finissent par faire tomber un QG', () => {
+  it('deux IA finissent la partie en moins de 30 minutes', () => {
     const etat = creePartie(DEUX.map((j) => ({ ...j, ia: true })));
-    joue(etat, INTERVALLE_VAGUE * 60, (e) => [...decideIA(e, 0), ...decideIA(e, 2)]);
-    expect(etat.batiments.length).toBeGreaterThan(2);
-    expect(etat.temps).toBeGreaterThan(60);
-  });
+    let horloge = 0;
+    joue(etat, 30 * 60, (e) => {
+      horloge -= PAS;
+      if (horloge > 0) return [];
+      horloge = 0.25;
+      return [...decideIA(e, 0), ...decideIA(e, 2)];
+    });
+    expect(etat.gagnant).not.toBeNull();
+  }, 60_000);
 });

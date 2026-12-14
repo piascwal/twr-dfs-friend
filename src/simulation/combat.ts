@@ -1,18 +1,27 @@
-/* Combat : repérage des ennemis, dégâts, effets, et disparition de ce qui tombe. */
-import { FACTEUR_RALENTI, HEROS, RAYON_BATIMENT } from '../donnees/reglages';
+/* Combat : repérage des ennemis, dégâts et effets. Les récompenses et la disparition de ce qui tombe
+   sont dans recompenses.ts. */
+import { RAYON_TAILLE, BATIMENTS } from '../donnees/batiments';
+import { FACTEUR_RALENTI, HEROS, TOURS } from '../donnees/reglages';
 import { distance } from './carte';
-import { joueurDe } from './etat';
-import type { Effets, Etat, Siege, Vec } from './types';
+import type { Camp, Eclat, Effets, Etat, Vec } from './types';
 
 /** Tout ce qui peut être frappé, vu de la même façon par les systèmes. */
 export interface Cible {
-  genre: 'fetard' | 'heros' | 'batiment';
+  genre: 'unite' | 'heros' | 'batiment';
   id: number;
-  siege: Siege;
+  camp: Camp;
   pos: Vec;
   /** Rayon du corps : on frappe un bâtiment dès qu'on touche son bord. */
   rayon: number;
+  /** L'objet lui-même, pour savoir s'il est encore debout pendant le pas. */
+  ref: { pv: number };
 }
+
+/** Cibles du pas en cours (recalculées quand le temps avance) : évite de reconstruire la liste à chaque unité. */
+const cache = new WeakMap<Etat, { temps: number; liste: Cible[] }>();
+
+const debout = (c: Cible): boolean =>
+  c.ref.pv > 0 && (c.genre !== 'heros' || (c.ref as unknown as { reapparition: number }).reapparition <= 0);
 
 export interface Impact {
   degats: number;
@@ -20,32 +29,61 @@ export interface Impact {
   ralentit?: number;
 }
 
+export const rayonBatiment = (type: keyof typeof BATIMENTS): number =>
+  type === 'tour' ? TOURS.rayon : RAYON_TAILLE[BATIMENTS[type].taille];
+
 /** Toutes les cibles encore debout. */
 export function toutesCibles(etat: Etat): Cible[] {
+  const connu = cache.get(etat);
+  if (connu && connu.temps === etat.temps) return connu.liste.filter(debout);
+  const liste = construitCibles(etat);
+  cache.set(etat, { temps: etat.temps, liste });
+  return liste;
+}
+
+/** Oublie les cibles du pas (après une apparition ou une disparition). */
+export const oublieCibles = (etat: Etat): boolean => cache.delete(etat);
+
+function construitCibles(etat: Etat): Cible[] {
   const cibles: Cible[] = [];
-  for (const s of etat.fetards)
-    if (s.pv > 0) cibles.push({ genre: 'fetard', id: s.id, siege: s.siege, pos: s.pos, rayon: 0.5 });
+  for (const u of etat.unites)
+    if (u.pv > 0)
+      cibles.push({
+        genre: 'unite',
+        id: u.id,
+        camp: u.camp,
+        pos: u.pos,
+        rayon: u.genre === 'boss' ? 1.6 : 0.5,
+        ref: u,
+      });
   for (const h of etat.heros)
     if (h.reapparition <= 0)
-      cibles.push({ genre: 'heros', id: h.id, siege: h.siege, pos: h.pos, rayon: 0.6 });
+      cibles.push({ genre: 'heros', id: h.id, camp: h.siege, pos: h.pos, rayon: HEROS.rayon, ref: h });
   for (const b of etat.batiments)
     if (b.pv > 0)
-      cibles.push({ genre: 'batiment', id: b.id, siege: b.siege, pos: b.pos, rayon: RAYON_BATIMENT });
+      cibles.push({
+        genre: 'batiment',
+        id: b.id,
+        camp: b.siege,
+        pos: b.pos,
+        rayon: rayonBatiment(b.type),
+        ref: b,
+      });
   return cibles;
 }
 
-/** Les cibles debout qui n'appartiennent pas au siège donné. */
-export const ciblesEnnemies = (etat: Etat, siege: Siege): Cible[] =>
-  toutesCibles(etat).filter((c) => c.siege !== siege);
+/** Les cibles debout d'un autre camp ; les neutres seulement si `neutres`. */
+export const ciblesEnnemies = (etat: Etat, camp: Camp, neutres = true): Cible[] =>
+  toutesCibles(etat).filter((c) => c.camp !== camp && (neutres || c.camp !== -1));
 
 /** Écart entre un point et le bord d'une cible. */
 export const ecart = (pos: Vec, c: Cible): number => Math.max(0, distance(pos, c.pos) - c.rayon);
 
-/** La cible ennemie la plus proche dans la portée donnée ; les combattants avant les bâtiments. */
-export function plusProche(etat: Etat, siege: Siege, pos: Vec, portee: number): Cible | null {
+/** La cible ennemie la plus proche dans la portée ; les combattants passent avant les bâtiments. */
+export function plusProche(etat: Etat, camp: Camp, pos: Vec, portee: number, neutres = true): Cible | null {
   let meilleure: Cible | null = null;
   let meilleurScore = Infinity;
-  for (const c of ciblesEnnemies(etat, siege)) {
+  for (const c of ciblesEnnemies(etat, camp, neutres)) {
     const e = ecart(pos, c);
     if (e > portee) continue;
     const score = e + (c.genre === 'batiment' ? portee : 0);
@@ -65,29 +103,44 @@ function appliqueEffets(effets: Effets, impact: Impact): void {
   effets.ralenti = Math.max(effets.ralenti, impact.ralentit ?? 0);
 }
 
-/** Inflige des dégâts (et effets) à une cible désignée par son identifiant. */
-export function inflige(etat: Etat, id: number, impact: Impact): void {
-  const fetard = etat.fetards.find((s) => s.id === id);
-  if (fetard) {
-    fetard.pv -= impact.degats;
-    appliqueEffets(fetard.effets, impact);
-    return;
+/** Inflige des dégâts (et effets) à une cible ; renvoie les dégâts faits (pour le vol de vie). */
+export function inflige(etat: Etat, id: number, impact: Impact, source: Camp): number {
+  const unite = etat.unites.find((u) => u.id === id);
+  if (unite) {
+    unite.pv -= impact.degats;
+    unite.dernierCoup = source;
+    appliqueEffets(unite.effets, impact);
+    if (unite.camp === -1 && unite.cible === null) unite.cible = attaquantDe(etat, source, unite.pos);
+    return impact.degats;
   }
   const heros = etat.heros.find((h) => h.id === id);
   if (heros && heros.reapparition <= 0) {
     heros.pv -= impact.degats;
+    heros.dernierCoup = source;
     appliqueEffets(heros.effets, impact);
-    return;
+    return impact.degats;
   }
   const batiment = etat.batiments.find((b) => b.id === id);
-  if (batiment) batiment.pv -= impact.degats;
+  if (batiment) {
+    batiment.pv -= impact.degats;
+    batiment.dernierCoup = source;
+    return impact.degats;
+  }
+  return 0;
 }
 
-/** Frappe toutes les cibles ennemies dans un cercle. */
-export function frappeZone(etat: Etat, siege: Siege, centre: Vec, rayon: number, impact: Impact): number {
-  const touchees = ciblesEnnemies(etat, siege).filter((c) => ecart(centre, c) <= rayon);
-  for (const c of touchees) inflige(etat, c.id, impact);
-  return touchees.length;
+/** Un neutre frappé se retourne contre le héros du camp qui l'a frappé, s'il est proche. */
+function attaquantDe(etat: Etat, source: Camp, pos: Vec): number | null {
+  const h = etat.heros.find((x) => x.siege === source && x.reapparition <= 0);
+  return h && distance(h.pos, pos) < 14 ? h.id : null;
+}
+
+/** Frappe toutes les cibles ennemies dans un cercle ; renvoie le total des dégâts faits. */
+export function frappeZone(etat: Etat, camp: Camp, centre: Vec, rayon: number, impact: Impact): number {
+  const touchees = ciblesEnnemies(etat, camp).filter((c) => ecart(centre, c) <= rayon);
+  let total = 0;
+  for (const c of touchees) total += inflige(etat, c.id, impact, camp);
+  return total;
 }
 
 export function decompteEffets(effets: Effets, dt: number): void {
@@ -98,32 +151,13 @@ export function decompteEffets(effets: Effets, dt: number): void {
 export const facteurVitesse = (effets: Effets): number =>
   effets.etourdi > 0 ? 0 : effets.ralenti > 0 ? FACTEUR_RALENTI : 1;
 
-/** Retire les fêtards et bâtiments tombés, met les héros à terre, élimine les joueurs sans QG. */
-export function retireLesMorts(etat: Etat): void {
-  for (const s of etat.fetards) if (s.pv <= 0) eclat(etat, s.pos, 1, '#ffffff');
-  etat.fetards = etat.fetards.filter((s) => s.pv > 0);
-  for (const h of etat.heros) {
-    if (h.pv > 0 || h.reapparition > 0) continue;
-    h.reapparition = HEROS.reapparition;
-    etat.sons.push('chute');
-  }
-  for (const b of etat.batiments) {
-    if (b.pv > 0) continue;
-    eclat(etat, b.pos, 4, '#ffb347');
-    etat.sons.push('effondrement');
-    if (b.type === 'qg') elimine(etat, b.siege);
-  }
-  etat.batiments = etat.batiments.filter((b) => b.pv > 0);
-}
-
-function elimine(etat: Etat, siege: Siege): void {
-  const joueur = joueurDe(etat, siege);
-  if (joueur) joueur.vivant = false;
-  etat.batiments = etat.batiments.filter((b) => b.siege !== siege);
-  etat.fetards = etat.fetards.filter((s) => s.siege !== siege);
-  etat.heros = etat.heros.filter((h) => h.siege !== siege);
-}
-
-export function eclat(etat: Etat, pos: Vec, rayon: number, couleur: string, duree = 0.4): void {
-  etat.eclats.push({ pos: { ...pos }, rayon, couleur, duree, dureeMax: duree });
+export function eclat(
+  etat: Etat,
+  genre: Eclat['genre'],
+  pos: Vec,
+  rayon: number,
+  couleur: string,
+  duree = 0.4,
+): void {
+  etat.eclats.push({ genre, pos: { ...pos }, rayon, couleur, duree, dureeMax: duree });
 }

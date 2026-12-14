@@ -4,7 +4,8 @@ import { LISTE_HEROS } from '../donnees/heros';
 import { Hote } from '../reseau/hote';
 import { LienHote, Recherche } from '../reseau/invite';
 import { JOUEURS_MAX, type PlaceSalon } from '../reseau/protocole';
-import { affiche, bouton, el } from '../ui/dom';
+import { affiche, bouton, boutonIcone, el } from '../ui/dom';
+import { icone } from '../ui/icones';
 import type { App } from './app';
 
 /** Ce qu'il faut fermer si le joueur revient au titre (recherche ou partie hébergée en cours). */
@@ -17,15 +18,18 @@ function retourTitre(app: App): void {
 }
 
 function cadreSalon(app: App, titre: string, ...contenu: HTMLElement[]): HTMLElement {
+  const entete = el('div', { class: 'titre titre-salon' });
+  entete.innerHTML = `${icone('wifi')}<span></span>`;
+  entete.lastElementChild!.textContent = titre;
   return el(
     'div',
     { class: 'ecran' },
-    el('div', { class: 'titre', style: 'font-size:calc(var(--u)*5)' }, titre),
+    entete,
     ...contenu,
     el(
       'div',
       { class: 'coin-haut-gauche' },
-      bouton('←', () => retourTitre(app), 'rond', 'Retour'),
+      boutonIcone('retour', '', () => retourTitre(app), 'rond', 'Retour'),
     ),
   );
 }
@@ -39,7 +43,7 @@ function listePlaces(app: App, places: PlaceSalon[]): HTMLElement {
       const carte = el(
         'div',
         { class: 'carte-heros', style: `width:calc(var(--u)*12)` },
-        el('span', {}, p.ia ? `🤖 ${p.nom}` : p.nom),
+        el('span', {}, p.ia ? `${p.nom} (IA)` : p.nom),
       );
       if (portrait) carte.style.backgroundImage = `url("${portrait.src}")`;
       carte.title = `v${p.version}`;
@@ -52,7 +56,7 @@ const echec = (app: App): void =>
   affiche(
     cadreSalon(
       app,
-      '📶 Wi-Fi introuvable',
+      'Wi-Fi introuvable',
       el(
         'div',
         { class: 'rangee' },
@@ -70,10 +74,11 @@ function boutonsHote(app: App, hote: Hote, ia: string): HTMLElement {
   return el(
     'div',
     { class: 'rangee' },
-    bouton('🤖 +', () => hote.ajouteIA(place())),
-    bouton('🤖 −', () => hote.retireIA()),
-    bouton(
-      '▶ Lancer',
+    boutonIcone('plus', 'IA', () => hote.ajouteIA(place())),
+    boutonIcone('moins', 'IA', () => hote.retireIA()),
+    boutonIcone(
+      'jouer',
+      'Lancer',
       () => {
         if (hote.places().length < 2) hote.ajouteIA(place());
         aFermer = null;
@@ -93,7 +98,7 @@ async function heberge(app: App, heros: string): Promise<void> {
     affiche(
       cadreSalon(
         app,
-        `📶 ${places.length} / ${JOUEURS_MAX}`,
+        `${places.length} / ${JOUEURS_MAX}`,
         listePlaces(app, places),
         boutonsHote(app, hote, iaSuivante),
       ),
@@ -101,7 +106,7 @@ async function heberge(app: App, heros: string): Promise<void> {
   };
   hote.onChange = dessine;
   aFermer = () => hote.ferme();
-  affiche(cadreSalon(app, '📶 …'));
+  affiche(cadreSalon(app, '…'));
   try {
     await hote.ouvre();
     dessine();
@@ -114,12 +119,19 @@ async function heberge(app: App, heros: string): Promise<void> {
 async function rejoins(app: App, recherche: Recherche, id: string, heros: string): Promise<void> {
   const annonce = recherche.parties.get(id);
   if (!annonce) return;
-  affiche(cadreSalon(app, `📶 ${annonce.nom} …`));
+  affiche(cadreSalon(app, `${annonce.nom} …`));
   try {
     const lien = new LienHote(await recherche.rejoins(annonce, nomDuHeros(app, heros)));
     recherche.ferme();
     lien.onSalon = (places) =>
-      affiche(cadreSalon(app, `📶 ${annonce.nom}`, listePlaces(app, places), el('div', {}, '⏳')));
+      affiche(
+        cadreSalon(
+          app,
+          annonce.nom,
+          listePlaces(app, places),
+          el('div', { class: 'attente' }, 'En attente de l’hôte…'),
+        ),
+      );
     aFermer = () => lien.ferme();
     lien.onDebut = (session) => {
       aFermer = null;
@@ -140,20 +152,22 @@ async function cherche(app: App, heros: string): Promise<void> {
     affiche(
       cadreSalon(
         app,
-        '📶 Wi-Fi',
+        'Wi-Fi',
         el(
           'div',
           { class: 'rangee', style: 'flex-direction:column' },
           ...parties.map((p) =>
-            bouton(
-              `▶ ${p.nom}  ${p.joueurs}/${JOUEURS_MAX}  v${p.version}`,
+            boutonIcone(
+              'jouer',
+              `${p.nom}  ${p.joueurs}/${JOUEURS_MAX}  v${p.version}`,
               () => void rejoins(app, recherche, p.id, heros),
             ),
           ),
-          parties.length === 0 ? el('div', { style: 'opacity:.7' }, '⏳') : null,
+          parties.length === 0 ? el('div', { class: 'attente' }, 'Recherche…') : null,
         ),
-        bouton(
-          '＋ Créer une partie',
+        boutonIcone(
+          'plus',
+          'Créer une partie',
           () => {
             recherche.ferme();
             void heberge(app, heros);

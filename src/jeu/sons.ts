@@ -10,4 +10,6 @@ export const SONS: Record<Son, Note> = {
   effondrement: { de: 160, a: 30, duree: 0.6, forme: 'sawtooth', volume: 0.3 },
   vague: { de: 440, a: 660, duree: 0.25, forme: 'triangle', volume: 0.2 },
   chute: { de: 400, a: 80, duree: 0.5, forme: 'triangle', volume: 0.3 },
+  niveau: { de: 520, a: 1040, duree: 0.3, forme: 'triangle', volume: 0.22 },
+  coffre: { de: 700, a: 1400, duree: 0.2, forme: 'square', volume: 0.15 },
 };

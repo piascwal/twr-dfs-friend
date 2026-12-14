@@ -1,129 +1,99 @@
-/* Le héros de chaque joueur : déplacement, frappe automatique, capacités, chute et réapparition. */
-import { COULEURS } from '../donnees/equipes';
-import { herosParId, type Capacite } from '../donnees/heros';
+/* Le héros de chaque joueur : déplacement (le relief et les bâtiments bloquent), frappe automatique,
+   soins près du QG, chute et réapparition. Les capacités sont dans capacites.ts. */
 import { HEROS } from '../donnees/reglages';
 import { borneCarte, distance, positionQg } from './carte';
-import { decompteEffets, eclat, facteurVitesse, frappeZone, inflige, plusProche } from './combat';
-import { tire } from './tirs';
-import type { Etat, Heros } from './types';
+import { decompteEffets, facteurVitesse, inflige, plusProche, rayonBatiment } from './combat';
+import { statsHeros, type StatsHeros } from './progression';
+import { bloque } from './terrain';
+import type { Etat, Heros, Vec } from './types';
 
-function prendPose(h: Heros, pose: string, duree: number): void {
+export function prendPose(h: Heros, pose: string, duree: number): void {
   h.pose = pose;
   h.dureePose = duree;
 }
 
-function reapparait(h: Heros): void {
+function reapparait(etat: Etat, h: Heros): void {
   const c = positionQg(h.siege);
-  h.pos = { x: c.x + 3, y: c.y + 3 };
+  h.pos = { x: c.x + Math.sign(60 - c.x) * 4, y: c.y + Math.sign(60 - c.y) * 4 };
+  h.pvMax = statsHeros(etat, h).pvMax;
   h.pv = h.pvMax;
   h.effets = { etourdi: 0, ralenti: 0 };
-  h.recharges = [0, 0];
 }
 
-function deplace(h: Heros, dt: number): void {
-  const pas = HEROS.vitesse * facteurVitesse(h.effets) * dt;
+/** Un point est libre s'il n'est ni dans le relief ni dans un bâtiment. */
+function libre(etat: Etat, p: Vec): boolean {
+  if (bloque(p.x, p.y)) return false;
+  for (const b of etat.batiments) if (distance(p, b.pos) < rayonBatiment(b.type) * 0.8) return false;
+  return true;
+}
+
+/** Avance en glissant le long des obstacles (on essaie chaque axe séparément). */
+export function avanceLibre(etat: Etat, pos: Vec, dx: number, dy: number): Vec {
+  const essai = { x: borneCarte(pos.x + dx), y: borneCarte(pos.y + dy) };
+  if (libre(etat, essai)) return essai;
+  const seulX = { x: borneCarte(pos.x + dx), y: pos.y };
+  if (dx !== 0 && libre(etat, seulX)) return seulX;
+  const seulY = { x: pos.x, y: borneCarte(pos.y + dy) };
+  if (dy !== 0 && libre(etat, seulY)) return seulY;
+  return pos;
+}
+
+function deplace(etat: Etat, h: Heros, s: StatsHeros, dt: number): void {
   const { x, y } = h.direction;
   if (x === 0 && y === 0) return;
-  h.pos.x = borneCarte(h.pos.x + x * pas);
-  h.pos.y = borneCarte(h.pos.y + y * pas);
+  const pas = s.vitesse * facteurVitesse(h.effets) * dt;
+  h.pos = avanceLibre(etat, h.pos, x * pas, y * pas);
   h.regard = { x, y };
-  if (Math.abs(x) > 0.1) h.gauche = x < 0;
 }
 
-function frappeAuto(etat: Etat, h: Heros): void {
+/** Frappe automatique : d'abord les adversaires, les neutres seulement s'il n'y a qu'eux. */
+function frappeAuto(etat: Etat, h: Heros, s: StatsHeros): void {
   if (h.recharge > 0) return;
-  const cible = plusProche(etat, h.siege, h.pos, HEROS.portee);
+  const cible =
+    plusProche(etat, h.siege, h.pos, HEROS.portee, false) ?? plusProche(etat, h.siege, h.pos, HEROS.portee);
   if (!cible) return;
-  inflige(etat, cible.id, { degats: HEROS.degats });
+  const degats = s.degats * (cible.genre === 'batiment' ? s.contreBatiments : 1);
+  const fait = inflige(etat, cible.id, { degats }, h.siege);
+  h.pv = Math.min(h.pvMax, h.pv + fait * s.vol);
   h.recharge = HEROS.cadence;
-  h.gauche = cible.pos.x < h.pos.x;
-  if (!h.pose || h.pose === 'punch_light') prendPose(h, 'punch_light', HEROS.dureeFrappe);
+  h.regard = { x: cible.pos.x - h.pos.x, y: cible.pos.y - h.pos.y };
+  if (!h.pose || h.pose === 'attaque') prendPose(h, 'attaque', HEROS.dureeFrappe);
   etat.sons.push('coup');
 }
 
-function soigneAuChateau(h: Heros, dt: number): void {
-  if (distance(h.pos, positionQg(h.siege)) < HEROS.rayonSoin)
-    h.pv = Math.min(h.pvMax, h.pv + HEROS.soinBase * dt);
+function soigne(h: Heros, s: StatsHeros, dt: number): void {
+  const pres = distance(h.pos, positionQg(h.siege)) < HEROS.rayonSoinQg;
+  const part = (pres ? HEROS.soinQg : 0) + s.regen;
+  h.pv = Math.min(h.pvMax, h.pv + h.pvMax * part * dt);
+}
+
+function decompte(h: Heros, dt: number): void {
+  decompteEffets(h.effets, dt);
+  h.recharge = Math.max(0, h.recharge - dt);
+  h.recharges = [
+    Math.max(0, h.recharges[0] - dt),
+    Math.max(0, h.recharges[1] - dt),
+    Math.max(0, h.recharges[2] - dt),
+  ];
+  h.dureePose = Math.max(0, h.dureePose - dt);
+  if (h.dureePose === 0) h.pose = null;
 }
 
 function agitHeros(etat: Etat, h: Heros, dt: number): void {
   if (h.reapparition > 0) {
     h.reapparition = Math.max(0, h.reapparition - dt);
-    if (h.reapparition === 0) reapparait(h);
+    if (h.reapparition === 0) reapparait(etat, h);
     return;
   }
-  decompteEffets(h.effets, dt);
-  h.recharge = Math.max(0, h.recharge - dt);
-  h.recharges = [Math.max(0, h.recharges[0] - dt), Math.max(0, h.recharges[1] - dt)];
-  h.dureePose = Math.max(0, h.dureePose - dt);
-  if (h.dureePose === 0) h.pose = null;
-  soigneAuChateau(h, dt);
+  const s = statsHeros(etat, h);
+  h.pvMax = s.pvMax;
+  decompte(h, dt);
+  soigne(h, s, dt);
   if (h.effets.etourdi > 0) return;
-  deplace(h, dt);
-  frappeAuto(etat, h);
+  deplace(etat, h, s, dt);
+  frappeAuto(etat, h, s);
 }
 
 export function agitLesHeros(etat: Etat, dt: number): void {
   for (const h of etat.heros) agitHeros(etat, h, dt);
-}
-
-/** Direction de visée : l'ennemi le plus proche à portée, sinon le regard du héros. */
-function visee(etat: Etat, h: Heros, portee: number): { x: number; y: number } {
-  const cible = plusProche(etat, h.siege, h.pos, portee);
-  return cible ? { x: cible.pos.x - h.pos.x, y: cible.pos.y - h.pos.y } : h.regard;
-}
-
-function executeCapacite(etat: Etat, h: Heros, c: Capacite): void {
-  const couleur = COULEURS[h.siege];
-  switch (c.genre) {
-    case 'projectile':
-      tire(etat, {
-        ...c,
-        siege: h.siege,
-        depart: { ...h.pos },
-        direction: visee(etat, h, c.portee),
-        couleur,
-      });
-      break;
-    case 'zone':
-      frappeZone(etat, h.siege, h.pos, c.rayon, {
-        degats: c.degats,
-        etourdit: c.etourdit,
-        ralentit: c.ralentit,
-      });
-      eclat(etat, h.pos, c.rayon, couleur, 0.5);
-      break;
-    case 'ruee': {
-      const cible = plusProche(etat, h.siege, h.pos, c.distance);
-      const d = cible ? { x: cible.pos.x - h.pos.x, y: cible.pos.y - h.pos.y } : h.regard;
-      const l = Math.hypot(d.x, d.y) || 1;
-      const longueur = cible ? Math.max(0, l - 1) : c.distance;
-      h.pos = {
-        x: borneCarte(h.pos.x + (d.x / l) * longueur),
-        y: borneCarte(h.pos.y + (d.y / l) * longueur),
-      };
-      frappeZone(etat, h.siege, h.pos, c.rayon, { degats: c.degats, etourdit: c.etourdit });
-      eclat(etat, h.pos, c.rayon, couleur, 0.4);
-      break;
-    }
-    case 'soin':
-      for (const allie of etat.heros)
-        if (allie.siege === h.siege && distance(allie.pos, h.pos) <= c.rayon)
-          allie.pv = Math.min(allie.pvMax, allie.pv + c.soin);
-      for (const s of etat.fetards)
-        if (s.siege === h.siege && distance(s.pos, h.pos) <= c.rayon) s.pv = Math.min(s.pvMax, s.pv + c.soin);
-      eclat(etat, h.pos, c.rayon, '#7dffa0', 0.6);
-      break;
-  }
-}
-
-/** Lance une capacité si elle est prête ; renvoie true si elle part. */
-export function lanceCapacite(etat: Etat, h: Heros, numero: 0 | 1): boolean {
-  if (h.reapparition > 0 || h.effets.etourdi > 0 || h.recharges[numero] > 0) return false;
-  const c = herosParId(h.perso).capacites[numero];
-  executeCapacite(etat, h, c);
-  h.recharges[numero] = c.recharge;
-  prendPose(h, c.pose, HEROS.dureeCapacite);
-  etat.sons.push('capacite');
-  return true;
 }

@@ -1,7 +1,8 @@
 /* Côté invité : trouve les parties du Wi-Fi, en rejoint une, puis affiche l'état envoyé par l'hôte. */
 import { Annuaire, Liaison, salonsDuReseau, Veille, type Annonce } from '@piascwal/lan-kit';
+import { creePartie } from '../simulation/etat';
 import type { Session } from '../jeu/session';
-import type { Commande, Etat, Siege, Son } from '../simulation/types';
+import type { Annonce as AnnonceJeu, Commande, Etat, Siege, Son } from '../simulation/types';
 import { valideInstantane } from './instantane';
 import {
   APP,
@@ -116,6 +117,7 @@ export class LienHote {
 export class SessionInvite implements Session {
   private actuel: Etat | null = null;
   private sons: Son[] = [];
+  private annoncesRecues: AnnonceJeu[] = [];
   readonly enPause = false;
 
   constructor(
@@ -128,6 +130,13 @@ export class SessionInvite implements Session {
     if (this.actuel) lisse(this.actuel, etat);
     this.actuel = etat;
     this.sons.push(...etat.sons);
+    this.annoncesRecues.push(...etat.annonces);
+  }
+
+  annonces(): AnnonceJeu[] {
+    const a = this.annoncesRecues;
+    this.annoncesRecues = [];
+    return a;
   }
 
   etat(): Etat {
@@ -151,25 +160,13 @@ export class SessionInvite implements Session {
   }
 }
 
-const VIDE: Etat = {
-  temps: 0,
-  prochainId: 0,
-  vague: 0,
-  joueurs: [],
-  batiments: [],
-  fetards: [],
-  heros: [],
-  projectiles: [],
-  eclats: [],
-  gagnant: null,
-  sons: [],
-};
+const VIDE: Etat = creePartie([]);
 
 /** Rapproche en douceur les positions des anciennes, pour éviter les sauts à 10 images par seconde. */
 function lisse(ancien: Etat, nouveau: Etat): void {
   const positions = new Map<number, { x: number; y: number }>();
-  for (const e of [...ancien.fetards, ...ancien.heros]) positions.set(e.id, e.pos);
-  for (const e of [...nouveau.fetards, ...nouveau.heros]) {
+  for (const e of [...ancien.unites, ...ancien.heros]) positions.set(e.id, e.pos);
+  for (const e of [...nouveau.unites, ...nouveau.heros]) {
     const avant = positions.get(e.id);
     if (!avant || Math.hypot(avant.x - e.pos.x, avant.y - e.pos.y) > 4) continue;
     e.pos = { x: (avant.x + e.pos.x * 2) / 3, y: (avant.y + e.pos.y * 2) / 3 };

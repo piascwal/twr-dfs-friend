@@ -2,16 +2,16 @@
 import type { Audio } from '../moteur/audio';
 import { Boucle } from '../moteur/boucle';
 import type { Ecran } from '../moteur/ecran';
-import { versEcran, type Camera } from '../rendu/camera';
+import { versEcran, type Camera } from '../rendu/iso';
 import { dessineScene, type Vue } from '../rendu/scene';
 import { positionsEmplacements } from '../simulation/carte';
-import { joueurDe } from '../simulation/etat';
+import { batimentSur, joueurDe } from '../simulation/etat';
 import { Hud } from '../ui/hud';
 import type { Session } from './session';
 import { SONS } from './sons';
 
 /** Rayon de toucher d'un emplacement, en mètres. */
-const RAYON_TOUCHER = 2.6;
+const RAYON_TOUCHER = 2;
 
 export interface FinDePartie {
   victoire: boolean;
@@ -38,6 +38,7 @@ export class EcranPartie {
       pause: surPause,
       emplacementSous: (x, y) => this.emplacementSous(x, y),
       surChoix: (e) => (vue.emplacementChoisi = e),
+      portrait: (perso) => vue.ressources.personnages.get(perso)?.poses.get('portrait')?.src ?? null,
     });
     this.boucle = new Boucle((dt) => this.image(dt));
     this.boucle.demarre();
@@ -49,9 +50,9 @@ export class EcranPartie {
     const places = positionsEmplacements(this.session.siege);
     for (let i = 0; i < places.length; i++) {
       const p = places[i];
-      if (!p) continue;
-      const e = versEcran(cam, { x: p.x, y: p.y + 1.5 });
-      if (Math.hypot(e.x - x, e.y - y) < RAYON_TOUCHER * cam.echelle) return i;
+      if (!p || batimentSur(this.session.etat(), this.session.siege, i)) continue;
+      const e = versEcran(cam, p);
+      if (Math.hypot(e.x - x, (e.y - y) * 2) < RAYON_TOUCHER * cam.echelle * 2) return i;
     }
     return null;
   }
@@ -62,7 +63,8 @@ export class EcranPartie {
     const { ctx, densite, largeur, hauteur } = this.ecran;
     ctx.setTransform(densite, 0, 0, densite, 0, 0);
     const etat = this.session.etat();
-    this.camera = dessineScene(ctx, largeur, hauteur, etat, this.session.siege, this.vue);
+    this.camera = dessineScene(ctx, largeur, hauteur, etat, this.session.siege, this.vue, dt);
+    this.hud.annonce(this.session.annonces());
     this.hud.tour(dt);
     this.verifieFin();
   }

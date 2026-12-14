@@ -1,7 +1,8 @@
 /* Choix du héros parmi les personnages de Fighting Friends (portraits de la banque). */
-import { LISTE_HEROS, herosParId } from '../donnees/heros';
+import { LISTE_HEROS, NOMS_QUARTIERS, herosParId, type Capacite } from '../donnees/heros';
 import type { Personnage } from '../moteur/sprites';
-import { bouton, el } from './dom';
+import { bouton, boutonIcone, el } from './dom';
+import { icone } from './icones';
 
 export interface OptionsChoix {
   personnages: Map<string, Personnage>;
@@ -19,9 +20,16 @@ function fiche(id: string, personnages: Map<string, Personnage>): HTMLElement {
     'div',
     { class: 'fiche-heros' },
     el('b', {}, nom),
-    el('span', {}, def.style),
-    ...def.capacites.map((c) => el('span', { class: 'capa' }, c.icone, c.nom)),
+    el('span', {}, `${def.style} · ${NOMS_QUARTIERS[id] ?? ''}`),
+    ...[...def.capacites, def.ultime].map((c, i) => capa(c, i === 2)),
   );
+}
+
+function capa(c: Capacite, ultime: boolean): HTMLElement {
+  const e = el('span', { class: ultime ? 'capa ultime' : 'capa' });
+  e.innerHTML = icone(c.icone);
+  e.append(c.nom);
+  return e;
 }
 
 function bascule(b: NonNullable<OptionsChoix['bascule']>): HTMLElement {
@@ -77,6 +85,6 @@ export function ecranChoixHeros(o: OptionsChoix): HTMLElement {
       { class: 'rangee' },
       bouton(o.valider.libelle, () => o.valider.action(choisi), 'btn principal'),
     ),
-    el('div', { class: 'coin-haut-gauche' }, bouton('←', o.retour, 'rond', 'Retour')),
+    el('div', { class: 'coin-haut-gauche' }, boutonIcone('retour', '', o.retour, 'rond', 'Retour')),
   );
 }

@@ -1,89 +1,122 @@
-/* Intelligence artificielle simple : suit un plan de construction et mène son héros au front.
+/* Intelligence artificielle du quartier : chaque IA a un profil (économie, attaque ou défense) qui
+   oriente ses constructions, ses recherches et ses âges ; son héros est mené par ia-heros.ts.
    Elle ne triche pas : elle produit les mêmes commandes qu'un joueur. */
-import { BATIMENTS, coutAmelioration } from '../donnees/batiments';
-import { herosParId } from '../donnees/heros';
-import { NB_EMPLACEMENTS } from '../donnees/reglages';
-import { distance, pointDeGarde, positionQg } from './carte';
-import { plusProche } from './combat';
-import { peutPayer } from './economie';
+import { BATIMENTS, coutAmelioration, niveauMaxPourAge } from '../donnees/batiments';
+import { AGE_MAX, COUTS_AGE, PALIERS_TALENTS, RECHERCHES, coutEntrainement } from '../donnees/progression';
+import { NB_EMPLACEMENTS } from './carte';
+import { coutDeRecherche, coutReel, peutPayer } from './economie';
 import { batimentSur, herosDe, joueurDe } from './etat';
-import type { Commande, Etat, Heros, Joueur, Siege, TypeBatiment, Vec } from './types';
+import { decisionHeros } from './ia-heros';
+import type { Commande, Etat, Joueur, Siege, TypeBatiment } from './types';
 
-const PLAN: readonly TypeBatiment[] = [
-  'foodtruck',
-  'skateshop',
-  'salle',
-  'foodtruck',
-  'buvette',
-  'sono',
-  'salle',
-  'buvette',
-];
-/** Distance à laquelle le héros de l'IA va chercher la bagarre. */
-const AGRESSIVITE = 14;
-/** Part de vie sous laquelle il rentre se soigner. */
-const REPLI = 0.3;
+type Profil = 'economie' | 'attaque' | 'defense';
+const PROFILS: Record<Siege, Profil> = { 0: 'attaque', 1: 'economie', 2: 'defense', 3: 'attaque' };
+
+const PLANS: Record<Profil, readonly TypeBatiment[]> = {
+  economie: [
+    'atelier',
+    'commerce',
+    'atelier',
+    'caserne',
+    'commerce',
+    'laboratoire',
+    'stand-de-tir',
+    'monument',
+    'tour-de-garde',
+  ],
+  attaque: [
+    'atelier',
+    'caserne',
+    'commerce',
+    'stand-de-tir',
+    'laboratoire',
+    'atelier',
+    'caserne',
+    'monument',
+    'commerce',
+  ],
+  defense: [
+    'atelier',
+    'commerce',
+    'tour-de-garde',
+    'caserne',
+    'laboratoire',
+    'tour-de-garde',
+    'stand-de-tir',
+    'monument',
+    'atelier',
+  ],
+};
+
+/** Nombre de bâtiments à avoir avant de viser l'âge suivant. */
+const BATIMENTS_AVANT_AGE = [0, 4, 6, 8];
 
 function emplacementLibre(etat: Etat, siege: Siege): number {
   for (let i = 0; i < NB_EMPLACEMENTS; i++) if (!batimentSur(etat, siege, i)) return i;
   return -1;
 }
 
-function decisionVillage(etat: Etat, j: Joueur): Commande | null {
-  const construits = etat.batiments.filter((b) => b.siege === j.siege && b.type !== 'qg').length;
-  const prochain = PLAN[construits];
+const peut = (etat: Etat, j: Joueur, cout: Parameters<typeof coutReel>[2]): boolean =>
+  peutPayer(j, coutReel(etat, j.siege, cout));
+
+function construction(etat: Etat, j: Joueur, nb: number): Commande | null {
+  const plan = PLANS[PROFILS[j.siege]];
+  const prochain = plan.find((t, i) => i >= nb && j.age >= BATIMENTS[t].age);
   const libre = emplacementLibre(etat, j.siege);
-  if (prochain && libre >= 0) {
-    if (!peutPayer(j.stock, BATIMENTS[prochain].cout)) return null;
-    return { type: 'construit', siege: j.siege, emplacement: libre, batiment: prochain };
-  }
-  const aAmeliorer = etat.batiments
-    .filter((b) => b.siege === j.siege && b.niveau < BATIMENTS[b.type].niveauMax)
+  if (!prochain || libre < 0 || !peut(etat, j, BATIMENTS[prochain].cout)) return null;
+  return { type: 'construit', siege: j.siege, emplacement: libre, batiment: prochain };
+}
+
+function age(etat: Etat, j: Joueur, nb: number): Commande | null {
+  const cout = COUTS_AGE[j.age + 1];
+  if (j.age >= AGE_MAX || !cout || nb < (BATIMENTS_AVANT_AGE[j.age] ?? 99)) return null;
+  return peut(etat, j, cout) ? { type: 'age', siege: j.siege } : null;
+}
+
+function rechercheIA(etat: Etat, j: Joueur): Commande | null {
+  const profil = PROFILS[j.siege];
+  const domaine = profil === 'economie' ? 'Économie' : profil === 'attaque' ? 'Attaque' : 'Défense';
+  const paires = RECHERCHES.map((p, i) => ({ p, i }))
+    .filter(({ p, i }) => p.age <= j.age && j.recherches[i] === -1)
+    .sort((a, b) => Number(b.p.domaine === domaine) - Number(a.p.domaine === domaine));
+  const choisie = paires[0];
+  if (!choisie) return null;
+  const cout = coutDeRecherche(etat, j.siege, choisie.i);
+  if (!cout || !peutPayer(j, cout)) return null;
+  return { type: 'recherche', siege: j.siege, paire: choisie.i, choix: (j.siege + choisie.i) % 2 };
+}
+
+function amelioration(etat: Etat, j: Joueur): Commande | null {
+  const max = niveauMaxPourAge(j.age);
+  const cible = etat.batiments
+    .filter((b) => b.siege === j.siege && b.emplacement >= 0 && b.niveau < max)
     .sort((a, b) => a.niveau - b.niveau)[0];
-  if (!aAmeliorer || !peutPayer(j.stock, coutAmelioration(aAmeliorer.type, aAmeliorer.niveau))) return null;
-  return { type: 'ameliore', siege: j.siege, emplacement: aAmeliorer.emplacement };
+  if (!cible || !peut(etat, j, coutAmelioration(cible.type, cible.niveau))) return null;
+  return { type: 'ameliore', siege: j.siege, emplacement: cible.emplacement };
 }
 
-const vers = (de: Vec, a: Vec): Vec => ({ x: a.x - de.x, y: a.y - de.y });
-
-/** Le fetard allié le plus avancé, ou le point de garde du centre. */
-function front(etat: Etat, siege: Siege): Vec {
-  const maison = positionQg(siege);
-  let meilleur: Vec | null = null;
-  for (const s of etat.fetards)
-    if (s.siege === siege && (!meilleur || distance(s.pos, maison) > distance(meilleur, maison)))
-      meilleur = s.pos;
-  return meilleur ?? pointDeGarde(siege, 1);
+function decisionQuartier(etat: Etat, j: Joueur): Commande | null {
+  const nb = etat.batiments.filter((b) => b.siege === j.siege && b.emplacement >= 0).length;
+  return (
+    age(etat, j, nb) ??
+    construction(etat, j, nb) ??
+    rechercheIA(etat, j) ??
+    amelioration(etat, j) ??
+    entrainement(etat, j)
+  );
 }
 
-function porteeCapacite(perso: string, numero: 0 | 1): number {
-  const c = herosParId(perso).capacites[numero];
-  if (c.genre === 'projectile') return c.portee * 0.7;
-  if (c.genre === 'ruee') return c.distance;
-  return c.rayon;
+/** Le surplus part dans l'entraînement des recrues (une fois le quartier bien lancé). */
+function entrainement(etat: Etat, j: Joueur): Commande | null {
+  if (j.age < 2 || !peut(etat, j, coutEntrainement(j.entrainement))) return null;
+  return { type: 'entraine', siege: j.siege };
 }
 
-function decisionHeros(etat: Etat, h: Heros): Commande[] {
-  if (h.reapparition > 0) return [];
-  const siege = h.siege;
-  if (h.pv < h.pvMax * REPLI) {
-    const d = vers(h.pos, positionQg(siege));
-    return [{ type: 'deplace', siege, ...d }];
-  }
-  const ennemi = plusProche(etat, siege, h.pos, AGRESSIVITE);
-  if (!ennemi) {
-    const but = front(etat, siege);
-    const d = vers(h.pos, but);
-    return [{ type: 'deplace', siege, ...(Math.hypot(d.x, d.y) < 2 ? { x: 0, y: 0 } : d) }];
-  }
-  const ecartEnnemi = distance(h.pos, ennemi.pos) - ennemi.rayon;
-  const commandes: Commande[] = [];
-  for (const numero of [0, 1] as const)
-    if (h.recharges[numero] === 0 && ecartEnnemi <= porteeCapacite(h.perso, numero))
-      commandes.push({ type: 'capacite', siege, numero });
-  const d = ecartEnnemi > 1.5 ? vers(h.pos, ennemi.pos) : { x: 0, y: 0 };
-  commandes.push({ type: 'deplace', siege, ...d });
-  return commandes;
+function talent(etat: Etat, siege: Siege): Commande | null {
+  const h = herosDe(etat, siege);
+  const palier = h?.talents.indexOf(-1) ?? -1;
+  if (!h || palier < 0) return null;
+  return { type: 'talent', siege, palier, choix: (siege + (PALIERS_TALENTS[palier] ?? 0)) % 2 };
 }
 
 /** Commandes de l'IA qui tient ce siège pour ce pas. */
@@ -92,7 +125,9 @@ export function decideIA(etat: Etat, siege: Siege): Commande[] {
   const h = herosDe(etat, siege);
   if (!j?.vivant) return [];
   const commandes = h ? decisionHeros(etat, h) : [];
-  const village = decisionVillage(etat, j);
-  if (village) commandes.push(village);
+  const quartier = decisionQuartier(etat, j);
+  if (quartier) commandes.push(quartier);
+  const t = talent(etat, siege);
+  if (t) commandes.push(t);
   return commandes;
 }

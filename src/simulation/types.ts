@@ -1,20 +1,30 @@
 /* Types de la simulation : l'état complet d'une partie, sérialisable tel quel (réseau, tests).
-   Aucune dépendance au DOM ni au canvas. Coordonnées en mètres, temps en secondes. */
+   Aucune dépendance au DOM ni au canvas. Coordonnées au sol en mètres, temps en secondes. */
 
 export interface Vec {
   x: number;
   y: number;
 }
 
-export type Ressource = 'pizza' | 'matos' | 'thune';
+export type Ressource = 'materiaux' | 'argent' | 'reputation';
 export type Stock = Record<Ressource, number>;
 
 /** Siège : un coin de la carte (0 haut-gauche, 1 haut-droite, 2 bas-droite, 3 bas-gauche). */
 export type Siege = 0 | 1 | 2 | 3;
+/** Camp d'une unité : un siège, ou -1 pour les créatures neutres. */
+export type Camp = Siege | -1;
+export const NEUTRE = -1;
 
-export type TypeBatiment = 'qg' | 'foodtruck' | 'skateshop' | 'buvette' | 'salle' | 'sono';
-
-export type Posture = 'attaque' | 'defense';
+export type TypeBatiment =
+  | 'qg'
+  | 'atelier'
+  | 'commerce'
+  | 'caserne'
+  | 'tour-de-garde'
+  | 'stand-de-tir'
+  | 'laboratoire'
+  | 'monument'
+  | 'tour';
 
 export interface Joueur {
   siege: Siege;
@@ -22,10 +32,21 @@ export interface Joueur {
   heros: string;
   ia: boolean;
   stock: Stock;
-  posture: Posture;
   vivant: boolean;
-  /** Prochaine route empruntée par une vague (tourne entre les trois). */
-  routeSuivante: number;
+  /** Âge du quartier, de 1 à 4 : débloque des bâtiments et des niveaux. */
+  age: number;
+  /** Choix de chaque paire de recherches : -1 pas encore, 0 ou 1. */
+  recherches: number[];
+  /** Secondes restantes des bonus de camp neutre et de boss. */
+  bonusCamp: number;
+  bonusBoss: number;
+  /** Avenues où ce joueur envoie des super-recrues (après avoir fait tomber une tour intérieure). */
+  superRoutes: boolean[];
+  /** Séances d'entraînement des recrues achetées (sans limite : chacune les renforce). */
+  entrainement: number;
+  /** Tours et héros abattus, pour le bilan. */
+  tours: number;
+  abattus: number;
 }
 
 export interface Batiment {
@@ -33,13 +54,17 @@ export interface Batiment {
   siege: Siege;
   type: TypeBatiment;
   niveau: number;
-  /** Emplacement autour du QG, -1 pour le QG lui-même. */
+  /** Emplacement autour du QG ; -1 pour le QG et les tours d'avenue. */
   emplacement: number;
   pos: Vec;
   pv: number;
   pvMax: number;
-  /** Temps restant avant le prochain tir (sonos, QG). */
+  /** Temps avant le prochain tir (QG, tours). */
   recharge: number;
+  /** Tours d'avenue : leur avenue et leur rang (0 extérieure, 1 intérieure). */
+  route: number;
+  rang: number;
+  dernierCoup: Camp;
 }
 
 export interface Effets {
@@ -49,24 +74,33 @@ export interface Effets {
   ralenti: number;
 }
 
-export interface Fetard {
+export type GenreUnite = 'melee' | 'distance' | 'super' | 'bestiole' | 'boss';
+
+/** Recrues des joueurs et créatures neutres. */
+export interface Unite {
   id: number;
-  siege: Siege;
-  type: 'fetard';
-  /** Route suivie (0 bord horaire, 1 centre, 2 bord antihoraire). */
+  camp: Camp;
+  genre: GenreUnite;
   route: number;
   pos: Vec;
   pv: number;
   pvMax: number;
-  /** Points de passage restants vers la cible. */
+  degats: number;
+  portee: number;
+  vitesse: number;
+  /** Points de passage restants (recrues) ; vide pour les neutres. */
   chemin: Vec[];
+  /** Point de garde des neutres (ils y reviennent). */
+  origine: Vec;
+  /** Camp neutre d'origine (-1 si aucun). */
+  campNeutre: number;
   cible: number | null;
   recharge: number;
   /** Frappe en cours (pour l'animation), en secondes restantes. */
   frappe: number;
   effets: Effets;
-  /** Regarde vers la gauche (pour retourner le sprite). */
   gauche: boolean;
+  dernierCoup: Camp;
 }
 
 export interface Heros {
@@ -81,20 +115,26 @@ export interface Heros {
   /** Dernière direction non nulle : sert à viser. */
   regard: Vec;
   recharge: number;
-  /** Recharge restante de chaque capacité. */
-  recharges: [number, number];
-  /** Pose spéciale en cours (frappe, capacité) et sa durée restante. */
+  /** Recharge restante des deux capacités et de l'ultime. */
+  recharges: [number, number, number];
+  /** Animation en cours (attaque, capacite_1, capacite_2, ultime) et sa durée restante. */
   pose: string | null;
   dureePose: number;
   /** Secondes avant réapparition quand il est tombé (0 = en vie). */
   reapparition: number;
   effets: Effets;
-  gauche: boolean;
+  niveau: number;
+  xp: number;
+  /** Choix de talent de chaque palier atteint : -1 en attente, 0 ou 1. */
+  talents: number[];
+  /** Objets trouvés dans les colis (3 au plus). */
+  objets: string[];
+  dernierCoup: Camp;
 }
 
 export interface Projectile {
   id: number;
-  siege: Siege;
+  camp: Camp;
   pos: Vec;
   vitesse: Vec;
   /** Distance restante à parcourir. */
@@ -104,15 +144,20 @@ export interface Projectile {
   /** Traverse les ennemis au lieu de s'arrêter au premier. */
   perforant: boolean;
   etourdit: number;
-  /** Apparence : pose de la banque (pj_…) ou null pour un simple éclat. */
+  /** Apparence : effet de la banque, ou null pour une boule de couleur. */
   image: string | null;
   couleur: string;
   /** Identifiants déjà touchés (projectiles perforants). */
   touches: number[];
+  /** Tir guidé (tours, tireurs) : il suit sa cible et ne touche qu'elle. */
+  cible: number | null;
+  /** Multiplicateur contre les bâtiments (heure de pointe, talent). */
+  contreBatiments: number;
 }
 
-/** Effet visuel éphémère (onde, explosion), sans effet de jeu. */
+/** Effet visuel éphémère (onde, explosion, soin), sans effet de jeu. */
 export interface Eclat {
+  genre: 'impact' | 'explosion' | 'soin' | 'niveau' | 'onde';
   pos: Vec;
   rayon: number;
   couleur: string;
@@ -120,28 +165,70 @@ export interface Eclat {
   dureeMax: number;
 }
 
+/** Camp neutre : ses bestioles réapparaissent un moment après avoir été vaincues. */
+export interface CampNeutre {
+  id: number;
+  pos: Vec;
+  /** Bonus donné à l'équipe qui le libère. */
+  bonus: 'force' | 'vitesse';
+  /** Secondes avant le retour des bestioles (0 = occupé). */
+  retour: number;
+}
+
+export interface Coffre {
+  id: number;
+  pos: Vec;
+}
+
+export interface Antenne {
+  id: number;
+  pos: Vec;
+  proprio: Siege | null;
+  /** Progression de la capture en cours (0 à 1) et par qui. */
+  capture: number;
+  preneur: Siege | null;
+}
+
 export interface Etat {
   temps: number;
   prochainId: number;
-  /** Secondes avant la prochaine vague. */
+  /** Graine du hasard de la partie (colis, objets) : la partie est reproductible. */
+  graine: number;
+  /** Secondes avant la prochaine vague, le prochain colis, le boss. */
   vague: number;
+  coffre: number;
+  boss: number;
   joueurs: Joueur[];
   batiments: Batiment[];
-  fetards: Fetard[];
+  unites: Unite[];
   heros: Heros[];
   projectiles: Projectile[];
   eclats: Eclat[];
+  camps: CampNeutre[];
+  coffres: Coffre[];
+  antennes: Antenne[];
   gagnant: Siege | null;
-  /** Sons à jouer chez chaque joueur depuis le dernier pas (vidé à chaque pas). */
+  /** Événements depuis le dernier pas (vidés à chaque pas) : sons et annonces. */
   sons: Son[];
+  annonces: Annonce[];
 }
 
-export type Son = 'coup' | 'tir' | 'capacite' | 'construction' | 'effondrement' | 'vague' | 'chute';
+export type Son =
+  'coup' | 'tir' | 'capacite' | 'construction' | 'effondrement' | 'vague' | 'chute' | 'niveau' | 'coffre';
+
+/** Message affiché brièvement à tous (ou à un joueur). */
+export interface Annonce {
+  texte: string;
+  pour: Siege | null;
+}
 
 /** Ce qu'un joueur peut demander : seule porte d'entrée des joueurs dans la simulation. */
 export type Commande =
   | { type: 'deplace'; siege: Siege; x: number; y: number }
-  | { type: 'capacite'; siege: Siege; numero: 0 | 1 }
+  | { type: 'capacite'; siege: Siege; numero: 0 | 1 | 2 }
   | { type: 'construit'; siege: Siege; emplacement: number; batiment: TypeBatiment }
   | { type: 'ameliore'; siege: Siege; emplacement: number }
-  | { type: 'posture'; siege: Siege; posture: Posture };
+  | { type: 'age'; siege: Siege }
+  | { type: 'entraine'; siege: Siege }
+  | { type: 'recherche'; siege: Siege; paire: number; choix: number }
+  | { type: 'talent'; siege: Siege; palier: number; choix: number };

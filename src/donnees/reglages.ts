@@ -2,61 +2,117 @@
    src/donnees/, jamais dans les systèmes. Distances en mètres, durées en secondes. */
 import type { Stock } from '../simulation/types';
 
-/** Côté de la carte carrée. */
+/** Côté de la carte carrée, et taille d'une case du terrain. */
 export const TAILLE_CARTE = 120;
+export const CASE = 2;
 /** Distance d'un QG au bord de la carte. */
 export const RECUL_QG = 14;
-/** Rayon de l'anneau des emplacements autour du QG. */
-export const RAYON_EMPLACEMENTS = 10;
-export const NB_EMPLACEMENTS = 8;
 
 /** Pas fixe de la simulation (20 par seconde). */
 export const PAS = 1 / 20;
 
-export const STOCK_DEPART: Stock = { pizza: 100, matos: 150, thune: 50 };
-/** Revenu de base du QG par seconde, multiplié par son niveau. */
-export const REVENU_QG: Stock = { pizza: 1, matos: 1, thune: 0.5 };
+export const STOCK_DEPART: Stock = { materiaux: 200, argent: 150, reputation: 0 };
+/** Revenu de base du QG par seconde. */
+export const REVENU_QG: Stock = { materiaux: 1.5, argent: 1.5, reputation: 0.02 };
 
-/** Intervalle entre deux vagues, et délai avant la première. */
-export const INTERVALLE_VAGUE = 25;
-export const PREMIERE_VAGUE = 15;
-/** Fêtards offerts par le QG à chaque vague, multipliés par son niveau. */
-export const FETARDS_QG = 2;
-/** Écart entre deux fêtards d'une même vague. */
-export const ECART_FETARDS = 1.2;
+export const VAGUES = {
+  premiere: 20,
+  intervalle: 30,
+  /** À l'heure de pointe, les vagues arrivent plus vite. */
+  intervallePointe: 20,
+  /** Écart entre deux recrues d'une même vague, en mètres. */
+  ecart: 1.4,
+  maxMelee: 5,
+  maxDistance: 3,
+};
 
-/** En défense, les fêtards attendent à cette distance devant le QG. */
-export const DISTANCE_GARDE = 18;
-/** Distance à laquelle un combattant repère un ennemi et quitte sa route. */
+/** La partie se durcit avec le temps pour finir à coup sûr. */
+export const MONTEE = {
+  /** Toutes les `periode` secondes, les recrues gagnent `gain` (en part de leurs stats). */
+  periode: 120,
+  gain: 0.15,
+  /** Heure de pointe : recrues plus nombreuses et dégâts doublés contre les bâtiments. */
+  heureDePointe: 15 * 60,
+  degatsBatimentsPointe: 2,
+};
+
+export const RECRUES = {
+  melee: { pv: 140, degats: 13, portee: 1.3, vitesse: 3.4, cadence: 1 },
+  distance: { pv: 90, degats: 15, portee: 7, vitesse: 3.4, cadence: 1.3 },
+  super: { pv: 380, degats: 34, portee: 1.6, vitesse: 3.4, cadence: 1 },
+  bestiole: { pv: 420, degats: 22, portee: 1.6, vitesse: 4, cadence: 1.1 },
+  boss: { pv: 6000, degats: 90, portee: 3.5, vitesse: 3, cadence: 1.6 },
+};
+/** Distance à laquelle une unité repère un ennemi et quitte sa route. */
 export const PORTEE_REPERAGE = 8;
+/** Les neutres ne s'éloignent pas plus de leur point de garde. */
+export const LAISSE_NEUTRES = 9;
+
+export const TOURS = {
+  /** Distance au QG, le long de l'avenue, de la tour intérieure et de la tour extérieure. */
+  distances: [30, 16],
+  pv: [1600, 2400],
+  degats: 55,
+  portee: 11,
+  cadence: 1.1,
+  rayon: 1.6,
+};
 
 export const HEROS = {
-  pvMax: 650,
-  vitesse: 7,
-  degats: 30,
+  pvMax: 620,
+  vitesse: 6.5,
+  degats: 34,
   portee: 2.2,
   cadence: 0.7,
-  reapparition: 10,
-  /** Soin par seconde près de son QG. */
-  soinBase: 40,
-  rayonSoin: 12,
-  /** Durée d'affichage d'une pose de frappe. */
-  dureeFrappe: 0.25,
-  dureeCapacite: 0.45,
+  /** Gain par niveau (part des stats de base). */
+  parNiveau: 0.09,
+  niveauMax: 12,
+  /** XP pour passer du niveau n au suivant : base + n × pente. */
+  xpBase: 120,
+  xpPente: 70,
+  xpParSeconde: 2,
+  /** Rayon dans lequel un héros profite de l'XP d'un ennemi abattu. */
+  rayonXp: 14,
+  niveauUltime: 6,
+  reapparitionBase: 8,
+  reapparitionParNiveau: 2,
+  /** Soin par seconde (part des PV) près de son QG. */
+  soinQg: 0.06,
+  rayonSoinQg: 14,
+  dureeFrappe: 0.3,
+  dureeCapacite: 0.5,
+  rayon: 0.6,
 };
 
-export const FETARD = {
-  pvMax: 120,
-  vitesse: 3.2,
-  degats: 12,
-  portee: 1.6,
-  cadence: 1,
-  cout: { pizza: 15, matos: 0, thune: 0 } satisfies Stock,
+/** Récompenses quand on abat quelque chose. */
+export const PRIMES = {
+  recrue: { argent: 4, reputation: 0.5, xp: 26 },
+  heros: { argent: 60, reputation: 6, xp: 160 },
+  tour: { argent: 160, materiaux: 120, reputation: 16, xp: 140 },
+  batiment: { argent: 60, xp: 60 },
+  bestiole: { argent: 20, reputation: 2, xp: 70 },
+  boss: { argent: 200, reputation: 30, xp: 400 },
 };
 
-/** Réduction de vitesse d'un combattant ralenti. */
+export const NEUTRES = {
+  retourCamp: 90,
+  bestiolesParCamp: 2,
+  dureeBonusCamp: 120,
+  /** Bonus de camp : +25 % de dégâts (force) ou de vitesse (vitesse) aux recrues et au héros. */
+  bonusCamp: 0.25,
+  apparitionBoss: 10 * 60,
+  retourBoss: 4 * 60,
+  dureeBonusBoss: 180,
+  bonusBoss: 0.5,
+  intervalleCoffre: 180,
+  premierCoffre: 90,
+  coffresMax: 3,
+  /** Une antenne se prend en restant seul à côté ; elle rapporte de l'argent. */
+  rayonAntenne: 4,
+  dureeCapture: 5,
+  revenuAntenne: 2.5,
+};
+
+/** Réduction de vitesse d'une unité ralentie. */
 export const FACTEUR_RALENTI = 0.5;
-/** Vitesse des projectiles des sonos et du QG. */
-export const VITESSE_TIR = 22;
-/** Rayon de collision d'un bâtiment (les projectiles et les coups le touchent dans ce rayon). */
-export const RAYON_BATIMENT = 2.2;
+export const VITESSE_TIR = 24;

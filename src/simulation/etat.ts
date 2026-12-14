@@ -1,8 +1,22 @@
 /* Création d'une partie et petits accès à l'état partagés par les systèmes. */
 import { pvAuNiveau } from '../donnees/batiments';
-import { HEROS, PREMIERE_VAGUE, STOCK_DEPART } from '../donnees/reglages';
-import { positionQg, positionsEmplacements } from './carte';
-import type { Batiment, Effets, Etat, Heros, Joueur, Siege, TypeBatiment, Vec } from './types';
+import { RECHERCHES } from '../donnees/progression';
+import { HEROS, NEUTRES, RECRUES, STOCK_DEPART, TOURS, VAGUES } from '../donnees/reglages';
+import { ANTENNES, CAMPS, NB_ROUTES, positionQg, positionTour, positionsEmplacements } from './carte';
+import type {
+  Batiment,
+  Camp,
+  CampNeutre,
+  Effets,
+  Etat,
+  GenreUnite,
+  Heros,
+  Joueur,
+  Siege,
+  TypeBatiment,
+  Unite,
+  Vec,
+} from './types';
 
 export interface JoueurPartie {
   siege: Siege;
@@ -33,59 +47,141 @@ export function creeBatiment(
     pv,
     pvMax: pv,
     recharge: 0,
+    route: -1,
+    rang: -1,
+    dernierCoup: siege,
   };
   etat.batiments.push(b);
   return b;
 }
 
+function creeTours(etat: Etat, siege: Siege): void {
+  for (let route = 0; route < NB_ROUTES; route++)
+    for (let rang = 0; rang < TOURS.distances.length; rang++) {
+      const b = creeBatiment(etat, siege, 'tour', -1, positionTour(siege, route, rang));
+      b.pv = b.pvMax = TOURS.pv[rang] ?? 1500;
+      b.route = route;
+      b.rang = rang;
+    }
+}
+
 function creeHeros(etat: Etat, j: JoueurPartie): Heros {
   const c = positionQg(j.siege);
+  const versCentre = { x: Math.sign(60 - c.x) * 4, y: Math.sign(60 - c.y) * 4 };
   return {
     id: nouvelId(etat),
     siege: j.siege,
     perso: j.heros,
-    pos: { x: c.x + 3, y: c.y + 3 },
+    pos: { x: c.x + versCentre.x, y: c.y + versCentre.y },
     pv: HEROS.pvMax,
     pvMax: HEROS.pvMax,
     direction: { x: 0, y: 0 },
-    regard: { x: 1, y: 0 },
+    regard: { x: 1, y: 1 },
     recharge: 0,
-    recharges: [0, 0],
+    recharges: [0, 0, 0],
     pose: null,
     dureePose: 0,
     reapparition: 0,
     effets: sansEffets(),
-    gauche: false,
+    niveau: 1,
+    xp: 0,
+    talents: [],
+    objets: [],
+    dernierCoup: j.siege,
   };
 }
 
-/** Nouvelle partie : un QG et un héros par joueur. */
-export function creePartie(joueurs: readonly JoueurPartie[]): Etat {
-  const etat: Etat = {
+/** Une unité (recrue ou neutre) avec les stats de base de son genre. */
+export function creeUnite(etat: Etat, camp: Camp, genre: GenreUnite, pos: Vec): Unite {
+  const s = RECRUES[genre];
+  return {
+    id: nouvelId(etat),
+    camp,
+    genre,
+    route: -1,
+    pos: { ...pos },
+    pv: s.pv,
+    pvMax: s.pv,
+    degats: s.degats,
+    portee: s.portee,
+    vitesse: s.vitesse,
+    chemin: [],
+    origine: { ...pos },
+    campNeutre: -1,
+    cible: null,
+    recharge: 0,
+    frappe: 0,
+    effets: sansEffets(),
+    gauche: false,
+    dernierCoup: camp,
+  };
+}
+
+/** Les bestioles d'un camp neutre, autour de son centre. */
+export function peupleCamp(etat: Etat, camp: CampNeutre): void {
+  for (let i = 0; i < NEUTRES.bestiolesParCamp; i++) {
+    const angle = (i / NEUTRES.bestiolesParCamp) * Math.PI * 2;
+    const u = creeUnite(etat, -1, 'bestiole', {
+      x: camp.pos.x + Math.cos(angle) * 1.8,
+      y: camp.pos.y + Math.sin(angle) * 1.8,
+    });
+    u.campNeutre = camp.id;
+    etat.unites.push(u);
+  }
+}
+
+function etatVide(graine: number): Etat {
+  return {
     temps: 0,
     prochainId: 1,
-    vague: PREMIERE_VAGUE,
+    graine,
+    vague: VAGUES.premiere,
+    coffre: NEUTRES.premierCoffre,
+    boss: NEUTRES.apparitionBoss,
     joueurs: [],
     batiments: [],
-    fetards: [],
+    unites: [],
     heros: [],
     projectiles: [],
     eclats: [],
+    camps: [],
+    coffres: [],
+    antennes: [],
     gagnant: null,
     sons: [],
+    annonces: [],
   };
+}
+
+/** Nouvelle partie : un QG, six tours d'avenue et un héros par joueur ; camps et antennes neutres. */
+export function creePartie(joueurs: readonly JoueurPartie[], graine = 1): Etat {
+  const etat = etatVide(graine);
   for (const j of joueurs) {
     const joueur: Joueur = {
       ...j,
       stock: { ...STOCK_DEPART },
-      posture: 'attaque',
       vivant: true,
-      routeSuivante: 0,
+      age: 1,
+      recherches: RECHERCHES.map(() => -1),
+      bonusCamp: 0,
+      bonusBoss: 0,
+      superRoutes: Array.from({ length: NB_ROUTES }, () => false),
+      entrainement: 0,
+      tours: 0,
+      abattus: 0,
     };
     etat.joueurs.push(joueur);
     creeBatiment(etat, j.siege, 'qg', -1, positionQg(j.siege));
+    creeTours(etat, j.siege);
     etat.heros.push(creeHeros(etat, j));
   }
+  for (const c of CAMPS) {
+    const camp: CampNeutre = { id: nouvelId(etat), pos: { ...c.pos }, bonus: c.bonus, retour: 0 };
+    etat.camps.push(camp);
+    peupleCamp(etat, camp);
+  }
+  for (const pos of ANTENNES)
+    etat.antennes.push({ id: nouvelId(etat), pos: { ...pos }, proprio: null, capture: 0, preneur: null });
   return etat;
 }
 
@@ -106,3 +202,7 @@ export const positionEmplacement = (siege: Siege, emplacement: number): Vec | un
 
 export const siegesVivants = (etat: Etat): Siege[] =>
   etat.joueurs.filter((j) => j.vivant).map((j) => j.siege);
+
+export const annonce = (etat: Etat, texte: string, pour: Siege | null = null): void => {
+  etat.annonces.push({ texte, pour });
+};
