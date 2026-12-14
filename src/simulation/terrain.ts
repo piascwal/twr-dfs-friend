@@ -31,10 +31,10 @@ export type Sol = (typeof SOL)[keyof typeof SOL];
 /** Nombre de cases sur un côté. */
 export const CASES = TAILLE_CARTE / CASE;
 
-const DEMI_ROUTE = 2.6;
-const DEMI_RIVIERE = 3.2;
-const RAYON_PLACE_CENTRE = 8;
-const RAYON_PLACE_QG = 6;
+export const DEMI_ROUTE = 2.6;
+export const DEMI_RIVIERE = 3.2;
+export const RAYON_PLACE_CENTRE = 8;
+export const RAYON_PLACE_QG = 6;
 const SEUIL_ROCHE = 0.64;
 const MAILLE_RELIEF = 5;
 

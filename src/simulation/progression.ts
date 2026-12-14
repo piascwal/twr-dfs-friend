@@ -1,6 +1,6 @@
 /* Progression du héros : XP, niveaux, paliers de talents, et ses caractéristiques du moment
    (base × niveau × talents × objets × recherches). */
-import { PALIERS_TALENTS } from '../donnees/progression';
+import { CHOIX_PAR_PALIER, PALIERS_TALENTS } from '../donnees/progression';
 import { HEROS } from '../donnees/reglages';
 import { bonusHeros } from './bonus';
 import { eclat } from './combat';
@@ -63,7 +63,7 @@ export function gagneXp(etat: Etat, h: Heros, xp: number): void {
 
 /** Choix d'un talent en attente. */
 export function choisitTalent(etat: Etat, h: Heros, palier: number, choix: number): void {
-  if (h.talents[palier] !== -1 || (choix !== 0 && choix !== 1)) return;
+  if (h.talents[palier] !== -1 || !Number.isInteger(choix) || choix < 0 || choix >= CHOIX_PAR_PALIER) return;
   h.talents[palier] = choix;
   ajustePv(etat, h);
 }

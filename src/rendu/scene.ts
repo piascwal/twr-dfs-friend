@@ -16,6 +16,7 @@ import {
   type Brouillard,
 } from './brouillard';
 import { dessineDecor, placeDecor, type ElementDecor } from './decor';
+import { dessineObjet, placeObjets, type ObjetDecor } from './objets-decor';
 import {
   barreDeVie,
   dessineAntenne,
@@ -29,7 +30,6 @@ import { dessineMinicarte, prepareMinicarte } from './minicarte';
 import { ruinesDe } from './ruines';
 import type { Ressources } from './ressources';
 import { dessineSol, prepareSol } from './sol';
-import { tuilesPretes } from './tuiles';
 import { dessineHeros, dessineUnite } from './unites';
 
 export interface Vue {
@@ -37,11 +37,10 @@ export interface Vue {
   sol: HTMLCanvasElement;
   /** Quart de tour pour lequel le sol a été préparé. */
   tourSol: Tour;
-  /** Le sol a-t-il été préparé avec les tuiles de la banque (sinon on le refait dès qu'elles sont prêtes). */
-  solEnTuiles: boolean;
   minicarte: HTMLCanvasElement;
   brouillard: Brouillard;
   decor: ElementDecor[];
+  objets: ObjetDecor[];
   /** Emplacement mis en avant (panneau du quartier ouvert). */
   emplacementChoisi: number | null;
   /** Dernière position suivie par la caméra (garde la vue quand le héros est à terre). */
@@ -55,10 +54,10 @@ export const creeVue = (ressources: Ressources): Vue => ({
   ressources,
   sol: prepareSol(0),
   tourSol: 0,
-  solEnTuiles: false,
   minicarte: prepareMinicarte(),
   brouillard: creeBrouillard(),
   decor: placeDecor(),
+  objets: placeObjets(),
   emplacementChoisi: null,
   suivi: { x: TAILLE_CARTE / 2, y: TAILLE_CARTE / 2 },
   vueLibre: null,
@@ -122,6 +121,7 @@ function elements(
     if (visible(cam, pos, marge)) liste.push({ p: profondeur(cam, pos), dessine });
   };
   for (const d of vue.decor) ajoute(d.pos, 6, () => dessineDecor(ctx, cam, d, r));
+  for (const o of vue.objets) ajoute(o.pos, 4, () => dessineObjet(ctx, cam, o, r));
   for (const bat of etat.batiments)
     if (bat.siege === siege || estExplore(b, bat.pos))
       ajoute(bat.pos, 10, () => dessineBatiment(ctx, cam, etat, bat, r));
@@ -183,13 +183,9 @@ export function dessineScene(
   const h = herosDe(etat, siege);
   if (h && h.reapparition <= 0) vue.suivi = { ...h.pos };
   const tour = tourPour(positionQg(siege));
-  if (vue.tourSol !== tour || !vue.solEnTuiles) {
-    const tuiles = tuilesPretes(vue.ressources);
-    if (vue.tourSol !== tour || tuiles) {
-      vue.sol = prepareSol(tour, tuiles);
-      vue.tourSol = tour;
-      vue.solEnTuiles = tuiles !== null;
-    }
+  if (vue.tourSol !== tour) {
+    vue.sol = prepareSol(tour);
+    vue.tourSol = tour;
   }
   const cam: Camera = {
     centre: vue.vueLibre ?? vue.suivi,
