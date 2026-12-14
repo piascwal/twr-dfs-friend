@@ -1,7 +1,7 @@
 /* Ce qui tombe : primes et XP pour celui qui a porté le dernier coup, bonus des camps et du boss,
    super-recrues après une tour intérieure, élimination d'un joueur dont le QG tombe. */
 import { COULEURS } from '../donnees/equipes';
-import { PRIMES, NEUTRES, HEROS, TOURS } from '../donnees/reglages';
+import { EFFETS, PRIMES, NEUTRES, HEROS, TOURS } from '../donnees/reglages';
 import { bonusDe } from './bonus';
 import { cibleDeRoute, distance, NB_ROUTES } from './carte';
 import { eclat } from './combat';
@@ -18,6 +18,7 @@ function recompense(etat: Etat, camp: Camp, prime: Prime, pos: Vec): void {
   if (!j || !j.vivant) return;
   const rep = 1 + bonusDe(etat, camp).reputation;
   j.stock.argent += prime.argent ?? 0;
+  if ((prime.argent ?? 0) >= EFFETS.piecesMin) eclat(etat, 'thunes', pos, 1.2, '#ffd23d', 0.8);
   j.stock.materiaux += prime.materiaux ?? 0;
   j.stock.reputation += (prime.reputation ?? 0) * rep;
   const h = etat.heros.find((x) => x.siege === camp && x.reapparition <= 0);
@@ -57,7 +58,7 @@ function campLibere(etat: Etat, u: Unite): void {
 }
 
 function batimentTombe(etat: Etat, b: Batiment): void {
-  eclat(etat, 'explosion', b.pos, b.type === 'qg' ? 6 : 3, '#ffb347', 0.8);
+  eclat(etat, 'effondrement', b.pos, b.type === 'qg' ? 6 : 3, '#ffb347', 1.2);
   etat.sons.push('effondrement');
   const tueur = b.dernierCoup;
   if (b.type === 'tour') {
@@ -103,6 +104,7 @@ export function retireLesMorts(etat: Etat): void {
     if (h.pv > 0 || h.reapparition > 0) continue;
     h.reapparition = statsHeros(etat, h).reapparition;
     h.pose = null;
+    eclat(etat, 'ko', h.pos, 1, '#ffd23d', 1.5);
     etat.sons.push('chute');
     recompense(etat, h.dernierCoup, { ...PRIMES.heros, xp: PRIMES.heros.xp + 20 * h.niveau }, h.pos);
     const j = h.dernierCoup === -1 ? undefined : joueurDe(etat, h.dernierCoup);

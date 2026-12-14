@@ -157,7 +157,18 @@ export interface Projectile {
 
 /** Effet visuel éphémère (onde, explosion, soin), sans effet de jeu. */
 export interface Eclat {
-  genre: 'impact' | 'explosion' | 'soin' | 'niveau' | 'onde';
+  genre:
+    | 'impact'
+    | 'explosion'
+    | 'soin'
+    | 'niveau'
+    | 'onde'
+    | 'poussiere'
+    | 'chantier'
+    | 'effondrement'
+    | 'ko'
+    | 'thunes'
+    | 'apparition';
   pos: Vec;
   rayon: number;
   couleur: string;

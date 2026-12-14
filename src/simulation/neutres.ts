@@ -72,7 +72,7 @@ function ramassage(etat: Etat): void {
     const c = etat.coffres.find((x) => distance(x.pos, h.pos) < RAMASSAGE);
     if (!c) continue;
     etat.coffres = etat.coffres.filter((x) => x !== c);
-    eclat(etat, 'niveau', c.pos, 1.5, '#ffd23d', 0.7);
+    eclat(etat, 'thunes', c.pos, 1.5, '#ffd23d', 0.8);
     ouvre(etat, h);
   }
 }
