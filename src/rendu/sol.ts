@@ -3,7 +3,7 @@
 import { CASE, TAILLE_CARTE } from '../donnees/reglages';
 import { bruit } from '../simulation/alea';
 import { CASES, SOL, TERRAIN } from '../simulation/terrain';
-import type { Camera } from './iso';
+import { tourne, tourneVec, type Camera, type Tour } from './iso';
 
 /** Pixels par mètre du dessin préparé (agrandi ensuite sans lissage). */
 export const RESOLUTION_SOL = 8;
@@ -21,11 +21,23 @@ const COULEURS: Record<number, [string, string, string]> = {
 
 const solDe = (cx: number, cy: number): number => TERRAIN[cy * CASES + cx] ?? SOL.herbe;
 
+/** Quart de tour de la vue pour lequel on prépare le dessin. */
+let tourCourant: Tour = 0;
+
+/** La case (cx, cy) de la carte devient la case tournée du dessin (même rotation que la vue). */
+function caseTournee(cx: number, cy: number): { x: number; y: number } {
+  const q = tourne({ x: (cx + 0.5) * CASE, y: (cy + 0.5) * CASE }, tourCourant);
+  return { x: Math.floor(q.x / CASE), y: Math.floor(q.y / CASE) };
+}
+
 /** Coin haut du losange d'une case dans le dessin préparé. */
-const coin = (cx: number, cy: number): { x: number; y: number } => ({
-  x: (cx - cy) * CASE * RESOLUTION_SOL + TAILLE_CARTE * RESOLUTION_SOL,
-  y: (cx + cy) * CASE * (RESOLUTION_SOL / 2),
-});
+function coin(cx: number, cy: number): { x: number; y: number } {
+  const r = caseTournee(cx, cy);
+  return {
+    x: (r.x - r.y) * CASE * RESOLUTION_SOL + TAILLE_CARTE * RESOLUTION_SOL,
+    y: (r.x + r.y) * CASE * (RESOLUTION_SOL / 2),
+  };
+}
 
 function losange(ctx: CanvasRenderingContext2D, cx: number, cy: number): void {
   const c = coin(cx, cy);
@@ -60,7 +72,14 @@ function grain(
 /** Rive : un liseré clair là où l'eau touche la terre. */
 function rive(ctx: CanvasRenderingContext2D, cx: number, cy: number): void {
   if (solDe(cx, cy) !== SOL.eau) return;
-  const voisins = [solDe(cx, cy - 1), solDe(cx - 1, cy)];
+  // voisins des deux bords hauts du losange, à l'écran (selon le quart de tour)
+  const voisins = [
+    { x: 0, y: -1 },
+    { x: -1, y: 0 },
+  ].map((v) => {
+    const w = tourneVec(v, -tourCourant);
+    return solDe(cx + w.x, cy + w.y);
+  });
   const c = coin(cx, cy);
   const l = CASE * RESOLUTION_SOL;
   ctx.strokeStyle = '#d9e9a8';
@@ -88,7 +107,8 @@ function details(ctx: CanvasRenderingContext2D, cx: number, cy: number): void {
     ctx.fillRect(Math.round(c.x - l + (k * l) / 2), Math.round(c.y + l / 2 - 1), 1, 3);
 }
 
-export function prepareSol(): HTMLCanvasElement {
+export function prepareSol(tour: Tour): HTMLCanvasElement {
+  tourCourant = tour;
   const toile = document.createElement('canvas');
   toile.width = TAILLE_CARTE * 2 * RESOLUTION_SOL;
   toile.height = TAILLE_CARTE * RESOLUTION_SOL;
@@ -113,9 +133,10 @@ export function prepareSol(): HTMLCanvasElement {
 /** Recopie la portion visible du sol préparé. */
 export function dessineSol(ctx: CanvasRenderingContext2D, cam: Camera, toile: HTMLCanvasElement): void {
   const k = cam.echelle / RESOLUTION_SOL;
-  // origine du dessin préparé (coin nord de la carte, point (0, 0)) à l'écran
-  const origineX = cam.largeur / 2 - (cam.centre.x - cam.centre.y) * cam.echelle - TAILLE_CARTE * cam.echelle;
-  const origineY = cam.hauteur / 2 - (cam.centre.x + cam.centre.y) * (cam.echelle / 2);
+  // origine du dessin préparé (coin nord du losange) à l'écran
+  const c = tourne(cam.centre, cam.tour);
+  const origineX = cam.largeur / 2 - (c.x - c.y) * cam.echelle - TAILLE_CARTE * cam.echelle;
+  const origineY = cam.hauteur / 2 - (c.x + c.y) * (cam.echelle / 2);
   ctx.fillStyle = '#1d2a1c';
   ctx.fillRect(0, 0, cam.largeur, cam.hauteur);
   ctx.imageSmoothingEnabled = false;

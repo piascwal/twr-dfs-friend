@@ -20,21 +20,27 @@ function reapparait(etat: Etat, h: Heros): void {
   h.effets = { etourdi: 0, ralenti: 0 };
 }
 
-/** Un point est libre s'il n'est ni dans le relief ni dans un bâtiment. */
-function libre(etat: Etat, p: Vec): boolean {
+/**
+ * On peut aller de `depuis` à `p` si `p` n'est pas dans le relief, ni plus loin dans un bâtiment : un
+ * héros sur lequel on vient de bâtir peut toujours en sortir.
+ */
+function libre(etat: Etat, depuis: Vec, p: Vec): boolean {
   if (bloque(p.x, p.y)) return false;
-  for (const b of etat.batiments) if (distance(p, b.pos) < rayonBatiment(b.type) * 0.8) return false;
+  for (const b of etat.batiments) {
+    const d = distance(p, b.pos);
+    if (d < rayonBatiment(b.type) * 0.8 && d <= distance(depuis, b.pos)) return false;
+  }
   return true;
 }
 
 /** Avance en glissant le long des obstacles (on essaie chaque axe séparément). */
 export function avanceLibre(etat: Etat, pos: Vec, dx: number, dy: number): Vec {
   const essai = { x: borneCarte(pos.x + dx), y: borneCarte(pos.y + dy) };
-  if (libre(etat, essai)) return essai;
+  if (libre(etat, pos, essai)) return essai;
   const seulX = { x: borneCarte(pos.x + dx), y: pos.y };
-  if (dx !== 0 && libre(etat, seulX)) return seulX;
+  if (dx !== 0 && libre(etat, pos, seulX)) return seulX;
   const seulY = { x: pos.x, y: borneCarte(pos.y + dy) };
-  if (dy !== 0 && libre(etat, seulY)) return seulY;
+  if (dy !== 0 && libre(etat, pos, seulY)) return seulY;
   return pos;
 }
 

@@ -3,7 +3,7 @@
 import { COULEURS } from '../donnees/equipes';
 import type { Antenne, CampNeutre, Coffre, Eclat, Projectile, Vec } from '../simulation/types';
 import { trace } from '../ui/icones';
-import { versEcran, type Camera } from './iso';
+import { decale, versEcran, type Camera } from './iso';
 import { imageQuartier, type Ressources } from './ressources';
 
 const IMAGES_ECLATS: Record<Eclat['genre'], string> = {
@@ -156,7 +156,7 @@ export function dessineAntenne(ctx: CanvasRenderingContext2D, cam: Camera, a: An
 
 export function dessineCamp(ctx: CanvasRenderingContext2D, cam: Camera, c: CampNeutre, r: Ressources): void {
   const img = imageQuartier(r, 'camp', c.retour > 0 ? 1 : 0);
-  const p = versEcran(cam, { x: c.pos.x - 2.5, y: c.pos.y - 2.5 });
+  const p = versEcran(cam, decale(cam, c.pos, -2.5, -2.5));
   const l = cam.echelle * 6;
   if (img) ctx.drawImage(img, p.x - l / 2, p.y - l * 0.92, l, l);
   else

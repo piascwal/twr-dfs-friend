@@ -1,6 +1,7 @@
 /* Traduit le clavier et le joystick tactile en commandes de jeu pour le joueur local. */
 import type { Commande, Siege, Vec } from '../simulation/types';
-import { directionSol } from '../rendu/iso';
+import { directionSol, tourPour } from '../rendu/iso';
+import { positionQg } from '../simulation/carte';
 import { actionDeTouche, type Action } from './commandes';
 
 /** Renvoie la direction même sans changement, au cas où un message se serait perdu. */
@@ -61,7 +62,7 @@ export class Controle {
 
   /** À appeler à chaque image : envoie la direction (sur le sol) si elle a changé. */
   tour(dt: number): void {
-    const d = directionSol(this.tactile ?? this.directionClavier());
+    const d = directionSol(this.tactile ?? this.directionClavier(), tourPour(positionQg(this.siege)));
     this.depuisEnvoi += dt;
     const change = Math.abs(d.x - this.derniere.x) > 0.05 || Math.abs(d.y - this.derniere.y) > 0.05;
     if (!change && this.depuisEnvoi < RAPPEL_DIRECTION) return;

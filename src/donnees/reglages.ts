@@ -49,9 +49,9 @@ export const PORTEE_REPERAGE = 8;
 export const LAISSE_NEUTRES = 9;
 
 export const TOURS = {
-  /** Distance au QG, le long de l'avenue, de la tour intérieure et de la tour extérieure. */
-  distances: [30, 16],
-  pv: [1600, 2400],
+  /** Une tour par avenue : sa distance au QG, le long de l'avenue, et ses PV. */
+  distances: [24],
+  pv: [2600],
   degats: 55,
   portee: 11,
   cadence: 1.1,

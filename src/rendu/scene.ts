@@ -2,7 +2,7 @@
    profondeur, effets, barres de vie, brouillard puis minicarte. */
 import { COULEURS } from '../donnees/equipes';
 import { TAILLE_CARTE } from '../donnees/reglages';
-import { positionsEmplacements } from '../simulation/carte';
+import { positionQg, positionsEmplacements } from '../simulation/carte';
 import { batimentSur, herosDe } from '../simulation/etat';
 import type { Etat, Siege, Vec } from '../simulation/types';
 import { trace } from '../ui/icones';
@@ -24,7 +24,7 @@ import {
   dessineEclat,
   dessineProjectile,
 } from './effets';
-import { echellePour, profondeur, versEcran, visible, type Camera } from './iso';
+import { echellePour, profondeur, tourPour, versEcran, visible, type Camera, type Tour } from './iso';
 import { dessineMinicarte, prepareMinicarte } from './minicarte';
 import type { Ressources } from './ressources';
 import { dessineSol, prepareSol } from './sol';
@@ -33,6 +33,8 @@ import { dessineHeros, dessineUnite } from './unites';
 export interface Vue {
   ressources: Ressources;
   sol: HTMLCanvasElement;
+  /** Quart de tour pour lequel le sol a été préparé. */
+  tourSol: Tour;
   minicarte: HTMLCanvasElement;
   brouillard: Brouillard;
   decor: ElementDecor[];
@@ -45,7 +47,8 @@ export interface Vue {
 
 export const creeVue = (ressources: Ressources): Vue => ({
   ressources,
-  sol: prepareSol(),
+  sol: prepareSol(0),
+  tourSol: 0,
   minicarte: prepareMinicarte(),
   brouillard: creeBrouillard(),
   decor: placeDecor(),
@@ -103,7 +106,7 @@ function elements(
   const t = vue.temps;
   const liste: Dessinable[] = [];
   const ajoute = (pos: Vec, marge: number, dessine: () => void): void => {
-    if (visible(cam, pos, marge)) liste.push({ p: profondeur(pos), dessine });
+    if (visible(cam, pos, marge)) liste.push({ p: profondeur(cam, pos), dessine });
   };
   for (const d of vue.decor) ajoute(d.pos, 6, () => dessineDecor(ctx, cam, d, r));
   for (const bat of etat.batiments)
@@ -164,7 +167,12 @@ export function dessineScene(
   vue.temps += dt;
   const h = herosDe(etat, siege);
   if (h && h.reapparition <= 0) vue.suivi = { ...h.pos };
-  const cam: Camera = { centre: vue.suivi, echelle: echellePour(largeur, hauteur), largeur, hauteur };
+  const tour = tourPour(positionQg(siege));
+  if (vue.tourSol !== tour) {
+    vue.sol = prepareSol(tour);
+    vue.tourSol = tour;
+  }
+  const cam: Camera = { centre: vue.suivi, echelle: echellePour(largeur, hauteur), largeur, hauteur, tour };
   metAJour(vue.brouillard, etat, siege);
   dessineSol(ctx, cam, vue.sol);
   emplacements(ctx, cam, etat, siege, vue);
