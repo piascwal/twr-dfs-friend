@@ -41,6 +41,7 @@ export const RECRUES = {
   distance: { pv: 90, degats: 15, portee: 7, vitesse: 3.4, cadence: 1.3 },
   super: { pv: 380, degats: 34, portee: 1.6, vitesse: 3.4, cadence: 1 },
   bestiole: { pv: 420, degats: 22, portee: 1.6, vitesse: 4, cadence: 1.1 },
+  chef: { pv: 2000, degats: 50, portee: 2.2, vitesse: 3.5, cadence: 1.3 },
   boss: { pv: 6000, degats: 90, portee: 3.5, vitesse: 3, cadence: 1.6 },
 };
 /** Distance à laquelle une unité repère un ennemi et quitte sa route. */
@@ -91,6 +92,7 @@ export const PRIMES = {
   tour: { argent: 160, materiaux: 120, reputation: 16, xp: 140 },
   batiment: { argent: 60, xp: 60 },
   bestiole: { argent: 20, reputation: 2, xp: 70 },
+  chef: { argent: 90, reputation: 10, xp: 240 },
   boss: { argent: 200, reputation: 30, xp: 400 },
 };
 
@@ -116,3 +118,6 @@ export const NEUTRES = {
 /** Réduction de vitesse d'une unité ralentie. */
 export const FACTEUR_RALENTI = 0.5;
 export const VITESSE_TIR = 24;
+
+/** Durée de l'animation d'un coup de sbire, en secondes. */
+export const DUREE_FRAPPE = 0.35;

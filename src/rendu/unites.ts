@@ -2,14 +2,17 @@
    (sinon son sprite de profil) ; une recrue prend l'image de son quartier, sinon une version réduite
    du héros de son équipe. */
 import { COULEURS } from '../donnees/equipes';
+import { DUREE_FRAPPE } from '../donnees/reglages';
 import { prete, type AnimationPlanche } from '../moteur/sprites';
 import type { Etat, Heros, Unite, Vec } from '../simulation/types';
 import { tourneVec, versEcran, type Camera } from './iso';
 import { imageQuartier, quartierDe, type Ressources } from './ressources';
+import { elanDeFrappe, imageAnimee } from './sbires';
 
 /** Taille d'un héros debout, en mètres. */
-const TAILLE_HEROS = 2.4;
-const TAILLE_RECRUE = 1.5;
+const TAILLE_HEROS = 3.2;
+const TAILLE_RECRUE = 2.2;
+const TAILLE_NEUTRE = 2.2;
 
 export function anneau(
   ctx: CanvasRenderingContext2D,
@@ -47,10 +50,16 @@ function pose(
   h: number,
   piedY: number,
   miroir: boolean,
+  elan = 0,
 ): void {
   ctx.save();
   ctx.translate(pied.x, pied.y);
   if (miroir) ctx.scale(-1, 1);
+  // coup porté : le corps se jette en avant et se penche, puis revient
+  if (elan > 0) {
+    ctx.translate(elan * l * 0.22, 0);
+    ctx.rotate(elan * 0.22);
+  }
   ctx.drawImage(img, sx, sy, sw, sh, -l / 2, -piedY, l, h);
   ctx.restore();
 }
@@ -69,10 +78,9 @@ function animationDe(
   const sens = haut ? 'ne' : 'se';
   const bouge = h.direction.x !== 0 || h.direction.y !== 0;
   const demandes = [
-    // planches iso_fete et iso_capacites : on lance des confettis, on ne frappe jamais
-    h.pose && h.pose !== 'lancer' ? `${h.pose}_se` : '',
-    h.pose ? `lancer_${sens}` : '',
-    h.pose ? 'lancer_se' : '',
+    h.pose && h.pose !== 'attaque' ? `${h.pose}_se` : '',
+    h.pose ? `attaque_${sens}` : '',
+    h.pose ? 'attaque_se' : '',
     bouge ? `marche_${sens}` : `repos_${sens}`,
     bouge ? 'marche_se' : 'repos_se',
   ];
@@ -124,6 +132,7 @@ function profil(
   miroir: boolean,
   r: Ressources,
   bond: number,
+  elan = 0,
 ): void {
   const p = r.personnages.get(perso);
   const img = p?.poses.get('idle') ?? p?.poses.get('portrait');
@@ -140,7 +149,20 @@ function profil(
   }
   const h = taille * cam.echelle;
   const l = (h * img.naturalWidth) / img.naturalHeight;
-  pose(ctx, img, 0, 0, img.naturalWidth, img.naturalHeight, { x: pied.x, y: pied.y - bond }, l, h, h, miroir);
+  pose(
+    ctx,
+    img,
+    0,
+    0,
+    img.naturalWidth,
+    img.naturalHeight,
+    { x: pied.x, y: pied.y - bond },
+    l,
+    h,
+    h,
+    miroir,
+    elan,
+  );
 }
 
 export function dessineHeros(
@@ -156,17 +178,21 @@ export function dessineHeros(
   if (herosAnime(ctx, cam, h, r, temps)) return;
   const bouge = h.direction.x !== 0 || h.direction.y !== 0;
   const bond = bouge ? Math.abs(Math.sin(temps * 12)) * cam.echelle * 0.15 : 0;
-  profil(ctx, cam, h.perso, h.pos, TAILLE_HEROS, orientation(cam, h.regard).miroir, r, bond);
+  // sans planche isométrique : enchaînement de coups pendant l'attaque ou la capacité
+  const elan = h.pose ? Math.max(0, Math.sin(temps * 16)) : 0;
+  profil(ctx, cam, h.perso, h.pos, TAILLE_HEROS, orientation(cam, h.regard).miroir, r, bond, elan);
 }
 
-function neutre(ctx: CanvasRenderingContext2D, cam: Camera, u: Unite): void {
-  const p = versEcran(cam, u.pos);
-  const e = cam.echelle * (u.genre === 'boss' ? 2.2 : 0.8);
-  ctx.fillStyle = u.genre === 'boss' ? '#7d8fa8' : '#8c8478';
+function neutre(ctx: CanvasRenderingContext2D, cam: Camera, u: Unite, elan: number): void {
+  const sol = versEcran(cam, u.pos);
+  const p = { x: sol.x + (u.gauche ? -1 : 1) * elan * cam.echelle * 0.5, y: sol.y };
+  const gros = u.genre === 'boss' || u.genre === 'chef';
+  const e = cam.echelle * (u.genre === 'boss' ? 2.2 : gros ? 1.4 : 0.8);
+  ctx.fillStyle = gros ? '#7d8fa8' : '#8c8478';
   ctx.beginPath();
   ctx.ellipse(p.x, p.y - e * 0.8, e * 0.7, e * 0.8, 0, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = u.genre === 'boss' ? '#ffd23d' : '#2b2b30';
+  ctx.fillStyle = gros ? '#ffd23d' : '#2b2b30';
   ctx.fillRect(p.x - e * 0.45, p.y - e * 1.25, e * 0.9, e * 0.22);
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(p.x - e * 0.3, p.y - e * 1.22, e * 0.14, e * 0.14);
@@ -196,23 +222,38 @@ export function dessineUnite(
   r: Ressources,
   temps: number,
 ): void {
-  const grand = u.genre === 'super' ? 1.3 : u.genre === 'boss' ? 3 : 1;
+  const grand = u.genre === 'super' ? 1.3 : u.genre === 'boss' ? 3 : u.genre === 'chef' ? 1.8 : 1;
   const gauche = versLaGauche(cam, u);
   ombre(ctx, cam, u.pos, 0.45 * grand);
   if (u.camp !== -1) anneau(ctx, cam, u.pos, 0.5 * grand, COULEURS[u.camp]);
   const perso = u.camp === -1 ? '' : (etat.joueurs.find((j) => j.siege === u.camp)?.heros ?? '');
-  const id = u.camp === -1 ? u.genre : `${quartierDe(perso) ?? ''}-recrue`;
+  // le chef d'une zone de boss reprend le dessin du boss, en plus petit
+  const id = u.camp === -1 ? (u.genre === 'chef' ? 'boss' : u.genre) : `${quartierDe(perso) ?? ''}-recrue`;
+  const pied = versEcran(cam, u.pos);
+  const taille = (u.camp === -1 ? TAILLE_NEUTRE : TAILLE_RECRUE) * grand * cam.echelle;
+  const elan = elanDeFrappe(u.frappe);
+  const image = imageAnimee(
+    r,
+    id,
+    u.frappe > 0 ? 'Attaque' : 'Marche',
+    u.frappe > 0 ? 1 - u.frappe / DUREE_FRAPPE : temps + u.id * 0.37,
+  );
+  if (image) {
+    // case non recadrée : le personnage en occupe 70 % de la hauteur, pieds à 90 %
+    const h = taille / 0.7;
+    const l = (h * image.naturalWidth) / image.naturalHeight;
+    pose(ctx, image, 0, 0, image.naturalWidth, image.naturalHeight, pied, l, h, h * 0.9, gauche);
+    return;
+  }
   const variante = u.frappe > 0 ? 2 : u.camp === -1 ? 0 : 1;
   const img = imageQuartier(r, id, u.camp === -1 ? (u.frappe > 0 ? 1 : 0) : variante);
-  const pied = versEcran(cam, u.pos);
-  const taille = (u.camp === -1 ? 1.6 : TAILLE_RECRUE) * grand * cam.echelle;
   if (img) {
     const l = (taille * img.naturalWidth) / img.naturalHeight / 0.6;
     const h = taille / 0.6;
-    pose(ctx, img, 0, 0, img.naturalWidth, img.naturalHeight, pied, l, h, h * 0.9, gauche);
+    pose(ctx, img, 0, 0, img.naturalWidth, img.naturalHeight, pied, l, h, h * 0.9, gauche, elan);
     return;
   }
-  if (u.camp === -1) return neutre(ctx, cam, u);
+  if (u.camp === -1) return neutre(ctx, cam, u, elan);
   const bond = Math.abs(Math.sin(temps * 10 + u.id)) * cam.echelle * 0.1;
-  profil(ctx, cam, perso, u.pos, TAILLE_RECRUE * grand, gauche, r, bond);
+  profil(ctx, cam, perso, u.pos, TAILLE_RECRUE * grand, gauche, r, bond, elan);
 }

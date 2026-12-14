@@ -231,7 +231,14 @@ export class Hud {
       const signature = signatureQuartier(contexte);
       if (this.panneau.dataset.h !== signature) {
         this.panneau.dataset.h = signature;
+        // le contenu est refait quand les ressources changent : on garde la position de défilement
+        const defile = [
+          ...this.panneau.querySelectorAll<HTMLElement>('.contenu, .detail, .liste-batiments, .liste-paires'),
+        ].map((e) => e.scrollTop);
         this.panneau.innerHTML = htmlQuartier(contexte);
+        this.panneau
+          .querySelectorAll<HTMLElement>('.contenu, .detail, .liste-batiments, .liste-paires')
+          .forEach((e, i) => (e.scrollTop = defile[i] ?? 0));
       }
     }
   }

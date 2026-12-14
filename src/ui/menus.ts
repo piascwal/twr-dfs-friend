@@ -71,7 +71,7 @@ export function ecranFin(
   return el(
     'div',
     { class: 'ecran transparent' },
-    el('div', { class: 'titre' }, victoire ? 'Victoire !' : 'Fin de la fête'),
+    el('div', { class: 'titre' }, victoire ? 'Victoire !' : 'QG détruit'),
     el(
       'div',
       { class: 'rangee' },

@@ -38,8 +38,22 @@ interface FicheAnimations {
   >;
 }
 
+/** Un mouvement d'une planche d'animation de quartier (une ligne de la planche). */
+export interface LigneAnimation {
+  name: string;
+  frames: number;
+  fps: number;
+}
+
 interface FicheElement {
   variants: { file?: string }[];
+  rows?: LigneAnimation[];
+}
+
+/** Images des éléments de quartier, et les lignes de ceux qui sont des planches d'animation. */
+export interface Quartiers {
+  images: Map<string, (HTMLImageElement | undefined)[]>;
+  lignes: Map<string, LigneAnimation[]>;
 }
 
 export interface Personnage {
@@ -113,9 +127,10 @@ export async function chargeAnimations(): Promise<Map<string, Map<string, Animat
 }
 
 /** Images des éléments de quartier déjà dessinés : une par variante (absente si pas encore dessinée). */
-export async function chargeQuartiers(): Promise<Map<string, (HTMLImageElement | undefined)[]>> {
+export async function chargeQuartiers(): Promise<Quartiers> {
   const ids = (await json<string[]>(`${RACINE}/quartiers/index.json`)) ?? [];
   const resultat = new Map<string, (HTMLImageElement | undefined)[]>();
+  const lignes = new Map<string, LigneAnimation[]>();
   await Promise.all(
     ids.map(async (id) => {
       const fiche = await json<FicheElement>(`${RACINE}/quartiers/${id}/element.json`);
@@ -123,9 +138,10 @@ export async function chargeQuartiers(): Promise<Map<string, (HTMLImageElement |
         v.file ? image(`${RACINE}/quartiers/${id}/${v.file}`) : undefined,
       );
       if (images.some(Boolean)) resultat.set(id, images);
+      if (fiche?.rows?.length) lignes.set(id, fiche.rows);
     }),
   );
-  return resultat;
+  return { images: resultat, lignes };
 }
 
 /** Icônes de la banque (blanches sur fond transparent), par clé. */

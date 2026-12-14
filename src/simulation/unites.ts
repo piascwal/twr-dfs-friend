@@ -1,7 +1,7 @@
 /* Comportement des unités : les recrues suivent leur avenue et frappent tout ennemi qu'elles croisent
    (jamais les neutres) ; les bestioles et le boss gardent leur place et ne répondent qu'aux coups. */
 import { COULEURS } from '../donnees/equipes';
-import { LAISSE_NEUTRES, MONTEE, PORTEE_REPERAGE, RECRUES } from '../donnees/reglages';
+import { DUREE_FRAPPE, LAISSE_NEUTRES, MONTEE, PORTEE_REPERAGE, RECRUES } from '../donnees/reglages';
 import { cheminRoute, cibleDeRoute, distance } from './carte';
 import {
   decompteEffets,
@@ -65,7 +65,7 @@ function frappe(etat: Etat, u: Unite, cible: Cible): void {
     eclat(etat, 'onde', cible.pos, ZONE_BOSS, '#ffe08a', 0.5);
   } else inflige(etat, cible.id, { degats: u.degats * pointe }, u.camp);
   u.recharge = RECRUES[u.genre].cadence;
-  u.frappe = 0.3;
+  u.frappe = DUREE_FRAPPE;
 }
 
 /** Combat contre la cible courante ; renvoie false s'il n'y en a pas. */

@@ -1,19 +1,17 @@
-/* Les héros : un par personnage de Fighting Friends, avec deux capacités tirées de son style, toutes sans
-   violence (confettis, bulles, musique, danse : personne ne frappe).
+/* Les héros : un par personnage de Fighting Friends, avec deux capacités tirées de son style de combat.
    Les images viennent de la banque (fiche du personnage) ; seules les règles sont ici. */
 
 /** Icône vectorielle d'une capacité (voir src/ui/icones.ts). */
 export type IconeCapacite =
-  | 'confettis'
-  | 'bulle'
-  | 'note'
-  | 'ballon'
-  | 'disco'
+  | 'poing'
+  | 'impact'
   | 'rayon'
   | 'onde'
   | 'flocon'
   | 'ruee'
+  | 'flamme'
   | 'bouclier'
+  | 'palet'
   | 'balle'
   | 'soin'
   | 'tourbillon'
@@ -122,72 +120,78 @@ const soin = (nom: string, icone: IconeCapacite, recharge: number, valeur: numbe
 const BASES: readonly Omit<DefinitionHeros, 'ultime'>[] = [
   {
     id: 'mat',
-    style: 'Sportif',
+    style: 'Boxeur',
     capacites: [
-      zone('Échauffement collectif', 'note', 6, 90, 3),
-      ruee('Sprint en musique', 'ruee', 9, 110, 9, { etourdit: 0.8 }),
+      zone('Rafale de directs', 'poing', 6, 90, 3),
+      ruee('Crochet plongeant', 'impact', 9, 110, 9, { etourdit: 0.8 }),
     ],
   },
   {
     id: 'bubu',
     style: 'Énergiste',
     capacites: [
-      tir('Rayon disco', 'rayon', 7, 100, 20, { perforant: true }),
-      zone('Boule à facettes', 'disco', 10, 80, 5),
+      tir('Rayon', 'rayon', 7, 100, 20, { perforant: true, image: 'pj_beam' }),
+      zone('Déflagration', 'onde', 10, 80, 5),
     ],
   },
   {
     id: 'roulie',
     style: 'Givre',
     capacites: [
-      tir('Flocons qui figent', 'flocon', 7, 50, 14, { etourdit: 1.5 }),
-      tir('Rafale de flocons', 'flocon', 9, 120, 18),
+      tir('Éclat qui fige', 'flocon', 7, 50, 14, {
+        etourdit: 1.5,
+        image: 'pj_ice_shard',
+      }),
+      tir('Pic de glace', 'flocon', 9, 120, 18, { image: 'pj_ice_spike' }),
     ],
   },
   {
     id: 'lolo',
-    style: 'Bâtisseur',
+    style: 'Lourd',
     capacites: [
-      tir('Canon à confettis', 'confettis', 7, 80, 12, { perforant: true }),
-      ruee('Grande parade', 'ruee', 10, 90, 10, { etourdit: 1 }),
+      tir('Onde de choc', 'onde', 7, 80, 12, {
+        perforant: true,
+        image: 'pj_shockwave',
+      }),
+      ruee('Charge blindée', 'ruee', 10, 90, 10, { etourdit: 1 }),
     ],
   },
   {
     id: 'jbg',
     style: 'Équilibré',
     capacites: [
-      tir('Ballon de baudruche', 'ballon', 5, 80, 15, { rayon: 1.4 }),
-      zone('Pluie de serpentins', 'confettis', 9, 100, 3, { etourdit: 0.6 }),
+      tir('Boule de feu', 'flamme', 5, 80, 15, { rayon: 1.4 }),
+      zone('Uppercut enflammé', 'impact', 9, 100, 3, { etourdit: 0.6 }),
     ],
   },
   {
     id: 'jbm',
-    style: 'Zen',
+    style: 'Maître du contre',
     capacites: [
-      soin('Pause zen', 'bouclier', 12, 180),
-      zone('Souffle de bulles', 'bulle', 8, 70, 4.5, { etourdit: 0.8 }),
+      soin('Garde', 'bouclier', 12, 180),
+      zone('Paume de souffle', 'onde', 8, 70, 4.5, { etourdit: 0.8 }),
     ],
   },
   {
     id: 'mar-1',
-    style: 'Supporter',
+    style: 'Hockeyeur',
     capacites: [
-      tir('Lancer de t-shirts', 'confettis', 5, 70, 16, { perforant: true }),
-      ruee('Glissade sur la glace', 'ruee', 9, 90, 8, { etourdit: 1 }),
+      tir('Palet', 'palet', 5, 70, 16, { perforant: true }),
+      ruee('Mise en échec', 'ruee', 9, 90, 8, { etourdit: 1 }),
     ],
   },
   {
     id: 'roro',
     style: 'Padel',
     capacites: [
-      tir('Balle en mousse', 'balle', 4, 60, 16),
-      zone('Smash de confettis', 'confettis', 9, 100, 4, { etourdit: 0.5 }),
+      tir('Balle tendue', 'balle', 4, 60, 16),
+      zone('Smash sauté', 'impact', 9, 100, 4, { etourdit: 0.5 }),
     ],
   },
   {
     id: 'roulian',
     style: 'Flemmard',
-    capacites: [tir('Ballon de plage', 'ballon', 5, 70, 15), soin('Flemme', 'soin', 14, 250)],
+    capacites: [tir('Une-deux au ballon', 'balle', 5, 70, 15), soin('Flemme', 'soin', 14, 250)],
   },
   {
     id: 'soso',
@@ -199,18 +203,18 @@ const BASES: readonly Omit<DefinitionHeros, 'ultime'>[] = [
   },
   {
     id: 'tom',
-    style: 'Équilibriste',
+    style: 'Poing ivre',
     capacites: [
       soin('Esquive titubante', 'soin', 12, 150),
-      tir('Pluie de bulles', 'bulle', 6, 90, 12, { rayon: 2 }),
+      tir('Gourde en cloche', 'balle', 6, 90, 12, { rayon: 2 }),
     ],
   },
   {
     id: 'clem',
     style: 'Dresseur',
     capacites: [
-      ruee('Son chien fait la fête', 'ruee', 7, 90, 10),
-      zone('Ronde des animaux', 'tourbillon', 10, 60, 4, { etourdit: 1.2 }),
+      ruee('Son animal fonce', 'ruee', 7, 90, 10),
+      zone('Bond qui étourdit', 'impact', 10, 60, 4, { etourdit: 1.2 }),
     ],
   },
   {
@@ -231,16 +235,16 @@ const BASES: readonly Omit<DefinitionHeros, 'ultime'>[] = [
   },
 ];
 
-/** Grands shows (niveau 6) : un gros effet de zone ou un lancer spectaculaire, dans l'esprit du style. */
+/** Coups ultimes (niveau 6) : un gros coup de zone, ou un tir dévastateur, dans l'esprit du style. */
 const ULTIMES: Record<string, Capacite> = {
-  mat: zone('Show du champion', 'etoile', 45, 260, 4.5, { etourdit: 1.5 }),
-  bubu: tir('Méga laser show', 'rayon', 45, 300, 26, { perforant: true, rayon: 2 }),
+  mat: zone('Uppercut du champion', 'poing', 45, 260, 4.5, { etourdit: 1.5 }),
+  bubu: tir('Hyper rayon', 'rayon', 45, 300, 26, { perforant: true, rayon: 2, image: 'pj_beam' }),
   roulie: zone('Blizzard', 'flocon', 50, 180, 7, { ralentit: 4, etourdit: 1 }),
-  lolo: zone("Feu d'artifice géant", 'confettis', 50, 240, 6.5, { etourdit: 1.5 }),
-  'mar-1': zone('Ola géante', 'note', 40, 320, 7, { etourdit: 1 }),
+  lolo: zone('Séisme', 'onde', 50, 240, 6.5, { etourdit: 1.5 }),
+  'mar-1': tir('Lancer frappé', 'palet', 40, 320, 24, { perforant: true, rayon: 1.6 }),
 };
 
-const ULTIME_PAR_DEFAUT = zone('Grand show', 'etoile', 50, 220, 5.5, { etourdit: 1 });
+const ULTIME_PAR_DEFAUT = zone('Coup de grâce', 'etoile', 50, 220, 5.5, { etourdit: 1 });
 
 export const LISTE_HEROS: readonly DefinitionHeros[] = BASES.map((h) => ({
   ...h,

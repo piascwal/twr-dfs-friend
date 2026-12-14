@@ -8,6 +8,7 @@ import {
   chargeQuartiers,
   prete,
   type AnimationPlanche,
+  type LigneAnimation,
   type Personnage,
 } from '../moteur/sprites';
 
@@ -15,6 +16,8 @@ export interface Ressources {
   personnages: Map<string, Personnage>;
   animations: Map<string, Map<string, AnimationPlanche>>;
   quartiers: Map<string, (HTMLImageElement | undefined)[]>;
+  /** Planches d'animation des sbires (« <id>-anim ») : leurs images et leurs lignes. */
+  animationsQuartiers: Map<string, { images: (HTMLImageElement | undefined)[]; lignes: LigneAnimation[] }>;
   icones: Map<string, string>;
 }
 
@@ -25,7 +28,12 @@ export async function chargeRessources(): Promise<Ressources> {
     chargeQuartiers(),
     chargeIcones(),
   ]);
-  return { personnages, animations, quartiers, icones };
+  const animationsQuartiers = new Map(
+    [...quartiers.lignes].map(
+      ([id, lignes]) => [id, { images: quartiers.images.get(id) ?? [], lignes }] as const,
+    ),
+  );
+  return { personnages, animations, quartiers: quartiers.images, animationsQuartiers, icones };
 }
 
 /** Image prête d'une variante d'un élément de quartier (ou null : le rendu dessine une forme simple). */

@@ -75,7 +75,7 @@ function age(etat: Etat, j: Joueur, nb: number): Commande | null {
 
 function rechercheIA(etat: Etat, j: Joueur): Commande | null {
   const profil = PROFILS[j.siege];
-  const domaine = profil === 'economie' ? 'Économie' : profil === 'attaque' ? 'Ambiance' : 'Défense';
+  const domaine = profil === 'economie' ? 'Économie' : profil === 'attaque' ? 'Attaque' : 'Défense';
   const paires = RECHERCHES.map((p, i) => ({ p, i }))
     .filter(({ p, i }) => p.age <= j.age && j.recherches[i] === -1)
     .sort((a, b) => Number(b.p.domaine === domaine) - Number(a.p.domaine === domaine));

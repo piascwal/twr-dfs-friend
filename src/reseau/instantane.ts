@@ -32,7 +32,7 @@ const SONS: readonly Son[] = [
   'coffre',
 ];
 const TYPES = Object.keys(BATIMENTS) as TypeBatiment[];
-const GENRES: readonly GenreUnite[] = ['melee', 'distance', 'super', 'bestiole', 'boss'];
+const GENRES: readonly GenreUnite[] = ['melee', 'distance', 'super', 'bestiole', 'chef', 'boss'];
 const ECLATS: readonly Eclat['genre'][] = ['impact', 'explosion', 'soin', 'niveau', 'onde'];
 
 const arrondi = (_cle: string, v: unknown): unknown =>
@@ -172,6 +172,7 @@ const campNeutre = (v: unknown): CampNeutre => {
     id: n(x.id, 0),
     pos: vec(x.pos),
     bonus: parmi(x.bonus, ['force', 'vitesse'] as const),
+    chef: b(x.chef),
     retour: n(x.retour, 0, 999),
   };
 };
@@ -205,7 +206,7 @@ export function valideInstantane(v: unknown): Etat | null {
       heros: liste(x.heros, heros, 4),
       projectiles: liste(x.projectiles, projectile),
       eclats: liste(x.eclats, eclat),
-      camps: liste(x.camps, campNeutre, 8),
+      camps: liste(x.camps, campNeutre, 12),
       coffres: liste(x.coffres, coffre, 8),
       antennes: liste(x.antennes, antenne, 8),
       gagnant: siegeOuNul(x.gagnant),

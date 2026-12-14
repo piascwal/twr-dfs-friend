@@ -53,7 +53,7 @@ function construitCibles(etat: Etat): Cible[] {
         id: u.id,
         camp: u.camp,
         pos: u.pos,
-        rayon: u.genre === 'boss' ? 1.6 : 0.5,
+        rayon: u.genre === 'boss' ? 1.6 : u.genre === 'chef' ? 1 : 0.5,
         ref: u,
       });
   for (const h of etat.heros)

@@ -2,9 +2,7 @@
 
 Un mélange de tower defense, de LoL et de jeu de construction, au ton décalé, en vue isométrique : chaque
 joueur fait grandir le **quartier** de son héros (un personnage de Fighting Friends) dans un coin de la
-ville, ses **recrues** partent toutes seules par trois avenues, et il pilote son héros au joystick. Le jeu est
-**sans aucune violence** : on met l'ambiance à coups de confettis, de bulles et de musique, et celui qui n'a
-plus d'énergie rentre se reposer.
+ville, ses **recrues** partent toutes seules par trois avenues, et il pilote son héros au joystick.
 Le dernier QG debout gagne. Chaque joueur voit son propre QG dans le coin gauche de l'écran (la vue est
 tournée d'un quart de tour selon son coin).
 
@@ -20,8 +18,9 @@ ou en multijoueur sur le même Wi-Fi grâce à [lan-kit](https://github.com/pias
 - **Âges** (1 à 4) et **recherches** par paires : prendre l'une ferme l'autre, chaque joueur suit sa voie.
 - **Avenues** : une tour de défense par avenue (l'icône de tour sur son toit) ; l'abattre chez un voisin
   donne des super-recrues sur cette avenue. À 15 min, l'**heure de pointe** durcit les vagues pour finir la partie.
-- **Héros** : niveaux et XP, capacités et grand show (niveau 6), talents aux niveaux pairs, objets trouvés dans les
-  colis. Camps neutres, boss central et antennes relais à capturer, sous le brouillard.
+- **Héros** : niveaux et XP, capacités et ultime (niveau 6), talents aux niveaux pairs, objets trouvés dans les
+  colis. Camps neutres, deux zones de boss gardées par un chef, boss central et antennes relais à capturer,
+  sous le brouillard.
 - Les images (bâtiments par quartier, tours, terrain, effets) viennent de la collection `quartiers/` de
   sprite-bank ; tant qu'une image manque, le jeu dessine un volume simple aux couleurs du quartier.
 
