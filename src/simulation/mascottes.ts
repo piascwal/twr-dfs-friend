@@ -1,0 +1,44 @@
+/* Mascottes géantes : une à la fois sur la scène, tour à tour flamant rose, taureau en peluche et cigale.
+   L'équipe qui l'abat gagne pour toute la partie un bonus cumulable (dégâts, PV ou vitesse). */
+import { MASCOTTES, PRIMES } from '../donnees/reglages';
+import { eclat, oublieCibles } from './combat';
+import { annonce, creeUnite, joueurDe } from './etat';
+import { SCENE_MASCOTTE } from './lieux';
+import { recompense } from './recompenses';
+import type { Etat, Unite } from './types';
+
+/** Les trois sortes, dans l'ordre des images de la banque (quartiers/mascotte). */
+export const MASCOTTES_SORTES = [
+  { id: 'flamant', nom: 'Le flamant rose géant', bonus: 'dégâts' },
+  { id: 'taureau', nom: 'Le taureau en peluche', bonus: 'PV' },
+  { id: 'cigale', nom: 'La cigale géante', bonus: 'vitesse' },
+] as const;
+
+/** La scène de la mascotte est devant elle : la mascotte se tient un peu en avant. */
+export const POSTE_MASCOTTE = { x: SCENE_MASCOTTE.x - 3, y: SCENE_MASCOTTE.y - 3 };
+
+const sorte = (etat: Etat) => MASCOTTES_SORTES[etat.mascotte.sorte] ?? MASCOTTES_SORTES[0];
+
+export function agitMascotte(etat: Etat, dt: number): void {
+  if (etat.unites.some((u) => u.genre === 'mascotte')) return;
+  etat.mascotte.retour = Math.max(0, etat.mascotte.retour - dt);
+  if (etat.mascotte.retour > 0) return;
+  etat.unites.push(creeUnite(etat, -1, 'mascotte', POSTE_MASCOTTE));
+  oublieCibles(etat);
+  annonce(etat, `${sorte(etat).nom} est sur la scène !`);
+}
+
+/** La mascotte tombe : prime, bonus définitif à l'équipe et retour de la suivante plus tard. */
+export function mascotteTombee(etat: Etat, u: Unite): void {
+  recompense(etat, u.dernierCoup, PRIMES.mascotte, u.pos);
+  const j = u.dernierCoup === -1 ? undefined : joueurDe(etat, u.dernierCoup);
+  const s = sorte(etat);
+  if (j) {
+    j.mascottes[etat.mascotte.sorte] = (j.mascottes[etat.mascotte.sorte] ?? 0) + 1;
+    annonce(etat, `${j.nom} a battu ${s.nom.toLowerCase()} : ${s.bonus} +${MASCOTTES.bonus * 100} %`);
+    for (const h of etat.heros)
+      if (h.siege === j.siege && h.reapparition <= 0) eclat(etat, 'mascotte', h.pos, 1.6, '#ff7ab8', 1.2);
+  }
+  etat.mascotte.sorte = (etat.mascotte.sorte + 1) % MASCOTTES_SORTES.length;
+  etat.mascotte.retour = MASCOTTES.retour;
+}

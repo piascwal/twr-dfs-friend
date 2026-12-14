@@ -1,6 +1,6 @@
 /* Brouillard de guerre (affichage seulement) : on ne voit que ce qui est près de ses héros, recrues et
    bâtiments ; ce qui a déjà été vu reste dessiné en sombre, le reste est presque noir. */
-import { CASE } from '../donnees/reglages';
+import { CASE, PLANTES } from '../donnees/reglages';
 import type { Etat, Siege, Vec } from '../simulation/types';
 import { CASES } from '../simulation/terrain';
 import { versEcran, type Camera } from './iso';
@@ -44,6 +44,7 @@ export function metAJour(b: Brouillard, etat: Etat, siege: Siege): void {
     if (bat.siege === siege)
       eclaire(b, bat.pos, bat.type === 'qg' ? VUE.qg : bat.type === 'tour' ? VUE.tour : VUE.batiment);
   for (const u of etat.unites) if (u.camp === siege) eclaire(b, u.pos, VUE.unite);
+  for (const r of etat.reveles) if (r.siege === siege) eclaire(b, r.pos, PLANTES.rayonPhare);
   const ctx = b.toile.getContext('2d');
   if (!ctx) return;
   const image = ctx.createImageData(CASES, CASES);

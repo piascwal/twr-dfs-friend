@@ -1,5 +1,6 @@
 /* Minicarte en losange, en haut à droite : terrain, brouillard, bâtiments, recrues et héros visibles,
    et le cadre de ce que montre l'écran. */
+import { cachePour } from '../simulation/lieux';
 import { COULEURS } from '../donnees/equipes';
 import { TAILLE_CARTE } from '../donnees/reglages';
 import type { Etat, Siege, Vec } from '../simulation/types';
@@ -106,7 +107,7 @@ export function dessineMinicarte(
       point(ctx, mini, u.pos, 2, COULEURS[u.camp]);
   for (const c of etat.coffres) if (estExplore(b, c.pos)) point(ctx, mini, c.pos, 4, '#ffcf5a');
   for (const h of etat.heros)
-    if (h.reapparition <= 0 && (h.siege === siege || estVisible(b, h.pos))) {
+    if (h.reapparition <= 0 && (h.siege === siege || estVisible(b, h.pos)) && !cachePour(etat, h, siege)) {
       point(ctx, mini, h.pos, 7, '#ffffff');
       point(ctx, mini, h.pos, 5, COULEURS[h.siege]);
     }

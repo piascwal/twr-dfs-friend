@@ -18,7 +18,19 @@ export const TEXTURE = {
   neige: 7,
   sentier: 8,
   sousBois: 9,
+  marecage: 10,
+  mare: 11,
+  berge: 12,
 } as const;
+
+/** Texture de remplacement d'une texture facultative pas encore dans la banque. */
+const SECOURS: Record<number, number> = {
+  [TEXTURE.sentier]: TEXTURE.terre,
+  [TEXTURE.sousBois]: TEXTURE.herbe,
+  [TEXTURE.marecage]: TEXTURE.terre,
+  [TEXTURE.mare]: TEXTURE.eau,
+  [TEXTURE.berge]: TEXTURE.terre,
+};
 
 /** Les textures sans lesquelles le sol garde ses teintes (les autres ont un secours). */
 const ESSENTIELLES = 8;
@@ -35,6 +47,9 @@ const METRES: Record<number, number> = {
   [TEXTURE.neige]: 8,
   [TEXTURE.sentier]: 6,
   [TEXTURE.sousBois]: 7,
+  [TEXTURE.marecage]: 8,
+  [TEXTURE.mare]: 8,
+  [TEXTURE.berge]: 7,
 };
 
 /** La matière posée sur chaque sol (les avenues ont l'herbe dessous, la route est tracée par-dessus). */
@@ -47,6 +62,8 @@ const MATIERE: Record<number, number> = {
   [SOL.place]: TEXTURE.paves,
   [SOL.roche]: TEXTURE.roche,
   [SOL.arbre]: TEXTURE.herbe,
+  [SOL.mare]: TEXTURE.mare,
+  [SOL.marais]: TEXTURE.marecage,
 };
 
 /** Pixels par mètre du sol vu de dessus. */
@@ -66,7 +83,12 @@ export function texturesSol(r: Ressources): Textures | null {
 }
 
 /** Le motif répété d'une texture, à l'échelle du sol (le contexte est en mètres). */
-export function motif(ctx: CanvasRenderingContext2D, textures: Textures, i: number): CanvasPattern | string {
+export function motif(
+  ctx: CanvasRenderingContext2D,
+  textures: Textures,
+  voulue: number,
+): CanvasPattern | string {
+  const i = textures[voulue] ? voulue : (SECOURS[voulue] ?? TEXTURE.herbe);
   const img = textures[i];
   const m = img && ctx.createPattern(img, 'repeat');
   if (!img || !m) return '#777';

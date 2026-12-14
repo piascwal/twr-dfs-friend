@@ -6,13 +6,14 @@ import { bonusDe } from './bonus';
 import { cibleDeRoute, distance, NB_ROUTES } from './carte';
 import { eclat } from './combat';
 import { annonce, joueurDe, siegesVivants } from './etat';
+import { mascotteTombee } from './mascottes';
 import { gagneXp, statsHeros } from './progression';
 import type { Batiment, Camp, Etat, Siege, Stock, Unite, Vec } from './types';
 
-type Prime = Partial<Stock> & { xp?: number };
+export type Prime = Partial<Stock> & { xp?: number };
 
 /** Donne une prime au joueur `camp` (et l'XP à son héros s'il est assez près de `pos`). */
-function recompense(etat: Etat, camp: Camp, prime: Prime, pos: Vec): void {
+export function recompense(etat: Etat, camp: Camp, prime: Prime, pos: Vec): void {
   if (camp === -1) return;
   const j = joueurDe(etat, camp);
   if (!j || !j.vivant) return;
@@ -27,6 +28,7 @@ function recompense(etat: Etat, camp: Camp, prime: Prime, pos: Vec): void {
 
 function uniteTombee(etat: Etat, u: Unite): void {
   eclat(etat, 'impact', u.pos, u.genre === 'boss' ? 4 : 1, '#ffffff');
+  if (u.genre === 'mascotte') return mascotteTombee(etat, u);
   if (u.genre === 'boss') {
     recompense(etat, u.dernierCoup, PRIMES.boss, u.pos);
     const j = u.dernierCoup === -1 ? undefined : joueurDe(etat, u.dernierCoup);

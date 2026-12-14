@@ -25,6 +25,7 @@ const ARRIVEE = 1;
 const ABANDON = PORTEE_REPERAGE * 1.5;
 /** Rayon du coup de zone du boss. */
 const ZONE_BOSS = 3.5;
+const ZONE_MASCOTTE = 2.5;
 
 function avanceVers(u: Unite, but: Vec, pas: number): void {
   const dx = but.x - u.pos.x;
@@ -60,9 +61,10 @@ function frappe(etat: Etat, u: Unite, cible: Cible): void {
   const pointe = heureDePointe(etat) && cible.genre === 'batiment' ? MONTEE.degatsBatimentsPointe : 1;
   if (u.genre === 'distance')
     tireSur(etat, u.camp, u.pos, cible, u.degats, u.camp === -1 ? '#ffffff' : COULEURS[u.camp], pointe);
-  else if (u.genre === 'boss') {
-    frappeZone(etat, -1, cible.pos, ZONE_BOSS, { degats: u.degats, etourdit: 0.4 });
-    eclat(etat, 'onde', cible.pos, ZONE_BOSS, '#ffe08a', 0.5);
+  else if (u.genre === 'boss' || u.genre === 'mascotte') {
+    const zone = u.genre === 'boss' ? ZONE_BOSS : ZONE_MASCOTTE;
+    frappeZone(etat, -1, cible.pos, zone, { degats: u.degats, etourdit: 0.4 });
+    eclat(etat, 'onde', cible.pos, zone, u.genre === 'boss' ? '#ffe08a' : '#ff9fd0', 0.5);
   } else inflige(etat, cible.id, { degats: u.degats * pointe }, u.camp);
   u.recharge = RECRUES[u.genre].cadence;
   u.frappe = DUREE_FRAPPE;

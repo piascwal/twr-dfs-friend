@@ -40,6 +40,8 @@ export interface Joueur {
   /** Secondes restantes des bonus de camp neutre et de boss. */
   bonusCamp: number;
   bonusBoss: number;
+  /** Mascottes abattues par l'équipe, par sorte (bonus définitifs). */
+  mascottes: number[];
   /** Avenues où ce joueur envoie des super-recrues (après avoir fait tomber une tour intérieure). */
   superRoutes: boolean[];
   /** Séances d'entraînement des recrues achetées (sans limite : chacune les renforce). */
@@ -74,7 +76,7 @@ export interface Effets {
   ralenti: number;
 }
 
-export type GenreUnite = 'melee' | 'distance' | 'super' | 'bestiole' | 'chef' | 'boss';
+export type GenreUnite = 'melee' | 'distance' | 'super' | 'bestiole' | 'chef' | 'boss' | 'mascotte';
 
 /** Recrues des joueurs et créatures neutres. */
 export interface Unite {
@@ -127,7 +129,7 @@ export interface Heros {
   xp: number;
   /** Choix de talent de chaque palier atteint : -1 en attente, 0 ou 1. */
   talents: number[];
-  /** Objets trouvés dans les colis (3 au plus). */
+  /** Objets achetés ou trouvés dans les colis (3 au plus). */
   objets: string[];
   dernierCoup: Camp;
 }
@@ -168,7 +170,9 @@ export interface Eclat {
     | 'effondrement'
     | 'ko'
     | 'thunes'
-    | 'apparition';
+    | 'apparition'
+    | 'mascotte'
+    | 'plante';
   pos: Vec;
   rayon: number;
   couleur: string;
@@ -186,6 +190,31 @@ export interface CampNeutre {
   chef: boolean;
   /** Secondes avant le retour des bestioles (0 = occupé). */
   retour: number;
+}
+
+/** La mascotte géante du moment : sa sorte (0 flamant, 1 taureau, 2 cigale) et son retour. */
+export interface Mascotte {
+  sorte: number;
+  /** Secondes avant son arrivée (0 = elle est là). */
+  retour: number;
+}
+
+export type SortePlante = 'soin' | 'phare' | 'petard';
+
+/** Plante à cueillir : au contact d'un héros elle agit, puis repousse. */
+export interface Plante {
+  id: number;
+  pos: Vec;
+  sorte: SortePlante;
+  /** Secondes avant qu'elle soit de nouveau mûre (0 = mûre). */
+  repousse: number;
+}
+
+/** Zone révélée à une équipe (tournesol phare). */
+export interface Revele {
+  siege: Siege;
+  pos: Vec;
+  duree: number;
 }
 
 export interface Coffre {
@@ -220,6 +249,9 @@ export interface Etat {
   camps: CampNeutre[];
   coffres: Coffre[];
   antennes: Antenne[];
+  mascotte: Mascotte;
+  plantes: Plante[];
+  reveles: Revele[];
   gagnant: Siege | null;
   /** Événements depuis le dernier pas (vidés à chaque pas) : sons et annonces. */
   sons: Son[];
@@ -244,4 +276,6 @@ export type Commande =
   | { type: 'age'; siege: Siege }
   | { type: 'entraine'; siege: Siege }
   | { type: 'recherche'; siege: Siege; paire: number; choix: number }
-  | { type: 'talent'; siege: Siege; palier: number; choix: number };
+  | { type: 'talent'; siege: Siege; palier: number; choix: number }
+  | { type: 'achete'; siege: Siege; objet: string }
+  | { type: 'vend'; siege: Siege; objet: string };

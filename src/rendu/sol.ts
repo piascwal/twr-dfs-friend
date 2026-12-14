@@ -32,6 +32,8 @@ const TEINTES: Record<number, [number, number, number]> = {
   [SOL.place]: [196, 184, 158],
   [SOL.roche]: [92, 140, 72],
   [SOL.arbre]: [84, 146, 66],
+  [SOL.mare]: [46, 92, 84],
+  [SOL.marais]: [96, 112, 66],
 };
 
 const NB_TACHES = 2600;

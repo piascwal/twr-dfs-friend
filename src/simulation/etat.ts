@@ -1,8 +1,9 @@
 /* Création d'une partie et petits accès à l'état partagés par les systèmes. */
 import { pvAuNiveau } from '../donnees/batiments';
 import { RECHERCHES } from '../donnees/progression';
-import { HEROS, NEUTRES, RECRUES, STOCK_DEPART, TOURS, VAGUES } from '../donnees/reglages';
+import { HEROS, MASCOTTES, NEUTRES, RECRUES, STOCK_DEPART, TOURS, VAGUES } from '../donnees/reglages';
 import { ANTENNES, CAMPS, NB_ROUTES, positionQg, positionTour, positionsEmplacements } from './carte';
+import { LIEUX_PLANTES } from './lieux';
 import type {
   Batiment,
   Camp,
@@ -151,6 +152,9 @@ function etatVide(graine: number): Etat {
     camps: [],
     coffres: [],
     antennes: [],
+    mascotte: { sorte: 0, retour: MASCOTTES.premiere },
+    plantes: [],
+    reveles: [],
     gagnant: null,
     sons: [],
     annonces: [],
@@ -169,6 +173,7 @@ export function creePartie(joueurs: readonly JoueurPartie[], graine = 1): Etat {
       recherches: RECHERCHES.map(() => -1),
       bonusCamp: 0,
       bonusBoss: 0,
+      mascottes: [0, 0, 0],
       superRoutes: Array.from({ length: NB_ROUTES }, () => false),
       entrainement: 0,
       tours: 0,
@@ -190,6 +195,8 @@ export function creePartie(joueurs: readonly JoueurPartie[], graine = 1): Etat {
     etat.camps.push(camp);
     peupleCamp(etat, camp);
   }
+  for (const p of LIEUX_PLANTES)
+    etat.plantes.push({ id: nouvelId(etat), pos: { ...p.pos }, sorte: p.sorte, repousse: 0 });
   for (const pos of ANTENNES)
     etat.antennes.push({ id: nouvelId(etat), pos: { ...pos }, proprio: null, capture: 0, preneur: null });
   return etat;

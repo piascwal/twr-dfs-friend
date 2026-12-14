@@ -11,6 +11,7 @@ import type { Annonce, Commande, Etat, Siege } from '../simulation/types';
 import { court, RESSOURCES, NOMS_RESSOURCES } from './couts';
 import { el } from './dom';
 import { Fiche } from './fiche';
+import { iconeObjet } from './boutique';
 import { icone } from './icones';
 import { Joystick } from './joystick';
 import { palierEnAttente } from './talents';
@@ -182,7 +183,9 @@ export class Hud {
     const portrait = this.o.portrait(h.perso);
     const talent = palierEnAttente(h) >= 0;
     const xp = h.niveau >= HEROS.niveauMax ? 1 : h.xp / xpPourNiveau(h.niveau);
-    const objets = h.objets.map((id) => `<span class="objet" title="${id}">${icone(id)}</span>`).join('');
+    const objets = h.objets
+      .map((id) => `<span class="objet" title="${id}">${iconeObjet(id)}</span>`)
+      .join('');
     html(
       this.herosCarte,
       `<div class="portrait${talent ? ' a-choisir' : ''}"${portrait ? ` style="background-image:url('${portrait}')"` : ''}>${talent ? `<span class="pastille-talent" title="Talent à choisir">${icone('etoile')}</span>` : ''}</div>
