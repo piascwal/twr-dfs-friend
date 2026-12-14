@@ -1,9 +1,10 @@
-/* Le sol de la carte, dessiné une seule fois en pixel art isométrique (herbe, avenues, rivière, ponts,
-   places), puis recopié à chaque image : seule la portion visible est redessinée à l'écran. */
+/* Le sol de la carte, dessiné une seule fois (tuiles de la banque, sinon aplats de pixel art : herbe,
+   avenues, rivière, ponts, places), puis recopié à chaque image : seule la portion visible est redessinée. */
 import { CASE, TAILLE_CARTE } from '../donnees/reglages';
 import { bruit } from '../simulation/alea';
 import { CASES, SOL, TERRAIN } from '../simulation/terrain';
 import { tourne, tourneVec, type Camera, type Tour } from './iso';
+import { tuileDe, type Tuile } from './tuiles';
 
 /** Pixels par mètre du dessin préparé (agrandi ensuite sans lissage). */
 export const RESOLUTION_SOL = 8;
@@ -27,6 +28,12 @@ let tourCourant: Tour = 0;
 /** La case (cx, cy) de la carte devient la case tournée du dessin (même rotation que la vue). */
 function caseTournee(cx: number, cy: number): { x: number; y: number } {
   const q = tourne({ x: (cx + 0.5) * CASE, y: (cy + 0.5) * CASE }, tourCourant);
+  return { x: Math.floor(q.x / CASE), y: Math.floor(q.y / CASE) };
+}
+
+/** La case de la carte qui se trouve en (rx, ry) dans le dessin tourné. */
+function caseCarte(rx: number, ry: number): { x: number; y: number } {
+  const q = tourne({ x: (rx + 0.5) * CASE, y: (ry + 0.5) * CASE }, 4 - tourCourant);
   return { x: Math.floor(q.x / CASE), y: Math.floor(q.y / CASE) };
 }
 
@@ -107,15 +114,37 @@ function details(ctx: CanvasRenderingContext2D, cx: number, cy: number): void {
     ctx.fillRect(Math.round(c.x - l + (k * l) / 2), Math.round(c.y + l / 2 - 1), 1, 3);
 }
 
-export function prepareSol(tour: Tour): HTMLCanvasElement {
+/** Une tuile de la banque posée sur sa case, retournée une fois sur deux pour casser la répétition. */
+function poseTuile(ctx: CanvasRenderingContext2D, cx: number, cy: number, tuile: Tuile): void {
+  const c = coin(cx, cy);
+  const largeur = 2 * CASE * RESOLUTION_SOL;
+  const hauteur = (largeur * tuile.image.naturalHeight) / tuile.image.naturalWidth;
+  const y = c.y - tuile.sommet * largeur;
+  ctx.save();
+  ctx.translate(c.x, 0);
+  if (bruit(cx, cy, 31) > 0.5) ctx.scale(-1, 1);
+  ctx.drawImage(tuile.image, -largeur / 2, y, largeur, hauteur);
+  ctx.restore();
+}
+
+/** Prépare le sol pour ce quart de tour, avec les tuiles de la banque si elles sont chargées. */
+export function prepareSol(tour: Tour, tuiles: readonly (Tuile | null)[] | null = null): HTMLCanvasElement {
   tourCourant = tour;
   const toile = document.createElement('canvas');
   toile.width = TAILLE_CARTE * 2 * RESOLUTION_SOL;
   toile.height = TAILLE_CARTE * RESOLUTION_SOL;
   const ctx = toile.getContext('2d');
   if (!ctx) return toile;
-  for (let cy = 0; cy < CASES; cy++)
-    for (let cx = 0; cx < CASES; cx++) {
+  ctx.imageSmoothingEnabled = false;
+  // de l'arrière vers l'avant du dessin tourné : l'épaisseur d'une tuile passe sous celles de devant
+  for (let ry = 0; ry < CASES; ry++)
+    for (let rx = 0; rx < CASES; rx++) {
+      const { x: cx, y: cy } = caseCarte(rx, ry);
+      const tuile = tuileDe(tuiles, solDe(cx, cy));
+      if (tuile) {
+        poseTuile(ctx, cx, cy, tuile);
+        continue;
+      }
       const teintes = COULEURS[solDe(cx, cy)] ?? COULEURS[SOL.herbe]!;
       losange(ctx, cx, cy);
       ctx.fillStyle = teintes[0];
