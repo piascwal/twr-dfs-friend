@@ -10,7 +10,7 @@ describe('objets de décor', () => {
   it('habillent la carte de toutes les ambiances', () => {
     expect(objets.length).toBeGreaterThan(60);
     const ids = new Set(objets.map((o) => o.id));
-    for (const id of ['mobilier', 'fleurs', 'rochers', 'bord-de-l-eau', 'fete']) expect(ids).toContain(id);
+    for (const id of ['foret', 'fleurs', 'rochers', 'bord-de-l-eau', 'fete']) expect(ids).toContain(id);
   });
 
   it('restent dans l’herbe, loin des emplacements et des QG', () => {

@@ -14,8 +14,7 @@
 }
 
 .btn,
-.bascule button,
-.onglet.actif {
+.bascule button {
   border: 3px solid var(--contour);
   border-radius: 10px;
   background: linear-gradient(
@@ -46,8 +45,7 @@
   color: #fff;
 }
 
-.bascule button.actif,
-.onglet.actif {
+.bascule button.actif {
   background: linear-gradient(180deg, var(--rose-haut) 0%, #f2559f 48%, #e03d8d 52%, var(--rose-bas) 100%);
   color: #fff;
 }
@@ -118,14 +116,13 @@
   }
 }
 
-.panneau-quartier {
-  border: 3px solid var(--contour);
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.12),
-    0 4px 0 var(--contour);
+/* Fiches de construction et de gestion : un peu plus larges, pour les prix et les recherches. */
+.fiche.large {
+  width: min(440px, 52vw);
 }
 
-.emplacement.choisi {
-  border-color: var(--vert-haut);
-  background: rgba(111, 217, 74, 0.18);
+.fiche .liste-batiments {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }

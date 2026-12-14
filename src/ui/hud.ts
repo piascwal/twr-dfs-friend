@@ -1,5 +1,5 @@
-/* Interface pendant la partie : ressources, héros, horloge, capacités, joystick, panneau du quartier,
-   fiches (bâtiment, héros), talents et annonces. Rien ne recouvre les ressources ni la minicarte. */
+/* Interface pendant la partie : ressources, héros, horloge, capacités, joystick, fiches (construire sur
+   un emplacement, gérer un bâtiment, héros et talents) et annonces. Rien ne recouvre les ressources ni la minicarte. */
 import { HEROS, MONTEE } from '../donnees/reglages';
 import { Controle } from '../jeu/controle';
 import { largeurMinicarte, MARGE_MINICARTE } from '../rendu/minicarte';
@@ -13,7 +13,6 @@ import { el } from './dom';
 import { Fiche } from './fiche';
 import { icone } from './icones';
 import { Joystick } from './joystick';
-import { actionQuartier, htmlQuartier, signatureQuartier, type Onglet } from './quartier';
 import { palierEnAttente } from './talents';
 
 export interface OptionsHud {
@@ -57,7 +56,6 @@ export class Hud {
   private readonly chrono = el('div', { class: 'chrono' });
   private readonly annonces = el('div', { class: 'annonces' });
   private readonly capacites = el('div', { class: 'capacites' });
-  private readonly panneau = el('div', { class: 'panneau-quartier' });
   private readonly retour = el('div', { class: 'reapparition' });
   private readonly pauseBouton = el('button', { class: 'rond bouton-pause', title: 'Pause' });
   private readonly joystick = new Joystick();
@@ -65,15 +63,12 @@ export class Hud {
   private readonly fiche: Fiche;
   /** Appui en cours : où et quand il a commencé, et s'il déplace la vue sur la minicarte. */
   private appui: { x: number; y: number; t: number; minicarte: boolean } | null = null;
-  private ouvert = false;
-  private onglet: Onglet = 'batiments';
-  private choisi = 0;
   private messages: { texte: string; reste: number }[] = [];
 
   constructor(private readonly o: OptionsHud) {
     this.controle = new Controle(o.siege, {
       envoie: o.envoie,
-      quartier: () => this.basculeQuartier(),
+      quartier: () => this.ficheQg(),
       pause: o.pause,
       recentre: o.recentre,
     });
@@ -81,7 +76,8 @@ export class Hud {
       siege: o.siege,
       nom: o.nom,
       portrait: o.portrait,
-      ouvreQuartier: (emplacement) => this.ouvreQuartier(emplacement),
+      envoie: o.envoie,
+      surChoix: o.surChoix,
       choisitTalent: (palier, choix) => o.envoie({ type: 'talent', siege: o.siege, palier, choix }),
     });
     this.pauseBouton.innerHTML = icone('pause');
@@ -91,7 +87,6 @@ export class Hud {
       const b = (e.target as HTMLElement).closest<HTMLElement>('[data-capa]');
       if (b) o.envoie({ type: 'capacite', siege: o.siege, numero: Number(b.dataset.capa) as 0 | 1 | 2 });
     });
-    this.panneau.addEventListener('click', (e) => this.appuiQuartier(e.target as HTMLElement));
     this.element.append(
       this.zoneTactile(),
       this.ressources,
@@ -103,9 +98,7 @@ export class Hud {
       this.fiche.element,
       this.retour,
       this.joystick.element,
-      this.panneau,
     );
-    this.panneau.hidden = true;
   }
 
   private zoneTactile(): HTMLElement {
@@ -115,7 +108,7 @@ export class Hud {
       this.appui = { x: e.clientX, y: e.clientY, t: performance.now(), minicarte };
       if (minicarte) return zone.setPointerCapture(e.pointerId);
       const emplacement = this.o.emplacementSous(e.clientX, e.clientY);
-      if (emplacement !== null) return this.ouvreQuartier(emplacement);
+      if (emplacement !== null) return this.fiche.bascule({ genre: 'emplacement', ou: emplacement });
       if (e.pointerType === 'mouse' || e.clientX < window.innerWidth * 0.6) {
         zone.setPointerCapture(e.pointerId);
         this.joystick.commence(e);
@@ -142,7 +135,6 @@ export class Hud {
     if (cible.closest('[data-recentre]')) return this.o.recentre();
     if (!cible.closest('.portrait')) return;
     this.o.recentre();
-    this.fermeQuartier();
     this.fiche.bascule({ genre: 'heros' });
   }
 
@@ -155,39 +147,13 @@ export class Hud {
     if (!court || Math.hypot(e.clientX - a.x, e.clientY - a.y) > TOUCHER.distance) return;
     const id = this.o.batimentSous(e.clientX, e.clientY);
     if (id === null) return;
-    this.fermeQuartier();
     this.fiche.bascule({ genre: 'batiment', id });
   }
 
-  private basculeQuartier(): void {
-    if (this.ouvert) this.fermeQuartier();
-    else this.ouvreQuartier(null);
-  }
-
-  ouvreQuartier(emplacement: number | null): void {
-    this.fiche.ferme();
-    this.ouvert = true;
-    this.panneau.hidden = false;
-    if (emplacement !== null) {
-      this.choisi = emplacement;
-      this.onglet = 'batiments';
-    }
-    this.o.surChoix(this.onglet === 'batiments' ? this.choisi : null);
-  }
-
-  fermeQuartier(): void {
-    this.ouvert = false;
-    this.panneau.hidden = true;
-    this.o.surChoix(null);
-  }
-
-  private appuiQuartier(cible: HTMLElement): void {
-    const a = actionQuartier(cible, this.o.siege);
-    if (a.fermer) return this.fermeQuartier();
-    if (a.onglet) this.onglet = a.onglet;
-    if (a.choisi !== undefined) this.choisi = a.choisi;
-    if (a.commande) this.o.envoie(a.commande);
-    this.o.surChoix(this.onglet === 'batiments' ? this.choisi : null);
+  /** Touche du quartier : la fiche du QG (âge du quartier). */
+  private ficheQg(): void {
+    const qg = this.o.etat().batiments.find((b) => b.siege === this.o.siege && b.type === 'qg');
+    if (qg) this.fiche.bascule({ genre: 'batiment', id: qg.id });
   }
 
   annonce(liste: Annonce[]): void {
@@ -270,21 +236,6 @@ export class Hud {
     this.majHeros(etat);
     this.majChrono(etat);
     this.majCapacites(etat);
-    if (this.ouvert) {
-      const contexte = { etat, siege: this.o.siege, onglet: this.onglet, choisi: this.choisi };
-      const signature = signatureQuartier(contexte);
-      if (this.panneau.dataset.h !== signature) {
-        this.panneau.dataset.h = signature;
-        // le contenu est refait quand les ressources changent : on garde la position de défilement
-        const defile = [
-          ...this.panneau.querySelectorAll<HTMLElement>('.contenu, .detail, .liste-batiments, .liste-paires'),
-        ].map((e) => e.scrollTop);
-        this.panneau.innerHTML = htmlQuartier(contexte);
-        this.panneau
-          .querySelectorAll<HTMLElement>('.contenu, .detail, .liste-batiments, .liste-paires')
-          .forEach((e, i) => (e.scrollTop = defile[i] ?? 0));
-      }
-    }
   }
 
   detache(): void {

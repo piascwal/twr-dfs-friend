@@ -127,6 +127,19 @@ export const CAMPS: readonly { pos: Vec; bonus: 'force' | 'vitesse'; chef?: bool
 ];
 
 /** Antennes relais à capturer. */
+/** Recul de la cabane d'un camp derrière ses bestioles (vers l'extérieur de la carte) et son rayon plein. */
+const RECUL_CABANE = 4;
+export const RAYON_CABANE = 2.2;
+
+/** La cabane d'un camp : fixe sur la carte, elle bloque le passage comme un bâtiment. */
+export function cabaneCamp(pos: Vec): Vec {
+  const d = distance(pos, CENTRE) || 1;
+  return {
+    x: pos.x + ((pos.x - CENTRE.x) / d) * RECUL_CABANE,
+    y: pos.y + ((pos.y - CENTRE.y) / d) * RECUL_CABANE,
+  };
+}
+
 export const ANTENNES: readonly Vec[] = [
   { x: 28, y: TAILLE_CARTE - 44 },
   { x: TAILLE_CARTE - 28, y: 44 },

@@ -1,5 +1,5 @@
-/* Onglets « Recherches » (deux choix exclusifs par paire) et « Âge » (passer à l'âge suivant,
-   entraînement des recrues) du panneau du quartier. */
+/* Blocs de gestion des fiches : recherches (deux choix exclusifs par paire, fiche du laboratoire), âge
+   suivant (fiche du QG) et entraînement des recrues (fiche du vestiaire). */
 import { BATIMENTS, CONSTRUCTIBLES, niveauMaxPourAge, pvAuNiveau } from '../donnees/batiments';
 import {
   AGE_MAX,
@@ -56,7 +56,7 @@ export function ongletRecherches(etat: Etat, j: Joueur): string {
   return `<div class="liste-paires">${RECHERCHES.map((_, i) => paire(etat, j, i)).join('')}</div>`;
 }
 
-function blocAge(etat: Etat, j: Joueur): string {
+export function blocAge(etat: Etat, j: Joueur): string {
   const actuel = `<div class="detail-titre">${icone('age')}<b>Âge ${j.age} : ${NOMS_AGES[j.age]}</b></div>`;
   const cout = COUTS_AGE[j.age + 1];
   if (j.age >= AGE_MAX || !cout)
@@ -78,7 +78,7 @@ function blocAge(etat: Etat, j: Joueur): string {
     </div>`;
 }
 
-function blocEntrainement(etat: Etat, j: Joueur): string {
+export function blocEntrainement(etat: Etat, j: Joueur): string {
   const avant = Math.round(ENTRAINEMENT.gain * j.entrainement * 100);
   const apres = Math.round(ENTRAINEMENT.gain * (j.entrainement + 1) * 100);
   const cout = coutReel(etat, j.siege, coutEntrainement(j.entrainement));
@@ -89,8 +89,4 @@ function blocEntrainement(etat: Etat, j: Joueur): string {
         ${icone('ameliorer')}<span>Entraîner</span><span class="prix">${coutHtml(cout, j.stock)}</span>
       </button>
     </div>`;
-}
-
-export function ongletAge(etat: Etat, j: Joueur): string {
-  return blocAge(etat, j) + blocEntrainement(etat, j);
 }
