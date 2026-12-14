@@ -9,4 +9,5 @@
 - Les commandes (touches, gestes) sont décrites seulement dans `src/jeu/commandes.ts`.
 - Chaque livraison incrémente `version` dans `package.json` (correctif = patch, nouveauté = mineure).
 - Un changement du protocole réseau incrémente `APP.version` dans `src/reseau/protocole.ts`.
-- Thème moderne et décalé (fêtes, festival), jamais médiéval ni guerrier. Textes et commentaires en français.
+- Thème moderne et décalé (fêtes, festival), jamais médiéval ni guerrier, et ZÉRO violence : personne ne frappe
+  ni ne donne de coups ; on lance des confettis, des bulles, de la musique. Textes et commentaires en français.

@@ -92,7 +92,7 @@ export function lanceCapacite(etat: Etat, h: Heros, numero: 0 | 1 | 2): boolean 
   const fait = execute(etat, h, c, s);
   h.pv = Math.min(h.pvMax, h.pv + fait * s.vol);
   h.recharges[numero] = c.recharge * (numero === 2 ? s.rechargeUltime : s.recharge);
-  prendPose(h, POSES[numero] ?? 'attaque', HEROS.dureeCapacite);
+  prendPose(h, POSES[numero] ?? 'lancer', HEROS.dureeCapacite);
   etat.sons.push('capacite');
   return true;
 }

@@ -14,7 +14,7 @@ import type { Etat, Joueur } from '../simulation/types';
 import { assez, coutHtml } from './couts';
 import { icone } from './icones';
 
-const ICONES_DOMAINES = { Économie: 'argent', Attaque: 'poing', Défense: 'bouclier' } as const;
+const ICONES_DOMAINES = { Économie: 'argent', Ambiance: 'note', Défense: 'bouclier' } as const;
 
 function paire(etat: Etat, j: Joueur, i: number): string {
   const p = RECHERCHES[i]!;
@@ -65,7 +65,7 @@ function blocAge(etat: Etat, j: Joueur): string {
   const nouveaux = CONSTRUCTIBLES.filter((t) => BATIMENTS[t].age === j.age + 1).map((t) => BATIMENTS[t].nom);
   const gains = [
     `Niveau max des bâtiments : ${niveauMaxPourAge(j.age)} ${icone('ameliorer')} <b>${niveauMaxPourAge(j.age + 1)}</b>`,
-    `PV du QG : ${pvAuNiveau('qg', j.age)} ${icone('ameliorer')} <b>${pvAuNiveau('qg', j.age + 1)}</b>`,
+    `Énergie du QG : ${pvAuNiveau('qg', j.age)} ${icone('ameliorer')} <b>${pvAuNiveau('qg', j.age + 1)}</b>`,
     nouveaux.length ? `Nouveau : <b>${nouveaux.join(', ')}</b>` : '',
     RECHERCHES.some((p) => p.age === j.age + 1) ? 'De nouvelles recherches' : '',
   ].filter(Boolean);
@@ -84,7 +84,7 @@ function blocEntrainement(etat: Etat, j: Joueur): string {
   const cout = coutReel(etat, j.siege, coutEntrainement(j.entrainement));
   return `<div class="bloc">
       <div class="detail-titre">${icone('caserne')}<b>Entraînement des recrues</b><span>${j.entrainement} séance${j.entrainement > 1 ? 's' : ''}</span></div>
-      <div class="effet">Recrues : PV et dégâts +${avant} % ${icone('ameliorer')} <b>+${apres} %</b></div>
+      <div class="effet">Recrues : énergie et puissance +${avant} % ${icone('ameliorer')} <b>+${apres} %</b></div>
       <button class="btn principal${assez(cout, j.stock) ? '' : ' grise'}" data-action="entraine">
         ${icone('ameliorer')}<span>Entraîner</span><span class="prix">${coutHtml(cout, j.stock)}</span>
       </button>

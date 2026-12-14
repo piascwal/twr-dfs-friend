@@ -52,7 +52,7 @@ export const BATIMENTS: Record<TypeBatiment, DefinitionBatiment> = {
   },
   'tour-de-garde': {
     type: 'tour-de-garde',
-    nom: 'Tour de garde',
+    nom: "Tour d'ambiance",
     age: 1,
     taille: 'petit',
     cout: stock(100, 70),
@@ -61,7 +61,7 @@ export const BATIMENTS: Record<TypeBatiment, DefinitionBatiment> = {
   },
   'stand-de-tir': {
     type: 'stand-de-tir',
-    nom: 'Stand de tir',
+    nom: 'Stand de lancer',
     age: 2,
     taille: 'petit',
     cout: stock(160, 140),
@@ -168,13 +168,13 @@ export function effet(type: TypeBatiment, niveau: number): string {
     case 'caserne':
       return `+${niveau} recrue${niveau > 1 ? 's' : ''} par avenue`;
     case 'stand-de-tir':
-      return `+${niveau} tireur${niveau > 1 ? 's' : ''} par avenue`;
+      return `+${niveau} lanceur${niveau > 1 ? 's' : ''} par avenue`;
     case 'laboratoire':
       return niveau > 1 ? `recherches −${Math.round(remiseLabo(niveau) * 100)} %` : 'débloque les recherches';
     case 'tour-de-garde':
     case 'qg': {
       const t = tirDe(type, niveau);
-      return t ? `${t.degats} dégâts, portée ${t.portee} m` : '';
+      return t ? `${t.degats} de puissance, portée ${t.portee} m` : '';
     }
     case 'tour':
       return '';

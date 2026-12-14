@@ -52,7 +52,7 @@ function deplace(etat: Etat, h: Heros, s: StatsHeros, dt: number): void {
   h.regard = { x, y };
 }
 
-/** Frappe automatique : d'abord les adversaires, les neutres seulement s'il n'y a qu'eux. */
+/** Lancer de confettis automatique : d'abord les adversaires, les neutres seulement s'il n'y a qu'eux. */
 function frappeAuto(etat: Etat, h: Heros, s: StatsHeros): void {
   if (h.recharge > 0) return;
   const cible =
@@ -63,7 +63,7 @@ function frappeAuto(etat: Etat, h: Heros, s: StatsHeros): void {
   h.pv = Math.min(h.pvMax, h.pv + fait * s.vol);
   h.recharge = HEROS.cadence;
   h.regard = { x: cible.pos.x - h.pos.x, y: cible.pos.y - h.pos.y };
-  if (!h.pose || h.pose === 'attaque') prendPose(h, 'attaque', HEROS.dureeFrappe);
+  if (!h.pose || h.pose === 'lancer') prendPose(h, 'lancer', HEROS.dureeFrappe);
   etat.sons.push('coup');
 }
 
