@@ -16,6 +16,7 @@ import {
   milieuRiviere,
 } from '../simulation/terrain';
 import { tourne, type Camera, type Tour } from './iso';
+import { TEXTURE, motif, solTexture, type Textures } from './textures-sol';
 
 /** Pixels par mètre du dessin préparé (agrandi ensuite avec lissage). */
 export const RESOLUTION_SOL = 12;
@@ -69,7 +70,7 @@ function repereSol(ctx: CanvasRenderingContext2D, tour: Tour): void {
 
 function trace(
   ctx: CanvasRenderingContext2D,
-  couleur: string,
+  couleur: string | CanvasPattern,
   largeur: number,
   pointilles: number[] = [],
 ): void {
@@ -93,7 +94,7 @@ function bandeRiviere(ctx: CanvasRenderingContext2D, marge: number): void {
   ctx.closePath();
 }
 
-function places(ctx: CanvasRenderingContext2D): void {
+function places(ctx: CanvasRenderingContext2D, textures: Textures | null): void {
   const centres = [
     { p: CENTRE, r: RAYON_PLACE_CENTRE },
     ...SIEGES.map((s) => ({ p: positionQg(s), r: RAYON_PLACE_QG })),
@@ -101,7 +102,7 @@ function places(ctx: CanvasRenderingContext2D): void {
   for (const { p, r } of centres) {
     ctx.beginPath();
     ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
-    ctx.fillStyle = '#cdbf9f';
+    ctx.fillStyle = textures ? motif(ctx, textures, TEXTURE.paves) : '#cdbf9f';
     ctx.fill();
     ctx.lineWidth = 0.35;
     ctx.strokeStyle = ROUTE.bord;
@@ -132,10 +133,10 @@ function nuances(ctx: CanvasRenderingContext2D): void {
 }
 
 /** Les avenues : bas-côtés clairs, bitume, ligne médiane ; sur la rivière, un tablier et ses parapets. */
-function avenues(ctx: CanvasRenderingContext2D): void {
+function avenues(ctx: CanvasRenderingContext2D, textures: Textures | null): void {
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
-  places(ctx);
+  places(ctx, textures);
   trace(ctx, ROUTE.bord, DEMI_ROUTE * 2 + 0.9);
   ctx.save();
   bandeRiviere(ctx, 0.4);
@@ -144,12 +145,12 @@ function avenues(ctx: CanvasRenderingContext2D): void {
   trace(ctx, ROUTE.parapet, DEMI_ROUTE * 2 + 1.4);
   trace(ctx, ROUTE.pont, DEMI_ROUTE * 2 + 0.8);
   ctx.restore();
-  trace(ctx, ROUTE.bitume, DEMI_ROUTE * 2);
+  trace(ctx, textures ? motif(ctx, textures, TEXTURE.bitume) : ROUTE.bitume, DEMI_ROUTE * 2);
   trace(ctx, ROUTE.ligne, 0.25, [1.6, 1.6]);
 }
 
-/** Prépare le sol pour ce quart de tour de la vue. */
-export function prepareSol(tour: Tour): HTMLCanvasElement {
+/** Prépare le sol pour ce quart de tour de la vue, avec les textures de la banque si elles sont prêtes. */
+export function prepareSol(tour: Tour, textures: Textures | null = null): HTMLCanvasElement {
   const toile = document.createElement('canvas');
   toile.width = TAILLE_CARTE * 2 * RESOLUTION_SOL;
   toile.height = TAILLE_CARTE * RESOLUTION_SOL;
@@ -158,9 +159,12 @@ export function prepareSol(tour: Tour): HTMLCanvasElement {
   repereSol(ctx, tour);
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(terrainEnImage(), 0, 0, CASES * CASE, CASES * CASE);
-  nuances(ctx);
-  avenues(ctx);
+  if (textures) ctx.drawImage(solTexture(textures), 0, 0, TAILLE_CARTE, TAILLE_CARTE);
+  else {
+    ctx.drawImage(terrainEnImage(), 0, 0, CASES * CASE, CASES * CASE);
+    nuances(ctx);
+  }
+  avenues(ctx, textures);
   return toile;
 }
 

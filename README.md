@@ -48,15 +48,15 @@ pour récupérer de nouvelles images de la banque.
 
 ## Architecture
 
-| Dossier           | Rôle                                                                                                                      |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `src/donnees/`    | Réglages : bâtiments, héros et capacités, couleurs, nombres du jeu                                                        |
-| `src/simulation/` | Règles pures et testées : état, carte, économie, vagues, combat, héros, IA, pas de partie                                 |
-| `src/moteur/`     | Boucle, écran, audio synthétisé, chargement des sprites, version et mise à jour                                           |
-| `src/rendu/`      | Vue isométrique : sol lisse et avenues tracées, relief, objets de décor, bâtiments, unités, effets, brouillard, minicarte |
-| `src/ui/`         | Menus, choix du héros, HUD, icônes, panneau du quartier, fiches, talents, réglages                                        |
-| `src/jeu/`        | Enchaînement des écrans, sessions (solo / hôte / invité), commandes, salon Wi-Fi                                          |
-| `src/reseau/`     | Protocole lan-kit : annonces, messages validés, instantanés de l'état                                                     |
+| Dossier           | Rôle                                                                                                                                                                   |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/donnees/`    | Réglages : bâtiments, héros et capacités, couleurs, nombres du jeu                                                                                                     |
+| `src/simulation/` | Règles pures et testées : état, carte, économie, vagues, combat, héros, IA, pas de partie                                                                              |
+| `src/moteur/`     | Boucle, écran, audio synthétisé, chargement des sprites, version et mise à jour                                                                                        |
+| `src/rendu/`      | Vue isométrique : sol lisse (textures peintes de la banque si présentes) et avenues tracées, relief, objets de décor, bâtiments, unités, effets, brouillard, minicarte |
+| `src/ui/`         | Menus, choix du héros, HUD, icônes, panneau du quartier, fiches, talents, réglages                                                                                     |
+| `src/jeu/`        | Enchaînement des écrans, sessions (solo / hôte / invité), commandes, salon Wi-Fi                                                                                       |
+| `src/reseau/`     | Protocole lan-kit : annonces, messages validés, instantanés de l'état                                                                                                  |
 
 La simulation avance par pas fixes de 1/20 s à partir de **commandes** (déplacer, capacité, construire,
 améliorer, âge, recherche, entraînement, talent). En Wi-Fi, l'hôte fait tourner la simulation, reçoit les commandes des invités (le siège
