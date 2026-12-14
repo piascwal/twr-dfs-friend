@@ -1,5 +1,5 @@
 /* Interface pendant la partie : ressources, héros, horloge, capacités, joystick, panneau du quartier,
-   talents et annonces. Rien ne recouvre les ressources ni la minicarte. */
+   fiches (bâtiment, héros), talents et annonces. Rien ne recouvre les ressources ni la minicarte. */
 import { HEROS, MONTEE } from '../donnees/reglages';
 import { Controle } from '../jeu/controle';
 import { largeurMinicarte, MARGE_MINICARTE } from '../rendu/minicarte';
@@ -10,6 +10,7 @@ import { xpPourNiveau } from '../simulation/progression';
 import type { Annonce, Commande, Etat, Siege } from '../simulation/types';
 import { court, RESSOURCES, NOMS_RESSOURCES } from './couts';
 import { el } from './dom';
+import { Fiche } from './fiche';
 import { icone } from './icones';
 import { Joystick } from './joystick';
 import { actionQuartier, htmlQuartier, signatureQuartier, type Onglet } from './quartier';
@@ -20,14 +21,25 @@ export interface OptionsHud {
   etat: () => Etat;
   envoie: (c: Commande) => void;
   pause: () => void;
-  /** Emplacement du joueur sous ce point de l'écran, s'il y en a un. */
+  /** Emplacement libre du joueur sous ce point de l'écran, s'il y en a un. */
   emplacementSous: (x: number, y: number) => number | null;
+  /** Bâtiment (son identifiant) sous ce point de l'écran, s'il y en a un de visible. */
+  batimentSous: (x: number, y: number) => number | null;
+  /** Point touché sur la minicarte : la vue y va (renvoie false hors de la minicarte). */
+  regarde: (x: number, y: number) => boolean;
+  /** La caméra regarde-t-elle ailleurs que le héros ? */
+  vueLibre: () => boolean;
+  /** Ramène la caméra sur le héros. */
+  recentre: () => void;
+  nom: (perso: string) => string;
   /** Prévient le rendu de l'emplacement mis en avant. */
   surChoix: (emplacement: number | null) => void;
   portrait: (perso: string) => string | null;
 }
 
 const DUREE_ANNONCE = 4;
+/** Un appui court et presque immobile est un « toucher » (fiche d'un bâtiment). */
+const TOUCHER = { duree: 0.35, distance: 12 };
 
 const minutes = (t: number): string => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 
@@ -51,6 +63,9 @@ export class Hud {
   private readonly pauseBouton = el('button', { class: 'rond bouton-pause', title: 'Pause' });
   private readonly joystick = new Joystick();
   private readonly controle: Controle;
+  private readonly fiche: Fiche;
+  /** Appui en cours : où et quand il a commencé, et s'il déplace la vue sur la minicarte. */
+  private appui: { x: number; y: number; t: number; minicarte: boolean } | null = null;
   private ouvert = false;
   private onglet: Onglet = 'batiments';
   private choisi = 0;
@@ -61,12 +76,17 @@ export class Hud {
       envoie: o.envoie,
       quartier: () => this.basculeQuartier(),
       pause: o.pause,
+      recentre: o.recentre,
+    });
+    this.fiche = new Fiche({
+      siege: o.siege,
+      nom: o.nom,
+      portrait: o.portrait,
+      ouvreQuartier: (emplacement) => this.ouvreQuartier(emplacement),
     });
     this.pauseBouton.innerHTML = icone('pause');
     this.pauseBouton.addEventListener('click', () => o.pause());
-    const quartier = el('button', { class: 'bouton-quartier' });
-    quartier.innerHTML = `${icone('construire')}<span>Quartier</span>`;
-    quartier.addEventListener('click', () => this.basculeQuartier());
+    this.herosCarte.addEventListener('click', (e) => this.appuiHeros(e.target as HTMLElement));
     this.capacites.addEventListener('pointerdown', (e) => {
       const b = (e.target as HTMLElement).closest<HTMLElement>('[data-capa]');
       if (b) o.envoie({ type: 'capacite', siege: o.siege, numero: Number(b.dataset.capa) as 0 | 1 | 2 });
@@ -84,7 +104,7 @@ export class Hud {
       this.annonces,
       this.pauseBouton,
       this.capacites,
-      quartier,
+      this.fiche.element,
       this.talents,
       this.retour,
       this.joystick.element,
@@ -96,6 +116,9 @@ export class Hud {
   private zoneTactile(): HTMLElement {
     const zone = el('div', { class: 'zone-tactile' });
     zone.addEventListener('pointerdown', (e) => {
+      const minicarte = this.o.regarde(e.clientX, e.clientY);
+      this.appui = { x: e.clientX, y: e.clientY, t: performance.now(), minicarte };
+      if (minicarte) return zone.setPointerCapture(e.pointerId);
       const emplacement = this.o.emplacementSous(e.clientX, e.clientY);
       if (emplacement !== null) return this.ouvreQuartier(emplacement);
       if (e.pointerType === 'mouse' || e.clientX < window.innerWidth * 0.6) {
@@ -105,16 +128,40 @@ export class Hud {
       }
     });
     zone.addEventListener('pointermove', (e) => {
+      if (this.appui?.minicarte) return void this.o.regarde(e.clientX, e.clientY);
       this.joystick.bouge(e);
       if (this.joystick.actif) this.controle.tactile = this.joystick.direction;
     });
     const fin = (e: PointerEvent): void => {
       this.joystick.lache(e);
       if (!this.joystick.actif) this.controle.tactile = null;
+      this.toucher(e);
     };
     zone.addEventListener('pointerup', fin);
     zone.addEventListener('pointercancel', fin);
     return zone;
+  }
+
+  /** Portrait : la vue revient sur le héros et sa fiche s'ouvre (ou se ferme). */
+  private appuiHeros(cible: HTMLElement): void {
+    if (cible.closest('[data-recentre]')) return this.o.recentre();
+    if (!cible.closest('.portrait')) return;
+    this.o.recentre();
+    this.fermeQuartier();
+    this.fiche.bascule({ genre: 'heros' });
+  }
+
+  /** Fin d'un appui : un toucher court sur un bâtiment ouvre sa fiche. */
+  private toucher(e: PointerEvent): void {
+    const a = this.appui;
+    this.appui = null;
+    if (!a || a.minicarte || e.type !== 'pointerup') return;
+    const court = (performance.now() - a.t) / 1000 < TOUCHER.duree;
+    if (!court || Math.hypot(e.clientX - a.x, e.clientY - a.y) > TOUCHER.distance) return;
+    const id = this.o.batimentSous(e.clientX, e.clientY);
+    if (id === null) return;
+    this.fermeQuartier();
+    this.fiche.bascule({ genre: 'batiment', id });
   }
 
   private basculeQuartier(): void {
@@ -123,6 +170,7 @@ export class Hud {
   }
 
   ouvreQuartier(emplacement: number | null): void {
+    this.fiche.ferme();
     this.ouvert = true;
     this.panneau.hidden = false;
     if (emplacement !== null) {
@@ -176,7 +224,7 @@ export class Hud {
     html(
       this.herosCarte,
       `<div class="portrait"${portrait ? ` style="background-image:url('${portrait}')"` : ''}><b>${h.niveau}</b></div>
-      <div class="jauges"><i class="pv" style="width:${Math.round((h.pv / h.pvMax) * 100)}%"></i><i class="xp" style="width:${Math.round(xp * 100)}%"></i></div><div class="objets">${objets}</div>`,
+      <div class="jauges"><i class="pv" style="width:${Math.round((h.pv / h.pvMax) * 100)}%"></i><i class="xp" style="width:${Math.round(xp * 100)}%"></i></div><div class="objets">${objets}</div>${this.o.vueLibre() ? `<button class="rond recentrer" data-recentre title="Revenir sur le héros">${icone('joueurs')}</button>` : ''}`,
     );
     html(this.retour, h.reapparition > 0 ? `<span>Retour dans ${Math.ceil(h.reapparition)} s</span>` : '');
   }
@@ -218,6 +266,8 @@ export class Hud {
   tour(dt: number): void {
     const etat = this.o.etat();
     this.controle.tour(dt);
+    if (this.controle.enMouvement && this.o.vueLibre()) this.o.recentre();
+    this.fiche.tour(etat);
     for (const m of this.messages) m.reste -= dt;
     this.messages = this.messages.filter((m) => m.reste > 0);
     const l = largeurMinicarte(window.innerWidth, window.innerHeight);

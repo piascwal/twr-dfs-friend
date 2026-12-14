@@ -1,0 +1,149 @@
+/* Contenu des fiches : celle d'un bâtiment (son rôle, son niveau, ce qu'il fait) et celle du héros du
+   joueur (niveau, caractéristiques du moment, capacités, talents, objets). */
+import { BATIMENTS, effet, niveauMaxPourAge, NIVEAU_MAX } from '../donnees/batiments';
+import { herosParId, NOMS_QUARTIERS, type Capacite } from '../donnees/heros';
+import { objetParId, PALIERS_TALENTS, TALENTS } from '../donnees/progression';
+import { HEROS, TOURS } from '../donnees/reglages';
+import { capaciteDe } from '../simulation/capacites';
+import { joueurDe } from '../simulation/etat';
+import { statsHeros, xpPourNiveau } from '../simulation/progression';
+import type { Batiment, Etat, Heros, Siege, TypeBatiment } from '../simulation/types';
+import { icone } from './icones';
+
+/** Ce que fait chaque bâtiment, en une phrase. */
+const ROLES: Record<TypeBatiment, string> = {
+  qg: "Le cœur du quartier : s'il tombe, la partie est perdue. Il tire sur les ennemis proches.",
+  atelier: 'Produit les matériaux.',
+  commerce: "Produit l'argent.",
+  caserne: 'Ajoute des recrues à chaque vague, sur chaque avenue.',
+  'tour-de-garde': 'Défend le quartier : tire sur les ennemis proches.',
+  'stand-de-tir': 'Ajoute des tireurs à chaque vague, sur chaque avenue.',
+  laboratoire: 'Débloque les recherches et les rend moins chères.',
+  monument: 'Produit la réputation et augmente toute la production du quartier.',
+  tour: "Garde l'avenue : tire sur les ennemis qui passent. Abattue, elle ouvre la route vers le QG.",
+};
+
+const nomBatiment = (b: Batiment): string => (b.type === 'tour' ? "Tour d'avenue" : BATIMENTS[b.type].nom);
+
+const ligne = (ico: string, texte: string): string =>
+  `<div class="ligne">${icone(ico)}<span>${texte}</span></div>`;
+
+function jauge(part: number, classe: string): string {
+  return `<div class="jauge ${classe}"><i style="width:${Math.round(Math.max(0, Math.min(1, part)) * 100)}%"></i></div>`;
+}
+
+function proprietaire(etat: Etat, b: Batiment, siege: Siege, nom: (perso: string) => string): string {
+  const j = joueurDe(etat, b.siege);
+  const perso = etat.heros.find((h) => h.siege === b.siege)?.perso ?? '';
+  const quartier = NOMS_QUARTIERS[perso] ?? 'Quartier';
+  const qui = b.siege === siege ? 'Ton quartier' : `Quartier de ${nom(perso)}`;
+  return `<small class="qui${b.siege === siege ? '' : ' ennemi'}">${qui} · ${quartier}${j?.vivant === false ? ' (tombé)' : ''}</small>`;
+}
+
+function niveauBatiment(etat: Etat, b: Batiment): string {
+  if (b.type === 'tour') return '';
+  const j = joueurDe(etat, b.siege);
+  const max = b.type === 'qg' ? NIVEAU_MAX : niveauMaxPourAge(j?.age ?? 1);
+  return ligne('ameliorer', `${b.type === 'qg' ? 'Âge' : 'Niveau'} ${b.niveau} / ${max}`);
+}
+
+function ceQuIlFait(b: Batiment, mien: boolean): string {
+  if (b.type === 'tour') return ligne('degats', `${TOURS.degats} dégâts, portée ${TOURS.portee} m`);
+  const actuel = effet(b.type, b.niveau);
+  const suivant = mien && b.niveau < NIVEAU_MAX && b.type !== 'qg' ? effet(b.type, b.niveau + 1) : '';
+  return (
+    (actuel ? ligne('etoile', actuel) : '') +
+    (suivant ? `<div class="suivant">Niveau ${b.niveau + 1} : ${suivant}</div>` : '')
+  );
+}
+
+/** La fiche d'un bâtiment, vu par le joueur `siege`. */
+export function htmlFicheBatiment(
+  etat: Etat,
+  b: Batiment,
+  siege: Siege,
+  nom: (perso: string) => string,
+): string {
+  const mien = b.siege === siege;
+  const texte = b.type === 'qg' ? 'Quartier : bâtiments, recherches, âge' : 'Améliorer dans le quartier';
+  const bouton =
+    mien && (b.emplacement >= 0 || b.type === 'qg')
+      ? `<button class="btn principal" data-fiche="quartier" data-ou="${b.emplacement}">${icone('construire')}<span>${texte}</span></button>`
+      : '';
+  return `<div class="fiche-titre">${icone(b.type)}<b>${nomBatiment(b)}</b></div>
+    ${proprietaire(etat, b, siege, nom)}
+    <p class="role">${ROLES[b.type]}</p>
+    ${niveauBatiment(etat, b)}
+    ${ceQuIlFait(b, mien)}
+    ${ligne('pv', `${Math.round(b.pv)} / ${b.pvMax} PV`)}${jauge(b.pv / b.pvMax, 'pv')}
+    ${bouton}`;
+}
+
+const arrondi = (v: number): string => (Number.isInteger(v) ? String(v) : v.toFixed(1).replace('.', ','));
+
+/** Ce que fait une capacité, avec la puissance du moment du héros. */
+function texteCapacite(c: Capacite, f: number): string {
+  const stun = 'etourdit' in c && c.etourdit > 0 ? `, étourdit ${arrondi(c.etourdit)} s` : '';
+  switch (c.genre) {
+    case 'projectile':
+      return `${Math.round(c.degats * f)} dégâts, portée ${c.portee} m${c.perforant ? ', traverse' : ''}${stun}`;
+    case 'zone':
+      return `${Math.round(c.degats * f)} dégâts autour (${arrondi(c.rayon)} m)${c.ralentit > 0 ? ', ralentit' : ''}${stun}`;
+    case 'ruee':
+      return `ruée de ${c.distance} m, ${Math.round(c.degats * f)} dégâts${stun}`;
+    case 'soin':
+      return `soigne ${Math.round(c.soin * f)} PV autour (${arrondi(c.rayon)} m)`;
+  }
+}
+
+function capacites(h: Heros, f: number, recharge: number, rechargeUltime: number): string {
+  return [0, 1, 2]
+    .map((i) => {
+      const c = capaciteDe(h, i);
+      const r = c.recharge * (i === 2 ? rechargeUltime : recharge);
+      const verrou = i === 2 && h.niveau < HEROS.niveauUltime ? ` <em>niveau ${HEROS.niveauUltime}</em>` : '';
+      return `<div class="capacite">${icone(c.icone)}<span><b>${c.nom}</b>${verrou}<small>${texteCapacite(c, f)} · ${arrondi(r)} s</small></span></div>`;
+    })
+    .join('');
+}
+
+function talentsEtObjets(h: Heros): string {
+  const talents = h.talents
+    .map((choix, palier) => (choix >= 0 ? TALENTS[palier]?.[choix] : undefined))
+    .filter((t) => t !== undefined)
+    .map((t) => `<span class="pastille" title="${t.texte}">${t.nom}</span>`)
+    .join('');
+  const objets = h.objets
+    .map(objetParId)
+    .filter((o) => o !== undefined)
+    .map((o) => `<span class="pastille">${icone(o.id)}${o.nom} · ${o.texte}</span>`)
+    .join('');
+  const prochain = PALIERS_TALENTS.find((p) => p > h.niveau);
+  return (
+    `<div class="sous-titre">Talents</div><div class="pastilles">${talents || '<small>Aucun pour l’instant</small>'}</div>` +
+    (prochain ? `<small class="suivant">Prochain talent au niveau ${prochain}</small>` : '') +
+    `<div class="sous-titre">Objets</div><div class="pastilles">${objets || '<small>Trouve-les dans les colis</small>'}</div>`
+  );
+}
+
+/** La fiche du héros du joueur : niveau, caractéristiques du moment, capacités, talents et objets. */
+export function htmlFicheHeros(etat: Etat, h: Heros, nom: string, portrait: string | null): string {
+  const s = statsHeros(etat, h);
+  const max = h.niveau >= HEROS.niveauMax;
+  const xp = max ? 'niveau maximum' : `${Math.floor(h.xp)} / ${xpPourNiveau(h.niveau)} XP`;
+  const fond = portrait ? ` style="background-image:url('${portrait}')"` : '';
+  return `<div class="fiche-titre"><i class="mini-portrait"${fond}></i><b>${nom}</b><span>Niveau ${h.niveau}</span></div>
+    <small class="qui">${herosParId(h.perso).style} · ${NOMS_QUARTIERS[h.perso] ?? ''}</small>
+    ${ligne('etoile', xp)}${jauge(max ? 1 : h.xp / xpPourNiveau(h.niveau), 'xp')}
+    ${ligne('pv', `${Math.round(h.pv)} / ${s.pvMax} PV${s.regen > 0 ? `, +${arrondi(s.regen * 100)} %/s` : ''}`)}${jauge(h.pv / h.pvMax, 'pv')}
+    <div class="stats">
+      ${ligne('degats', `${Math.round(s.degats)} dégâts par coup`)}
+      ${ligne('vitesse', `${arrondi(s.vitesse)} m/s`)}
+      ${ligne('recharge', `Recharges ${s.recharge < 1 ? `−${Math.round((1 - s.recharge) * 100)} %` : 'normales'}`)}
+      ${ligne('horloge', `Retour en ${Math.round(s.reapparition)} s s'il tombe`)}
+      ${s.contreBatiments > 1 ? ligne('qg', `Bâtiments : dégâts ×${arrondi(s.contreBatiments)}`) : ''}
+      ${s.vol > 0 ? ligne('soin', `Vol de vie ${Math.round(s.vol * 100)} %`) : ''}
+    </div>
+    <div class="sous-titre">Capacités</div>${capacites(h, s.degats / HEROS.degats, s.recharge, s.rechargeUltime)}
+    ${talentsEtObjets(h)}`;
+}

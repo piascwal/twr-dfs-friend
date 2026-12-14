@@ -60,14 +60,12 @@ function cadreEcran(ctx: CanvasRenderingContext2D, mini: Camera, cam: Camera): v
   ctx.stroke();
 }
 
-export function dessineMinicarte(
-  ctx: CanvasRenderingContext2D,
-  cam: Camera,
-  etat: Etat,
-  siege: Siege,
-  terrain: HTMLCanvasElement,
-  b: Brouillard,
-): void {
+/** La caméra de la minicarte, et sa position à l'écran (coin haut gauche). */
+function cameraMinicarte(cam: Pick<Camera, 'largeur' | 'hauteur' | 'tour'>): {
+  mini: Camera;
+  x: number;
+  y: number;
+} {
   const l = largeurMinicarte(cam.largeur, cam.hauteur);
   const mini: Camera = {
     centre: { x: TAILLE_CARTE / 2, y: TAILLE_CARTE / 2 },
@@ -76,8 +74,28 @@ export function dessineMinicarte(
     hauteur: l / 2,
     tour: cam.tour,
   };
+  return { mini, x: cam.largeur - l - MARGE_MINICARTE, y: MARGE_MINICARTE };
+}
+
+/** Le point de la carte sous ce point de l'écran, s'il tombe sur la minicarte. */
+export function solSousMinicarte(cam: Camera, x: number, y: number): Vec | null {
+  const { mini, x: ox, y: oy } = cameraMinicarte(cam);
+  const p = versSol(mini, x - ox, y - oy);
+  const dedans = p.x >= 0 && p.y >= 0 && p.x <= TAILLE_CARTE && p.y <= TAILLE_CARTE;
+  return dedans ? p : null;
+}
+
+export function dessineMinicarte(
+  ctx: CanvasRenderingContext2D,
+  cam: Camera,
+  etat: Etat,
+  siege: Siege,
+  terrain: HTMLCanvasElement,
+  b: Brouillard,
+): void {
+  const { mini, x, y } = cameraMinicarte(cam);
   ctx.save();
-  ctx.translate(cam.largeur - l - MARGE_MINICARTE, MARGE_MINICARTE);
+  ctx.translate(x, y);
   poseSurLeSol(ctx, mini, terrain, false);
   poseSurLeSol(ctx, mini, b.toile, true);
   for (const bat of etat.batiments)

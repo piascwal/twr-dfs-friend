@@ -46,6 +46,8 @@ export interface Vue {
   emplacementChoisi: number | null;
   /** Dernière position suivie par la caméra (garde la vue quand le héros est à terre). */
   suivi: Vec;
+  /** Point regardé quand le joueur a touché la minicarte (null : la caméra suit le héros). */
+  vueLibre: Vec | null;
   temps: number;
 }
 
@@ -59,6 +61,7 @@ export const creeVue = (ressources: Ressources): Vue => ({
   decor: placeDecor(),
   emplacementChoisi: null,
   suivi: { x: TAILLE_CARTE / 2, y: TAILLE_CARTE / 2 },
+  vueLibre: null,
   temps: 0,
 });
 
@@ -88,13 +91,18 @@ function emplacements(ctx: CanvasRenderingContext2D, cam: Camera, etat: Etat, si
     ctx.lineWidth = 2;
     ctx.stroke();
     ctx.setLineDash([]);
+    // pastille « + » : on touche l'emplacement pour y construire
     const c = versEcran(cam, p);
-    const t = cam.echelle * 0.9;
+    const t = cam.echelle * 1.4;
+    ctx.beginPath();
+    ctx.arc(c.x, c.y, t * 0.6, 0, Math.PI * 2);
+    ctx.fillStyle = choisi ? '#ffd23d' : 'rgba(255,207,61,0.9)';
+    ctx.fill();
     ctx.save();
     ctx.translate(c.x - t / 2, c.y - t / 2);
     ctx.scale(t / 24, t / 24);
-    ctx.fillStyle = '#ffffff';
-    ctx.fill(trace('construire'));
+    ctx.fillStyle = '#241500';
+    ctx.fill(trace('plus'));
     ctx.restore();
   });
 }
@@ -183,7 +191,13 @@ export function dessineScene(
       vue.solEnTuiles = tuiles !== null;
     }
   }
-  const cam: Camera = { centre: vue.suivi, echelle: echellePour(largeur, hauteur), largeur, hauteur, tour };
+  const cam: Camera = {
+    centre: vue.vueLibre ?? vue.suivi,
+    echelle: echellePour(largeur, hauteur),
+    largeur,
+    hauteur,
+    tour,
+  };
   metAJour(vue.brouillard, etat, siege);
   dessineSol(ctx, cam, vue.sol);
   emplacements(ctx, cam, etat, siege, vue);

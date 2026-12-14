@@ -2,7 +2,11 @@
 import type { Audio } from '../moteur/audio';
 import { Boucle } from '../moteur/boucle';
 import type { Ecran } from '../moteur/ecran';
-import { versEcran, type Camera } from '../rendu/iso';
+import { BATIMENTS, RAYON_TAILLE } from '../donnees/batiments';
+import { TOURS } from '../donnees/reglages';
+import { estExplore } from '../rendu/brouillard';
+import { versEcran, versSol, type Camera } from '../rendu/iso';
+import { solSousMinicarte } from '../rendu/minicarte';
 import { dessineScene, type Vue } from '../rendu/scene';
 import { positionsEmplacements } from '../simulation/carte';
 import { batimentSur, joueurDe } from '../simulation/etat';
@@ -12,6 +16,8 @@ import { SONS } from './sons';
 
 /** Rayon de toucher d'un emplacement, en mètres. */
 const RAYON_TOUCHER = 2;
+/** Hauteur jusqu'où on peut toucher un bâtiment au-dessus de son emprise, en mètres (pas de 0,5 m). */
+const HAUTEUR_TOUCHER = 7;
 
 export interface FinDePartie {
   victoire: boolean;
@@ -39,6 +45,11 @@ export class EcranPartie {
       emplacementSous: (x, y) => this.emplacementSous(x, y),
       surChoix: (e) => (vue.emplacementChoisi = e),
       portrait: (perso) => vue.ressources.personnages.get(perso)?.poses.get('portrait')?.src ?? null,
+      nom: (perso) => vue.ressources.personnages.get(perso)?.fiche.name ?? perso.toUpperCase(),
+      batimentSous: (x, y) => this.batimentSous(x, y),
+      regarde: (x, y) => this.regarde(x, y),
+      vueLibre: () => vue.vueLibre !== null,
+      recentre: () => (vue.vueLibre = null),
     });
     this.boucle = new Boucle((dt) => this.image(dt));
     this.boucle.demarre();
@@ -55,6 +66,33 @@ export class EcranPartie {
       if (Math.hypot(e.x - x, (e.y - y) * 2) < RAYON_TOUCHER * cam.echelle * 2) return i;
     }
     return null;
+  }
+
+  /** Le bâtiment touché : on remonte de son emprise au sol jusqu'à son toit. */
+  private batimentSous(x: number, y: number): number | null {
+    const cam = this.camera;
+    if (!cam) return null;
+    const etat = this.session.etat();
+    const visibles = etat.batiments.filter(
+      (b) => b.siege === this.session.siege || estExplore(this.vue.brouillard, b.pos),
+    );
+    for (let z = 0; z <= HAUTEUR_TOUCHER; z += 0.5) {
+      const p = versSol(cam, x, y + z * cam.echelle);
+      const b = visibles.find((v) => {
+        const r = v.type === 'tour' ? TOURS.rayon : RAYON_TAILLE[BATIMENTS[v.type].taille];
+        return Math.abs(p.x - v.pos.x) < r && Math.abs(p.y - v.pos.y) < r;
+      });
+      if (b) return b.id;
+    }
+    return null;
+  }
+
+  /** Un toucher sur la minicarte y emmène la vue. */
+  private regarde(x: number, y: number): boolean {
+    const p = this.camera && solSousMinicarte(this.camera, x, y);
+    if (!p) return false;
+    this.vue.vueLibre = p;
+    return true;
   }
 
   private image(dt: number): void {
