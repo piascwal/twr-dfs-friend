@@ -3,7 +3,7 @@
 import { Annuaire, Liaison, nettoiePseudo, salonsDuReseau, Veille, type Signal } from '@piascwal/lan-kit';
 import { SessionLocale } from '../jeu/session';
 import type { JoueurPartie } from '../simulation/etat';
-import type { Siege, Son } from '../simulation/types';
+import type { Siege, Son, Annonce } from '../simulation/types';
 import { compacte } from './instantane';
 import {
   APP,
@@ -158,6 +158,7 @@ export class Hote {
 export class SessionHote extends SessionLocale {
   private compteur = 0;
   private sonsEnAttente: Son[] = [];
+  private annoncesEnAttente: Annonce[] = [];
 
   constructor(
     joueurs: readonly JoueurPartie[],
@@ -174,9 +175,11 @@ export class SessionHote extends SessionLocale {
 
   protected override apresPas(): void {
     this.sonsEnAttente.push(...this.partie.sons);
+    this.annoncesEnAttente.push(...this.partie.annonces);
     if (++this.compteur % PAS_PAR_INSTANTANE !== 0) return;
-    this.diffuse(compacte(this.partie, [...new Set(this.sonsEnAttente)]));
+    this.diffuse(compacte(this.partie, [...new Set(this.sonsEnAttente)], this.annoncesEnAttente));
     this.sonsEnAttente = [];
+    this.annoncesEnAttente = [];
   }
 
   override quitte(): void {

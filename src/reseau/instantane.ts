@@ -1,70 +1,48 @@
 /* Instantané de la partie envoyé par l'hôte (une dizaine de fois par seconde) : compacté à l'envoi,
-   entièrement revalidé à la réception, champ par champ, avec des bornes. */
+   entièrement revalidé à la réception, champ par champ, avec des bornes (voir champs.ts). */
 import { BATIMENTS } from '../donnees/batiments';
-import { TAILLE_CARTE } from '../donnees/reglages';
+import { RECHERCHES } from '../donnees/progression';
 import type {
+  Annonce,
+  Antenne,
   Batiment,
+  CampNeutre,
+  Coffre,
   Eclat,
   Etat,
-  Fetard,
+  GenreUnite,
   Heros,
   Joueur,
   Projectile,
-  Siege,
   Son,
   TypeBatiment,
-  Vec,
+  Unite,
 } from '../simulation/types';
+import { b, camp, effets, liste, n, o, parmi, s, siege, siegeOuNul, vec } from './champs';
 
-const MAX_ELEMENTS = 400;
-const SONS: readonly Son[] = ['coup', 'tir', 'capacite', 'construction', 'effondrement', 'vague', 'chute'];
+const SONS: readonly Son[] = [
+  'coup',
+  'tir',
+  'capacite',
+  'construction',
+  'effondrement',
+  'vague',
+  'chute',
+  'niveau',
+  'coffre',
+];
 const TYPES = Object.keys(BATIMENTS) as TypeBatiment[];
+const GENRES: readonly GenreUnite[] = ['melee', 'distance', 'super', 'bestiole', 'boss'];
+const ECLATS: readonly Eclat['genre'][] = ['impact', 'explosion', 'soin', 'niveau', 'onde'];
 
-/** Arrondit les nombres à 2 décimales et retire les chemins des fêtards (inutiles à l'écran). */
-export function compacte(etat: Etat, sons: Son[]): string {
-  const sansChemin = { ...etat, sons, fetards: etat.fetards.map((f) => ({ ...f, chemin: [] })) };
-  return JSON.stringify({ t: 'etat', e: sansChemin }, (_cle, v: unknown) =>
-    typeof v === 'number' && !Number.isInteger(v) ? Math.round(v * 100) / 100 : v,
-  );
+const arrondi = (_cle: string, v: unknown): unknown =>
+  typeof v === 'number' && !Number.isInteger(v) ? Math.round(v * 100) / 100 : v;
+
+/** Arrondit les nombres à 2 décimales et retire ce qui ne sert pas à l'écran (chemins des recrues). */
+export function compacte(etat: Etat, sons: Son[], annonces: Annonce[]): string {
+  const leger = { ...etat, sons, annonces, unites: etat.unites.map((u) => ({ ...u, chemin: [] })) };
+  return JSON.stringify({ t: 'etat', e: leger }, arrondi);
 }
-
-type Brut = Record<string, unknown>;
-
-class Invalide extends Error {}
-
-const o = (v: unknown): Brut => {
-  if (!v || typeof v !== 'object' || Array.isArray(v)) throw new Invalide();
-  return v as Brut;
-};
-const n = (v: unknown, min = -1e6, max = 1e6): number => {
-  if (typeof v !== 'number' || !Number.isFinite(v)) throw new Invalide();
-  return Math.min(max, Math.max(min, v));
-};
-const b = (v: unknown): boolean => v === true;
-const s = (v: unknown, max = 40): string => {
-  if (typeof v !== 'string' || v.length > max) throw new Invalide();
-  return v;
-};
-const siege = (v: unknown): Siege => {
-  if (v !== 0 && v !== 1 && v !== 2 && v !== 3) throw new Invalide();
-  return v;
-};
-const liste = <T>(v: unknown, f: (x: unknown) => T): T[] => {
-  if (!Array.isArray(v) || v.length > MAX_ELEMENTS) throw new Invalide();
-  return v.map(f);
-};
-const vec = (v: unknown): Vec => {
-  const x = o(v);
-  return { x: n(x.x, -10, TAILLE_CARTE + 10), y: n(x.y, -10, TAILLE_CARTE + 10) };
-};
-const effets = (v: unknown): { etourdi: number; ralenti: number } => {
-  const x = o(v);
-  return { etourdi: n(x.etourdi, 0, 60), ralenti: n(x.ralenti, 0, 60) };
-};
-const typeBatiment = (v: unknown): TypeBatiment => {
-  if (!TYPES.includes(v as TypeBatiment)) throw new Invalide();
-  return v as TypeBatiment;
-};
 
 function joueur(v: unknown): Joueur {
   const x = o(v);
@@ -74,10 +52,16 @@ function joueur(v: unknown): Joueur {
     nom: s(x.nom, 14),
     heros: s(x.heros, 20),
     ia: b(x.ia),
-    stock: { pizza: n(st.pizza, 0), matos: n(st.matos, 0), thune: n(st.thune, 0) },
-    posture: x.posture === 'defense' ? 'defense' : 'attaque',
+    stock: { materiaux: n(st.materiaux, 0), argent: n(st.argent, 0), reputation: n(st.reputation, 0) },
     vivant: b(x.vivant),
-    routeSuivante: n(x.routeSuivante, 0, 2),
+    age: n(x.age, 1, 4),
+    recherches: liste(x.recherches, (y) => n(y, -1, 1), RECHERCHES.length),
+    bonusCamp: n(x.bonusCamp, 0, 600),
+    bonusBoss: n(x.bonusBoss, 0, 600),
+    superRoutes: liste(x.superRoutes, b, 3),
+    entrainement: n(x.entrainement, 0, 999),
+    tours: n(x.tours, 0, 99),
+    abattus: n(x.abattus, 0, 9999),
   };
 }
 
@@ -86,38 +70,47 @@ function batiment(v: unknown): Batiment {
   return {
     id: n(x.id, 0),
     siege: siege(x.siege),
-    type: typeBatiment(x.type),
-    niveau: n(x.niveau, 1, 3),
+    type: parmi(x.type, TYPES),
+    niveau: n(x.niveau, 1, 5),
     emplacement: n(x.emplacement, -1, 16),
     pos: vec(x.pos),
     pv: n(x.pv),
     pvMax: n(x.pvMax, 1),
     recharge: 0,
+    route: n(x.route, -1, 2),
+    rang: n(x.rang, -1, 1),
+    dernierCoup: camp(x.dernierCoup),
   };
 }
 
-function fetard(v: unknown): Fetard {
+function unite(v: unknown): Unite {
   const x = o(v);
   return {
     id: n(x.id, 0),
-    siege: siege(x.siege),
-    type: 'fetard',
-    route: n(x.route, 0, 2),
+    camp: camp(x.camp),
+    genre: parmi(x.genre, GENRES),
+    route: n(x.route, -1, 2),
     pos: vec(x.pos),
     pv: n(x.pv),
     pvMax: n(x.pvMax, 1),
+    degats: 0,
+    portee: 0,
+    vitesse: 0,
     chemin: [],
+    origine: vec(x.origine),
+    campNeutre: n(x.campNeutre, -1),
     cible: null,
     recharge: 0,
     frappe: n(x.frappe, 0, 5),
     effets: effets(x.effets),
     gauche: b(x.gauche),
+    dernierCoup: -1,
   };
 }
 
 function heros(v: unknown): Heros {
   const x = o(v);
-  const r = liste(x.recharges, (y) => n(y, 0, 600));
+  const r = liste(x.recharges, (y) => n(y, 0, 600), 3);
   return {
     id: n(x.id, 0),
     siege: siege(x.siege),
@@ -128,12 +121,16 @@ function heros(v: unknown): Heros {
     direction: vec(x.direction),
     regard: vec(x.regard),
     recharge: 0,
-    recharges: [r[0] ?? 0, r[1] ?? 0],
+    recharges: [r[0] ?? 0, r[1] ?? 0, r[2] ?? 0],
     pose: x.pose === null ? null : s(x.pose, 30),
     dureePose: n(x.dureePose, 0, 10),
     reapparition: n(x.reapparition, 0, 600),
     effets: effets(x.effets),
-    gauche: b(x.gauche),
+    niveau: n(x.niveau, 1, 12),
+    xp: n(x.xp, 0),
+    talents: liste(x.talents, (y) => n(y, -1, 1), 5),
+    objets: liste(x.objets, (y) => s(y, 20), 3),
+    dernierCoup: -1,
   };
 }
 
@@ -141,7 +138,7 @@ function projectile(v: unknown): Projectile {
   const x = o(v);
   return {
     id: n(x.id, 0),
-    siege: siege(x.siege),
+    camp: camp(x.camp),
     pos: vec(x.pos),
     vitesse: { x: n(o(x.vitesse).x, -100, 100), y: n(o(x.vitesse).y, -100, 100) },
     reste: 0,
@@ -152,37 +149,68 @@ function projectile(v: unknown): Projectile {
     image: x.image === null ? null : s(x.image, 30),
     couleur: s(x.couleur, 10),
     touches: [],
+    cible: null,
+    contreBatiments: 1,
   };
 }
 
-function eclat(v: unknown): Eclat {
+const eclat = (v: unknown): Eclat => {
   const x = o(v);
   return {
+    genre: parmi(x.genre, ECLATS),
     pos: vec(x.pos),
     rayon: n(x.rayon, 0, 20),
     couleur: s(x.couleur, 10),
     duree: n(x.duree, 0, 5),
     dureeMax: n(x.dureeMax, 0.01, 5),
   };
-}
+};
+
+const campNeutre = (v: unknown): CampNeutre => {
+  const x = o(v);
+  return {
+    id: n(x.id, 0),
+    pos: vec(x.pos),
+    bonus: parmi(x.bonus, ['force', 'vitesse'] as const),
+    retour: n(x.retour, 0, 999),
+  };
+};
+const coffre = (v: unknown): Coffre => ({ id: n(o(v).id, 0), pos: vec(o(v).pos) });
+const antenne = (v: unknown): Antenne => {
+  const x = o(v);
+  return {
+    id: n(x.id, 0),
+    pos: vec(x.pos),
+    proprio: siegeOuNul(x.proprio),
+    capture: n(x.capture, 0, 1),
+    preneur: siegeOuNul(x.preneur),
+  };
+};
+const annonce = (v: unknown): Annonce => ({ texte: s(o(v).texte, 80), pour: siegeOuNul(o(v).pour) });
 
 /** L'état reçu, reconstruit avec seulement des champs connus et bornés, ou null s'il est invalide. */
 export function valideInstantane(v: unknown): Etat | null {
   try {
     const x = o(v);
-    const gagnant = x.gagnant === null ? null : siege(x.gagnant);
     return {
       temps: n(x.temps, 0),
       prochainId: 0,
+      graine: 0,
       vague: n(x.vague, 0, 600),
-      joueurs: liste(x.joueurs, joueur),
+      coffre: n(x.coffre, 0, 999),
+      boss: n(x.boss, 0, 9999),
+      joueurs: liste(x.joueurs, joueur, 4),
       batiments: liste(x.batiments, batiment),
-      fetards: liste(x.fetards, fetard),
-      heros: liste(x.heros, heros),
+      unites: liste(x.unites, unite),
+      heros: liste(x.heros, heros, 4),
       projectiles: liste(x.projectiles, projectile),
       eclats: liste(x.eclats, eclat),
-      gagnant,
+      camps: liste(x.camps, campNeutre, 8),
+      coffres: liste(x.coffres, coffre, 8),
+      antennes: liste(x.antennes, antenne, 8),
+      gagnant: siegeOuNul(x.gagnant),
       sons: liste(x.sons, (y) => (SONS.includes(y as Son) ? (y as Son) : 'coup')),
+      annonces: liste(x.annonces, annonce, 20),
     };
   } catch {
     return null;

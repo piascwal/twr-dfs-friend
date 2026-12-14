@@ -2,7 +2,7 @@
    Réglages > Commandes les affiche. */
 
 export type Action =
-  'haut' | 'bas' | 'gauche' | 'droite' | 'capacite1' | 'capacite2' | 'qg' | 'posture' | 'pause';
+  'haut' | 'bas' | 'gauche' | 'droite' | 'capacite1' | 'capacite2' | 'ultime' | 'quartier' | 'pause';
 
 export interface DescriptionCommande {
   action: Action;
@@ -21,7 +21,7 @@ export const COMMANDES: readonly DescriptionCommande[] = [
     libelle: 'Monter',
     touches: ['KeyW', 'ArrowUp'],
     clavier: 'Z / ↑',
-    tactile: 'Joystick (moitié gauche)',
+    tactile: 'Joystick (pouce gauche)',
   },
   {
     action: 'bas',
@@ -49,35 +49,35 @@ export const COMMANDES: readonly DescriptionCommande[] = [
     libelle: 'Capacité 1',
     touches: ['KeyQ', 'Digit1', 'KeyJ'],
     clavier: 'A / 1 / J',
-    tactile: 'Bouton 1 (à droite)',
+    tactile: 'Bouton 1 (en bas à droite)',
   },
   {
     action: 'capacite2',
     libelle: 'Capacité 2',
     touches: ['KeyE', 'Digit2', 'KeyK'],
     clavier: 'E / 2 / K',
-    tactile: 'Bouton 2 (à droite)',
+    tactile: 'Bouton 2',
   },
   {
-    action: 'qg',
-    libelle: 'Construire',
+    action: 'ultime',
+    libelle: 'Ultime (dès le niveau 6)',
+    touches: ['KeyR', 'Digit3', 'KeyL'],
+    clavier: 'R / 3 / L',
+    tactile: 'Grand bouton',
+  },
+  {
+    action: 'quartier',
+    libelle: 'Quartier : construire, âges, recherches',
     touches: ['KeyB', 'Tab'],
     clavier: 'B / Tab',
-    tactile: 'Bouton 🏗️ ou toucher un emplacement +',
-  },
-  {
-    action: 'posture',
-    libelle: 'Attaque / défense',
-    touches: ['Space'],
-    clavier: 'Espace',
-    tactile: 'Bouton ⚔️ / 🛡️',
+    tactile: 'Bouton Quartier, ou toucher un emplacement libre',
   },
   {
     action: 'pause',
     libelle: 'Pause',
     touches: ['Escape', 'KeyP'],
     clavier: 'Échap / P',
-    tactile: 'Bouton ⏸',
+    tactile: 'Bouton pause (en haut)',
   },
 ];
 

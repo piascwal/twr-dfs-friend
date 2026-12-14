@@ -2,12 +2,13 @@
    Tout ce qui arrive du réseau est suspect : chaque message est vérifié et borné. */
 import { TEXTE_SUR, type AppLan } from '@piascwal/lan-kit';
 import { LISTE_HEROS } from '../donnees/heros';
-import { NB_EMPLACEMENTS } from '../donnees/reglages';
+import { RECHERCHES, PALIERS_TALENTS } from '../donnees/progression';
+import { NB_EMPLACEMENTS } from '../simulation/carte';
 import { CONSTRUCTIBLES } from '../donnees/batiments';
 import type { Commande, Siege, TypeBatiment } from '../simulation/types';
 
 /** Augmenter `version` à chaque changement de protocole : deux versions différentes ne se voient pas. */
-export const APP: AppLan = { id: 'twr-dfs-friend', version: 1 };
+export const APP: AppLan = { id: 'twr-dfs-friend', version: 2 };
 export const JOUEURS_MAX = 4;
 
 export interface ContenuAnnonce {
@@ -49,6 +50,8 @@ export function valideAnnonce(o: Record<string, unknown>): ContenuAnnonce | null
 
 const herosSur = (v: unknown): string | null => (typeof v === 'string' && HEROS_IDS.has(v) ? v : null);
 
+const choixSur = (v: unknown): number | null => (v === 0 || v === 1 ? v : null);
+
 /** Commande d'un invité : le siège est toujours celui de sa liaison, jamais celui qu'il annonce. */
 export function valideCommande(o: unknown, siege: Siege): Commande | null {
   const c = objet(o);
@@ -58,20 +61,35 @@ export function valideCommande(o: unknown, siege: Siege): Commande | null {
     const y = nombreBorne(c.y, -1, 1);
     return x === null || y === null ? null : { type: 'deplace', siege, x, y };
   }
-  if (c.type === 'capacite' && (c.numero === 0 || c.numero === 1))
+  if (c.type === 'capacite' && (c.numero === 0 || c.numero === 1 || c.numero === 2))
     return { type: 'capacite', siege, numero: c.numero };
-  const emplacement = nombreBorne(c.emplacement, -1, NB_EMPLACEMENTS - 1);
-  if (c.type === 'construit' && emplacement !== null && CONSTRUCTIBLES.includes(c.batiment as TypeBatiment))
+  if (c.type === 'age' || c.type === 'entraine') return { type: c.type, siege };
+  return valideCommandeChoix(c, siege) ?? valideCommandeEmplacement(c, siege);
+}
+
+function valideCommandeChoix(c: Record<string, unknown>, siege: Siege): Commande | null {
+  const choix = choixSur(c.choix);
+  if (choix === null) return null;
+  const paire = nombreBorne(c.paire, 0, RECHERCHES.length - 1);
+  if (c.type === 'recherche' && paire !== null)
+    return { type: 'recherche', siege, paire: Math.round(paire), choix };
+  const palier = nombreBorne(c.palier, 0, PALIERS_TALENTS.length - 1);
+  if (c.type === 'talent' && palier !== null)
+    return { type: 'talent', siege, palier: Math.round(palier), choix };
+  return null;
+}
+
+function valideCommandeEmplacement(c: Record<string, unknown>, siege: Siege): Commande | null {
+  const emplacement = nombreBorne(c.emplacement, 0, NB_EMPLACEMENTS - 1);
+  if (emplacement === null) return null;
+  if (c.type === 'construit' && CONSTRUCTIBLES.includes(c.batiment as TypeBatiment))
     return {
       type: 'construit',
       siege,
       emplacement: Math.round(emplacement),
       batiment: c.batiment as TypeBatiment,
     };
-  if (c.type === 'ameliore' && emplacement !== null)
-    return { type: 'ameliore', siege, emplacement: Math.round(emplacement) };
-  if (c.type === 'posture' && (c.posture === 'attaque' || c.posture === 'defense'))
-    return { type: 'posture', siege, posture: c.posture };
+  if (c.type === 'ameliore') return { type: 'ameliore', siege, emplacement: Math.round(emplacement) };
   return null;
 }
 

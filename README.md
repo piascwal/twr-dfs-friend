@@ -1,8 +1,8 @@
 # Tower Defense Friends
 
-Un mélange de tower defense, de LoL et de jeu de construction, au ton décalé : chaque joueur fait grandir
-son **QG de soirée** dans un coin de la ville, ses **fêtards** partent tout seuls mettre le bazar chez les
-voisins par trois avenues, et il pilote son **héros** (un personnage de Fighting Friends) au joystick.
+Un mélange de tower defense, de LoL et de jeu de construction, au ton décalé, en vue isométrique : chaque
+joueur fait grandir le **quartier** de son héros (un personnage de Fighting Friends) dans un coin de la
+ville, ses **recrues** partent toutes seules par trois avenues, et il pilote son héros au joystick.
 Le dernier QG debout gagne.
 
 Jeu web plein écran, paysage, jouable au tactile et au clavier, en solo contre l'IA (1 contre 1 ou à 4)
@@ -10,11 +10,17 @@ ou en multijoueur sur le même Wi-Fi grâce à [lan-kit](https://github.com/pias
 
 ## Principe
 
-- **Ressources** : pizzas 🍕 (food-truck), matos 🛹 (skateshop), thunes 💶 (buvette). Le QG en produit un peu.
-- **Bâtiments** sur 8 emplacements autour du QG, 3 niveaux chacun ; la salle des fêtes 🪩 envoie des fêtards
-  à chaque vague, la sono 🔊 défend. Le QG lui-même tire et envoie des fêtards (plus à chaque niveau).
-- **Vagues** toutes les 25 s, réparties sur les trois avenues ; bouton ⚔️ / 🛡️ pour attaquer ou garder le QG.
-- **Héros** : 14 personnages, deux capacités chacun (tir, zone, ruée, soin), réapparition au QG.
+- **Ressources** : matériaux, argent et réputation. Le QG en produit un peu, l'atelier, le commerce et le
+  monument davantage ; les recrues adverses abattues rapportent argent et réputation.
+- **Quartier** : 9 emplacements autour du QG. Atelier, commerce, vestiaire (recrues), tour de garde, puis
+  stand de tir et laboratoire (âge 2), monument (âge 3). Le niveau maximal d'un bâtiment dépend de l'âge.
+- **Âges** (1 à 4) et **recherches** par paires : prendre l'une ferme l'autre, chaque joueur suit sa voie.
+- **Avenues** : deux tours par avenue (avenue puis intérieure) ; abattre la tour intérieure d'un voisin donne
+  des super-recrues sur cette avenue. À 15 min, l'**heure de pointe** durcit les vagues pour finir la partie.
+- **Héros** : niveaux et XP, capacités et ultime (niveau 6), talents aux niveaux pairs, objets trouvés dans les
+  colis. Camps neutres, boss central et antennes relais à capturer, sous le brouillard.
+- Les images (bâtiments par quartier, tours, terrain, effets) viennent de la collection `quartiers/` de
+  sprite-bank ; tant qu'une image manque, le jeu dessine un volume simple aux couleurs du quartier.
 
 Les commandes sont dans le jeu : **Réglages > Commandes**.
 
@@ -41,13 +47,13 @@ pour récupérer de nouvelles images de la banque.
 | `src/donnees/`    | Réglages : bâtiments, héros et capacités, couleurs, nombres du jeu                        |
 | `src/simulation/` | Règles pures et testées : état, carte, économie, vagues, combat, héros, IA, pas de partie |
 | `src/moteur/`     | Boucle, écran, audio synthétisé, chargement des sprites, version et mise à jour           |
-| `src/rendu/`      | Dessin en vue trois quarts : sol, bâtiments, personnages, projectiles, minicarte          |
-| `src/ui/`         | Menus, choix du héros, HUD, joystick, panneau de construction, réglages                   |
+| `src/rendu/`      | Vue isométrique : sol, relief, bâtiments, unités, effets, brouillard, minicarte           |
+| `src/ui/`         | Menus, choix du héros, HUD, icônes, panneau du quartier, talents, réglages                |
 | `src/jeu/`        | Enchaînement des écrans, sessions (solo / hôte / invité), commandes, salon Wi-Fi          |
 | `src/reseau/`     | Protocole lan-kit : annonces, messages validés, instantanés de l'état                     |
 
 La simulation avance par pas fixes de 1/20 s à partir de **commandes** (déplacer, capacité, construire,
-améliorer, posture). En Wi-Fi, l'hôte fait tourner la simulation, reçoit les commandes des invités (le siège
+améliorer, âge, recherche, entraînement, talent). En Wi-Fi, l'hôte fait tourner la simulation, reçoit les commandes des invités (le siège
 est imposé par la liaison) et leur envoie l'état dix fois par seconde ; tout message reçu est validé et borné.
 
 La version (`package.json`) et le commit sont affichés sur l'écran titre et dans Réglages ; le jeu vérifie

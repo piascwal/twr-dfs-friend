@@ -1,0 +1,359 @@
+/* Interface pendant la partie (voir la maquette validée) : ressources en haut à gauche, horloge au
+   centre, minicarte et pause à droite, joystick en bas à gauche, capacités en bas à droite, bouton
+   Quartier en bas au centre. */
+.hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  --marge: max(8px, calc(var(--u) * 1));
+  --haut: calc(env(safe-area-inset-top) + var(--marge));
+  --gauche: calc(env(safe-area-inset-left) + var(--marge));
+  --droite: calc(env(safe-area-inset-right) + var(--marge));
+  --bas: calc(env(safe-area-inset-bottom) + var(--marge));
+}
+
+.hud > * {
+  pointer-events: auto;
+}
+
+.zone-tactile {
+  position: absolute;
+  inset: 0;
+}
+
+.ressources {
+  position: absolute;
+  top: var(--haut);
+  left: var(--gauche);
+  display: flex;
+  gap: 6px;
+}
+
+.ressource {
+  display: grid;
+  grid-template-columns: auto auto;
+  column-gap: 6px;
+  align-items: center;
+  background: var(--panneau);
+  border-radius: 10px;
+  padding: 4px 10px 4px 8px;
+  font-size: max(15px, calc(var(--u) * 2.1));
+  pointer-events: none;
+}
+
+.ressource .ico {
+  grid-row: span 2;
+  width: 1.5em;
+  height: 1.5em;
+  color: var(--accent);
+}
+
+.ressource:nth-child(1) .ico {
+  color: #e8a36a;
+}
+
+.ressource:nth-child(3) .ico {
+  color: #b99aff;
+}
+
+.ressource small {
+  font-size: 0.65em;
+  opacity: 0.7;
+}
+
+.carte-joueur {
+  position: absolute;
+  top: calc(var(--haut) + max(52px, calc(var(--u) * 7)));
+  left: var(--gauche);
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  pointer-events: none;
+}
+
+.carte-joueur .portrait {
+  width: max(46px, calc(var(--u) * 6));
+  height: max(46px, calc(var(--u) * 6));
+  border-radius: 50%;
+  background: #2a3345 center 20% / 150% no-repeat;
+  border: 3px solid var(--accent);
+  position: relative;
+}
+
+.carte-joueur .portrait b {
+  position: absolute;
+  right: -6px;
+  bottom: -6px;
+  min-width: 24px;
+  height: 24px;
+  border-radius: 12px;
+  background: var(--accent);
+  color: #241500;
+  font-size: 14px;
+  display: grid;
+  place-items: center;
+}
+
+.jauges {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: max(90px, calc(var(--u) * 13));
+}
+
+.jauges i {
+  display: block;
+  height: 7px;
+  border-radius: 4px;
+  background: #4ee36b;
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.45);
+}
+
+.jauges i.xp {
+  height: 5px;
+  background: #ffcf3d;
+}
+
+.objets {
+  display: flex;
+  gap: 4px;
+}
+
+.objet {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--panneau);
+  display: grid;
+  place-items: center;
+  color: #9fe8ff;
+}
+
+.chrono {
+  position: absolute;
+  top: var(--haut);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  pointer-events: none;
+}
+
+.chrono .temps {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  background: var(--panneau);
+  border-radius: 999px;
+  padding: 4px 14px;
+  font-size: max(15px, calc(var(--u) * 2.1));
+}
+
+.chrono .vague {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  opacity: 0.8;
+  font-size: 0.85em;
+}
+
+.pastilles {
+  display: flex;
+  gap: 6px;
+}
+
+.pastille {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  background: #2f7d4a;
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.pastille.rouge {
+  background: #c43a3a;
+}
+
+.pastille.or {
+  background: #b8860b;
+}
+
+.annonces {
+  position: absolute;
+  top: calc(var(--haut) + max(70px, calc(var(--u) * 9)));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.annonce {
+  background: rgba(0, 0, 0, 0.65);
+  border-radius: 10px;
+  padding: 6px 14px;
+  font-weight: 700;
+  font-size: max(14px, calc(var(--u) * 1.9));
+  white-space: nowrap;
+}
+
+.bouton-pause {
+  position: absolute;
+  top: var(--haut);
+  width: 48px;
+  height: 48px;
+}
+
+.capacites {
+  position: absolute;
+  right: var(--droite);
+  bottom: var(--bas);
+  display: grid;
+  grid-template-columns: auto auto;
+  grid-template-rows: auto auto;
+  gap: 10px;
+  align-items: end;
+}
+
+.capacites .capa {
+  width: var(--bouton);
+  height: var(--bouton);
+  border-radius: 50%;
+  background: var(--panneau);
+  border: 3px solid rgba(255, 255, 255, 0.3);
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  font-size: calc(var(--bouton) * 0.42);
+  color: #ffffff;
+}
+
+.capacites .capa.ultime {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  width: calc(var(--bouton) * 1.35);
+  height: calc(var(--bouton) * 1.35);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.capacites .capa.verrouille {
+  opacity: 0.6;
+}
+
+.capacites .capa .voile {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  transform-origin: bottom;
+  pointer-events: none;
+}
+
+.capacites .capa em {
+  position: absolute;
+  font-style: normal;
+  font-weight: 800;
+  font-size: 0.5em;
+  bottom: 12%;
+  pointer-events: none;
+}
+
+.bouton-quartier {
+  position: absolute;
+  left: 50%;
+  bottom: var(--bas);
+  transform: translateX(-50%);
+  min-height: var(--bouton);
+  padding: 0 calc(var(--u) * 3);
+  border-radius: 999px;
+  background: var(--accent);
+  color: #241500;
+  font-weight: 800;
+  font-size: max(16px, calc(var(--u) * 2.4));
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.25);
+}
+
+.talents {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--bas) + var(--bouton) + 14px);
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.talents:empty {
+  display: none;
+}
+
+.titre-talent {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-weight: 800;
+  color: var(--accent);
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
+}
+
+.talents .cartes {
+  display: flex;
+  gap: 10px;
+}
+
+.carte-talent {
+  min-width: calc(var(--u) * 18);
+  min-height: 56px;
+  background: var(--panneau);
+  border: 2px solid var(--accent);
+  border-radius: 12px;
+  padding: 6px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.carte-talent small {
+  opacity: 0.8;
+}
+
+.reapparition {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.reapparition:empty {
+  display: none;
+}
+
+.reapparition span {
+  background: rgba(0, 0, 0, 0.65);
+  padding: 10px 22px;
+  border-radius: 999px;
+  font-size: max(18px, calc(var(--u) * 3));
+  font-weight: 800;
+}
+
+@media (max-height: 500px) {
+  .carte-joueur .jauges {
+    width: 80px;
+  }
+  .annonce {
+    font-size: 13px;
+  }
+}

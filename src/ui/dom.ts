@@ -1,4 +1,5 @@
 /* Petits outils pour construire l'interface sans framework. */
+import { icone } from './icones';
 
 type Enfant = Node | string | null | undefined | false;
 
@@ -22,6 +23,19 @@ export function bouton(texte: string, action: () => void, classe = 'btn', titre?
     ev.stopPropagation();
     action();
   });
+  return b;
+}
+
+/** Bouton avec une icône (et un texte éventuel). */
+export function boutonIcone(
+  cle: string,
+  texte: string,
+  action: () => void,
+  classe = 'btn',
+  titre?: string,
+): HTMLButtonElement {
+  const b = bouton('', action, classe, titre ?? (texte || undefined));
+  b.innerHTML = icone(cle) + (texte ? `<span>${texte}</span>` : '');
   return b;
 }
 

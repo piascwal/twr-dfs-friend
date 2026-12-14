@@ -4,7 +4,7 @@ import { PAS } from '../donnees/reglages';
 import { creePartie, type JoueurPartie } from '../simulation/etat';
 import { decideIA } from '../simulation/ia';
 import { pas } from '../simulation/partie';
-import type { Commande, Etat, Siege, Son } from '../simulation/types';
+import type { Annonce, Commande, Etat, Siege, Son } from '../simulation/types';
 
 /** Les IA ne décident que quelques fois par seconde, comme un joueur. */
 const PERIODE_IA = 0.25;
@@ -17,6 +17,8 @@ export interface Session {
   envoie(c: Commande): void;
   /** Avance le temps de l'écran ; renvoie les sons à jouer. */
   avance(dt: number): Son[];
+  /** Annonces arrivées depuis le dernier appel. */
+  annonces(): Annonce[];
   /** Le jeu solo se met en pause ; une partie en réseau continue pour les autres. */
   readonly enPause: boolean;
   pause(oui: boolean): void;
@@ -29,6 +31,7 @@ export class SessionLocale implements Session {
   private attente: Commande[] = [];
   private reste = 0;
   private horlogeIA = 0;
+  private annoncesLocales: Annonce[] = [];
   enPause = false;
 
   constructor(
@@ -36,7 +39,7 @@ export class SessionLocale implements Session {
     joueurs: readonly JoueurPartie[],
     private readonly pausable = true,
   ) {
-    this.partie = creePartie(joueurs);
+    this.partie = creePartie(joueurs, Math.floor(Math.random() * 1e9));
   }
 
   etat(): Etat {
@@ -68,9 +71,16 @@ export class SessionLocale implements Session {
       this.attente = [];
       pas(this.partie, commandes, PAS);
       sons.push(...this.partie.sons);
+      this.annoncesLocales.push(...this.partie.annonces);
       this.apresPas();
     }
     return sons;
+  }
+
+  annonces(): Annonce[] {
+    const a = this.annoncesLocales;
+    this.annoncesLocales = [];
+    return a;
   }
 
   /** Point d'extension pour l'hôte réseau (envoi des instantanés). */

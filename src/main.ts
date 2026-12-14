@@ -3,15 +3,18 @@ import { App } from './jeu/app';
 import { creeEcran } from './moteur/ecran';
 import { chargeRessources } from './rendu/ressources';
 import { affiche, el } from './ui/dom';
+import { utiliseIconesBanque } from './ui/icones';
 
 async function demarre(): Promise<void> {
   const canvas = document.getElementById('jeu');
   if (!(canvas instanceof HTMLCanvasElement)) throw new Error('#jeu absent');
   const ecran = creeEcran(canvas);
-  affiche(el('div', { class: 'ecran' }, el('div', { class: 'titre' }, '⏳')));
+  affiche(el('div', { class: 'ecran' }, el('div', { class: 'chargement' }, 'Chargement…')));
   document.addEventListener('dblclick', (e) => e.preventDefault());
   document.addEventListener('contextmenu', (e) => e.preventDefault());
-  const app = new App(ecran, await chargeRessources());
+  const ressources = await chargeRessources();
+  utiliseIconesBanque(ressources.icones);
+  const app = new App(ecran, ressources);
   app.titre();
 }
 

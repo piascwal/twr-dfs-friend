@@ -1,0 +1,200 @@
+/* Héros, recrues et créatures neutres. Un héros joue ses planches isométriques quand la banque les a
+   (sinon son sprite de profil) ; une recrue prend l'image de son quartier, sinon une version réduite
+   du héros de son équipe. */
+import { COULEURS } from '../donnees/equipes';
+import { prete, type AnimationPlanche } from '../moteur/sprites';
+import type { Etat, Heros, Unite, Vec } from '../simulation/types';
+import { versEcran, type Camera } from './iso';
+import { imageQuartier, quartierDe, type Ressources } from './ressources';
+
+/** Taille d'un héros debout, en mètres. */
+const TAILLE_HEROS = 2.4;
+const TAILLE_RECRUE = 1.5;
+
+export function anneau(
+  ctx: CanvasRenderingContext2D,
+  cam: Camera,
+  pos: Vec,
+  rayon: number,
+  couleur: string,
+): void {
+  const p = versEcran(cam, pos);
+  ctx.strokeStyle = couleur;
+  ctx.lineWidth = Math.max(2, cam.echelle * 0.12);
+  ctx.beginPath();
+  ctx.ellipse(p.x, p.y, rayon * cam.echelle, rayon * cam.echelle * 0.5, 0, 0, Math.PI * 2);
+  ctx.stroke();
+}
+
+function ombre(ctx: CanvasRenderingContext2D, cam: Camera, pos: Vec, rayon: number): void {
+  const p = versEcran(cam, pos);
+  ctx.fillStyle = 'rgba(0,0,0,0.28)';
+  ctx.beginPath();
+  ctx.ellipse(p.x, p.y, rayon * cam.echelle, rayon * cam.echelle * 0.5, 0, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+/** Dessine une image posée sur ses pieds, retournée si `miroir`. */
+function pose(
+  ctx: CanvasRenderingContext2D,
+  img: CanvasImageSource,
+  sx: number,
+  sy: number,
+  sw: number,
+  sh: number,
+  pied: Vec,
+  l: number,
+  h: number,
+  piedY: number,
+  miroir: boolean,
+): void {
+  ctx.save();
+  ctx.translate(pied.x, pied.y);
+  if (miroir) ctx.scale(-1, 1);
+  ctx.drawImage(img, sx, sy, sw, sh, -l / 2, -piedY, l, h);
+  ctx.restore();
+}
+
+/** Diagonale à l'écran d'une direction du sol : vers le bas (se) ou le haut (ne), et miroir à gauche. */
+function orientation(regard: Vec): { haut: boolean; miroir: boolean } {
+  return { haut: regard.x + regard.y < -0.05, miroir: regard.x - regard.y < 0 };
+}
+
+function animationDe(
+  anims: Map<string, AnimationPlanche>,
+  h: Heros,
+  haut: boolean,
+): AnimationPlanche | undefined {
+  const sens = haut ? 'ne' : 'se';
+  const bouge = h.direction.x !== 0 || h.direction.y !== 0;
+  const demandes = [
+    h.pose && h.pose !== 'attaque' ? `${h.pose}_se` : '',
+    h.pose ? `attaque_${sens}` : '',
+    h.pose ? 'attaque_se' : '',
+    bouge ? `marche_${sens}` : `repos_${sens}`,
+    bouge ? 'marche_se' : 'repos_se',
+  ];
+  for (const nom of demandes) {
+    const a = nom ? anims.get(nom) : undefined;
+    if (a && prete(a.image)) return a;
+  }
+  return undefined;
+}
+
+function herosAnime(
+  ctx: CanvasRenderingContext2D,
+  cam: Camera,
+  h: Heros,
+  r: Ressources,
+  temps: number,
+): boolean {
+  const anims = r.animations.get(h.perso);
+  if (!anims) return false;
+  const o = orientation(h.regard);
+  const a = animationDe(anims, h, o.haut);
+  if (!a) return false;
+  const k = (TAILLE_HEROS * cam.echelle) / a.hauteurDebout;
+  const image = Math.floor(temps * a.fps) % a.images;
+  const pied = versEcran(cam, h.pos);
+  pose(
+    ctx,
+    a.image,
+    image * a.largeur,
+    a.ligne * a.hauteur,
+    a.largeur,
+    a.hauteur,
+    pied,
+    a.largeur * k,
+    a.hauteur * k,
+    a.sol * k,
+    o.miroir,
+  );
+  return true;
+}
+
+/** Sprite de profil d'un personnage (repli tant qu'il n'a pas de planche isométrique). */
+function profil(
+  ctx: CanvasRenderingContext2D,
+  cam: Camera,
+  perso: string,
+  pos: Vec,
+  taille: number,
+  miroir: boolean,
+  r: Ressources,
+  bond: number,
+): void {
+  const p = r.personnages.get(perso);
+  const img = p?.poses.get('idle') ?? p?.poses.get('portrait');
+  const pied = versEcran(cam, pos);
+  if (!prete(img)) {
+    ctx.fillStyle = '#e8d2b0';
+    ctx.fillRect(
+      pied.x - cam.echelle * 0.3,
+      pied.y - taille * cam.echelle,
+      cam.echelle * 0.6,
+      taille * cam.echelle,
+    );
+    return;
+  }
+  const h = taille * cam.echelle;
+  const l = (h * img.naturalWidth) / img.naturalHeight;
+  pose(ctx, img, 0, 0, img.naturalWidth, img.naturalHeight, { x: pied.x, y: pied.y - bond }, l, h, h, miroir);
+}
+
+export function dessineHeros(
+  ctx: CanvasRenderingContext2D,
+  cam: Camera,
+  h: Heros,
+  r: Ressources,
+  temps: number,
+): void {
+  if (h.reapparition > 0) return;
+  ombre(ctx, cam, h.pos, 0.7);
+  anneau(ctx, cam, h.pos, 0.85, COULEURS[h.siege]);
+  if (herosAnime(ctx, cam, h, r, temps)) return;
+  const bouge = h.direction.x !== 0 || h.direction.y !== 0;
+  const bond = bouge ? Math.abs(Math.sin(temps * 12)) * cam.echelle * 0.15 : 0;
+  profil(ctx, cam, h.perso, h.pos, TAILLE_HEROS, orientation(h.regard).miroir, r, bond);
+}
+
+function neutre(ctx: CanvasRenderingContext2D, cam: Camera, u: Unite): void {
+  const p = versEcran(cam, u.pos);
+  const e = cam.echelle * (u.genre === 'boss' ? 2.2 : 0.8);
+  ctx.fillStyle = u.genre === 'boss' ? '#7d8fa8' : '#8c8478';
+  ctx.beginPath();
+  ctx.ellipse(p.x, p.y - e * 0.8, e * 0.7, e * 0.8, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = u.genre === 'boss' ? '#ffd23d' : '#2b2b30';
+  ctx.fillRect(p.x - e * 0.45, p.y - e * 1.25, e * 0.9, e * 0.22);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(p.x - e * 0.3, p.y - e * 1.22, e * 0.14, e * 0.14);
+  ctx.fillRect(p.x + e * 0.16, p.y - e * 1.22, e * 0.14, e * 0.14);
+}
+
+export function dessineUnite(
+  ctx: CanvasRenderingContext2D,
+  cam: Camera,
+  etat: Etat,
+  u: Unite,
+  r: Ressources,
+  temps: number,
+): void {
+  const grand = u.genre === 'super' ? 1.3 : u.genre === 'boss' ? 3 : 1;
+  ombre(ctx, cam, u.pos, 0.45 * grand);
+  if (u.camp !== -1) anneau(ctx, cam, u.pos, 0.5 * grand, COULEURS[u.camp]);
+  const perso = u.camp === -1 ? '' : (etat.joueurs.find((j) => j.siege === u.camp)?.heros ?? '');
+  const id = u.camp === -1 ? u.genre : `${quartierDe(perso) ?? ''}-recrue`;
+  const variante = u.frappe > 0 ? 2 : u.camp === -1 ? 0 : 1;
+  const img = imageQuartier(r, id, u.camp === -1 ? (u.frappe > 0 ? 1 : 0) : variante);
+  const pied = versEcran(cam, u.pos);
+  const taille = (u.camp === -1 ? 1.6 : TAILLE_RECRUE) * grand * cam.echelle;
+  if (img) {
+    const l = (taille * img.naturalWidth) / img.naturalHeight / 0.6;
+    const h = taille / 0.6;
+    pose(ctx, img, 0, 0, img.naturalWidth, img.naturalHeight, pied, l, h, h * 0.9, u.gauche);
+    return;
+  }
+  if (u.camp === -1) return neutre(ctx, cam, u);
+  const bond = Math.abs(Math.sin(temps * 10 + u.id)) * cam.echelle * 0.1;
+  profil(ctx, cam, perso, u.pos, TAILLE_RECRUE * grand, u.gauche, r, bond);
+}

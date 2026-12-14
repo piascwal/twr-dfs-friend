@@ -1,140 +1,179 @@
-/* Assemble une image de la partie : sol, décor, emplacements libres, éléments triés par profondeur, minicarte. */
+/* Assemble une image de la partie : sol, emplacements libres, tout ce qui a de la hauteur trié par
+   profondeur, effets, barres de vie, brouillard puis minicarte. */
 import { COULEURS } from '../donnees/equipes';
 import { TAILLE_CARTE } from '../donnees/reglages';
-import { prete, videDuBas } from '../moteur/sprites';
 import { positionsEmplacements } from '../simulation/carte';
 import { batimentSur, herosDe } from '../simulation/etat';
 import type { Etat, Siege, Vec } from '../simulation/types';
-import { cadre, METRES_PAR_UNITE, versEcran, visible, type Camera } from './camera';
-import { dessineBatiment, dessineEclat, dessineFetard, dessineHeros, dessineProjectile } from './entites';
+import { trace } from '../ui/icones';
+import { dessineBatiment, sommet } from './batiments';
+import {
+  creeBrouillard,
+  dessineBrouillard,
+  estExplore,
+  estVisible,
+  metAJour,
+  type Brouillard,
+} from './brouillard';
+import { dessineDecor, placeDecor, type ElementDecor } from './decor';
+import {
+  barreDeVie,
+  dessineAntenne,
+  dessineCamp,
+  dessineCoffre,
+  dessineEclat,
+  dessineProjectile,
+} from './effets';
+import { echellePour, profondeur, versEcran, visible, type Camera } from './iso';
+import { dessineMinicarte, prepareMinicarte } from './minicarte';
 import type { Ressources } from './ressources';
-import { dessineSol, placeDecor, type ElementDecor } from './sol';
+import { dessineSol, prepareSol } from './sol';
+import { dessineHeros, dessineUnite } from './unites';
 
 export interface Vue {
   ressources: Ressources;
+  sol: HTMLCanvasElement;
+  minicarte: HTMLCanvasElement;
+  brouillard: Brouillard;
   decor: ElementDecor[];
-  /** Emplacement mis en avant (menu de construction ouvert). */
+  /** Emplacement mis en avant (panneau du quartier ouvert). */
   emplacementChoisi: number | null;
-  /** Dernière position connue du héros local, pour garder la caméra quand il est à terre. */
+  /** Dernière position suivie par la caméra (garde la vue quand le héros est à terre). */
   suivi: Vec;
+  temps: number;
 }
 
 export const creeVue = (ressources: Ressources): Vue => ({
   ressources,
+  sol: prepareSol(),
+  minicarte: prepareMinicarte(),
+  brouillard: creeBrouillard(),
   decor: placeDecor(),
   emplacementChoisi: null,
   suivi: { x: TAILLE_CARTE / 2, y: TAILLE_CARTE / 2 },
+  temps: 0,
 });
 
 interface Dessinable {
-  y: number;
+  p: number;
   dessine: () => void;
 }
 
-function decorVisible(ctx: CanvasRenderingContext2D, cam: Camera, vue: Vue): Dessinable[] {
-  const liste: Dessinable[] = [];
-  for (const d of vue.decor) {
-    if (!visible(cam, d.pos, 6)) continue;
-    const decor = vue.ressources.decors.get(d.id);
-    const img = decor?.images[d.variante % decor.images.length];
-    if (!decor || !prete(img)) continue;
-    liste.push({
-      y: d.pos.y,
-      dessine: () => {
-        const p = versEcran(cam, d.pos);
-        const l = decor.largeur * METRES_PAR_UNITE * cam.echelle;
-        const h = (l * img.naturalHeight) / img.naturalWidth;
-        ctx.drawImage(img, p.x - l / 2, p.y - h * (1 - videDuBas(img)), l, h);
-      },
-    });
-  }
-  return liste;
+function emplacements(ctx: CanvasRenderingContext2D, cam: Camera, etat: Etat, siege: Siege, vue: Vue): void {
+  positionsEmplacements(siege).forEach((p, i) => {
+    if (batimentSur(etat, siege, i)) return;
+    const choisi = vue.emplacementChoisi === i;
+    const r = 1.8;
+    const coins = [
+      { x: p.x - r, y: p.y - r },
+      { x: p.x + r, y: p.y - r },
+      { x: p.x + r, y: p.y + r },
+      { x: p.x - r, y: p.y + r },
+    ].map((q) => versEcran(cam, q));
+    ctx.beginPath();
+    coins.forEach((c, k) => (k ? ctx.lineTo(c.x, c.y) : ctx.moveTo(c.x, c.y)));
+    ctx.closePath();
+    ctx.fillStyle = choisi ? 'rgba(255,210,61,0.45)' : 'rgba(255,255,255,0.18)';
+    ctx.fill();
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = choisi ? '#ffd23d' : 'rgba(255,255,255,0.7)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.setLineDash([]);
+    const c = versEcran(cam, p);
+    const t = cam.echelle * 0.9;
+    ctx.save();
+    ctx.translate(c.x - t / 2, c.y - t / 2);
+    ctx.scale(t / 24, t / 24);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill(trace('construire'));
+    ctx.restore();
+  });
 }
 
-function dessineEmplacements(
+function elements(
   ctx: CanvasRenderingContext2D,
   cam: Camera,
   etat: Etat,
   siege: Siege,
   vue: Vue,
-): void {
-  positionsEmplacements(siege).forEach((pos, i) => {
-    if (batimentSur(etat, siege, i) || !visible(cam, pos, 3)) return;
-    const p = versEcran(cam, { x: pos.x, y: pos.y + 1.5 });
-    const choisi = vue.emplacementChoisi === i;
-    ctx.strokeStyle = choisi ? '#ffffff' : 'rgba(255,255,255,0.7)';
-    ctx.fillStyle = choisi ? 'rgba(255,255,255,0.35)' : 'rgba(255,255,255,0.12)';
-    ctx.lineWidth = 2;
-    ctx.setLineDash([6, 5]);
-    ctx.beginPath();
-    ctx.ellipse(p.x, p.y, 2.4 * cam.echelle, 1.2 * cam.echelle, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.fillStyle = '#ffffff';
-    ctx.font = `bold ${Math.round(1.4 * cam.echelle)}px system-ui`;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('+', p.x, p.y);
-    ctx.textBaseline = 'alphabetic';
-  });
-}
-
-function dessineMinicarte(ctx: CanvasRenderingContext2D, cam: Camera, etat: Etat): void {
-  const taille = Math.round(Math.min(cam.largeur, cam.hauteur) * 0.24);
-  const x0 = cam.largeur - taille - 10;
-  const y0 = 10;
-  const k = taille / TAILLE_CARTE;
-  ctx.fillStyle = 'rgba(20,40,20,0.75)';
-  ctx.fillRect(x0, y0, taille, taille);
-  const point = (p: Vec, r: number, couleur: string): void => {
-    ctx.fillStyle = couleur;
-    ctx.fillRect(x0 + p.x * k - r / 2, y0 + p.y * k - r / 2, r, r);
+): Dessinable[] {
+  const r = vue.ressources;
+  const b = vue.brouillard;
+  const t = vue.temps;
+  const liste: Dessinable[] = [];
+  const ajoute = (pos: Vec, marge: number, dessine: () => void): void => {
+    if (visible(cam, pos, marge)) liste.push({ p: profondeur(pos), dessine });
   };
-  for (const b of etat.batiments) point(b.pos, b.type === 'qg' ? 7 : 4, COULEURS[b.siege]);
-  for (const f of etat.fetards) point(f.pos, 2, COULEURS[f.siege]);
-  for (const h of etat.heros) if (h.reapparition <= 0) point(h.pos, 5, '#ffffff');
-  const demiL = cam.largeur / cam.echelle / 2;
-  const demiH = cam.hauteur / cam.echelle / 2;
-  ctx.strokeStyle = 'rgba(255,255,255,0.8)';
-  ctx.lineWidth = 1;
-  ctx.strokeRect(
-    x0 + (cam.centre.x - demiL) * k,
-    y0 + (cam.centre.y - demiH) * k,
-    demiL * 2 * k,
-    demiH * 2 * k,
-  );
+  for (const d of vue.decor) ajoute(d.pos, 6, () => dessineDecor(ctx, cam, d, r));
+  for (const bat of etat.batiments)
+    if (bat.siege === siege || estExplore(b, bat.pos))
+      ajoute(bat.pos, 10, () => dessineBatiment(ctx, cam, etat, bat, r));
+  for (const c of etat.camps) if (estExplore(b, c.pos)) ajoute(c.pos, 8, () => dessineCamp(ctx, cam, c, r));
+  for (const a of etat.antennes)
+    if (estExplore(b, a.pos)) ajoute(a.pos, 8, () => dessineAntenne(ctx, cam, a, r));
+  for (const c of etat.coffres)
+    if (estVisible(b, c.pos)) ajoute(c.pos, 4, () => dessineCoffre(ctx, cam, c, r, t));
+  for (const u of etat.unites)
+    if (u.camp === siege || estVisible(b, u.pos))
+      ajoute(u.pos, 4, () => dessineUnite(ctx, cam, etat, u, r, t));
+  for (const h of etat.heros)
+    if (h.siege === siege || estVisible(b, h.pos)) ajoute(h.pos, 4, () => dessineHeros(ctx, cam, h, r, t));
+  for (const p of etat.projectiles)
+    if (estVisible(b, p.pos)) ajoute(p.pos, 2, () => dessineProjectile(ctx, cam, p));
+  return liste.sort((a, c) => a.p - c.p);
 }
 
-/** Dessine toute la partie vue par le joueur `siege` ; renvoie la caméra utilisée. */
+function barres(ctx: CanvasRenderingContext2D, cam: Camera, etat: Etat, siege: Siege, b: Brouillard): void {
+  for (const bat of etat.batiments)
+    if (bat.pv < bat.pvMax && visible(cam, bat.pos, 6) && (bat.siege === siege || estVisible(b, bat.pos)))
+      barreDeVie(ctx, cam, bat.pos, sommet(bat), bat.pv / bat.pvMax, COULEURS[bat.siege], 3);
+  for (const u of etat.unites)
+    if (u.pv < u.pvMax && visible(cam, u.pos, 2) && (u.camp === siege || estVisible(b, u.pos)))
+      barreDeVie(
+        ctx,
+        cam,
+        u.pos,
+        u.genre === 'boss' ? 6 : 2,
+        u.pv / u.pvMax,
+        u.camp === -1 ? '#e0e0e0' : COULEURS[u.camp],
+        u.genre === 'boss' ? 4 : 1,
+      );
+  for (const h of etat.heros) {
+    if (h.reapparition > 0 || !visible(cam, h.pos, 2) || (h.siege !== siege && !estVisible(b, h.pos)))
+      continue;
+    barreDeVie(ctx, cam, h.pos, 3, h.pv / h.pvMax, COULEURS[h.siege], 1.8);
+    const c = versEcran(cam, h.pos, 3);
+    ctx.font = `bold ${Math.round(Math.max(10, cam.echelle * 0.45))}px system-ui, sans-serif`;
+    ctx.fillStyle = '#ffffff';
+    ctx.textAlign = 'right';
+    ctx.fillText(String(h.niveau), c.x - cam.echelle * 0.95, c.y + cam.echelle * 0.2);
+  }
+}
+
+/** Dessine la scène ; renvoie la caméra utilisée (pour viser un emplacement au toucher). */
 export function dessineScene(
   ctx: CanvasRenderingContext2D,
-  l: number,
-  h: number,
+  largeur: number,
+  hauteur: number,
   etat: Etat,
   siege: Siege,
   vue: Vue,
+  dt: number,
 ): Camera {
-  const heros = herosDe(etat, siege);
-  if (heros && heros.reapparition <= 0) vue.suivi = { ...heros.pos };
-  const cam = cadre(l, h, vue.suivi);
-  dessineSol(ctx, cam);
-  dessineEmplacements(ctx, cam, etat, siege, vue);
-  const r = vue.ressources;
-  const liste = decorVisible(ctx, cam, vue);
-  for (const b of etat.batiments)
-    if (visible(cam, b.pos, 8))
-      liste.push({ y: b.pos.y + 1.5, dessine: () => dessineBatiment(ctx, cam, r, b) });
-  for (const f of etat.fetards)
-    if (visible(cam, f.pos, 3))
-      liste.push({ y: f.pos.y, dessine: () => dessineFetard(ctx, cam, r, f, etat.temps) });
-  for (const hr of etat.heros)
-    if (hr.reapparition <= 0 && visible(cam, hr.pos, 4))
-      liste.push({ y: hr.pos.y, dessine: () => dessineHeros(ctx, cam, r, hr, etat.temps) });
-  liste.sort((a, b) => a.y - b.y);
-  for (const d of liste) d.dessine();
-  for (const p of etat.projectiles) if (visible(cam, p.pos, 3)) dessineProjectile(ctx, cam, r, p);
-  for (const e of etat.eclats) if (visible(cam, e.pos, e.rayon)) dessineEclat(ctx, cam, e);
-  dessineMinicarte(ctx, cam, etat);
+  vue.temps += dt;
+  const h = herosDe(etat, siege);
+  if (h && h.reapparition <= 0) vue.suivi = { ...h.pos };
+  const cam: Camera = { centre: vue.suivi, echelle: echellePour(largeur, hauteur), largeur, hauteur };
+  metAJour(vue.brouillard, etat, siege);
+  dessineSol(ctx, cam, vue.sol);
+  emplacements(ctx, cam, etat, siege, vue);
+  for (const d of elements(ctx, cam, etat, siege, vue)) d.dessine();
+  for (const e of etat.eclats)
+    if (visible(cam, e.pos, 6) && estVisible(vue.brouillard, e.pos))
+      dessineEclat(ctx, cam, e, vue.ressources);
+  dessineBrouillard(ctx, cam, vue.brouillard);
+  barres(ctx, cam, etat, siege, vue.brouillard);
+  dessineMinicarte(ctx, cam, etat, siege, vue.minicarte, vue.brouillard);
   return cam;
 }

@@ -1,52 +1,40 @@
-/* Images utilisées par le rendu, chargées une fois au démarrage depuis la banque. */
-import type { TypeBatiment } from '../simulation/types';
+/* Images utilisées par le rendu, chargées une fois au démarrage depuis la banque : personnages, leurs
+   planches isométriques, les quartiers (bâtiments, recrues, terrain, effets) et les icônes. */
+import { HEROS_AVEC_QUARTIER } from '../donnees/heros';
 import {
-  chargeDecor,
+  chargeAnimations,
+  chargeIcones,
   chargePersonnages,
-  chargePnj,
-  type Decor,
-  type PlancheAnimee,
+  chargeQuartiers,
+  prete,
+  type AnimationPlanche,
   type Personnage,
 } from '../moteur/sprites';
 
-/** Image provisoire de la banque pour chaque bâtiment (null : dessin simple en attendant). */
-export const DECOR_DES_BATIMENTS: Record<TypeBatiment, string | null> = {
-  qg: 'van',
-  foodtruck: 'food-duke',
-  skateshop: 'stand-skate',
-  buvette: 'buvette',
-  salle: null,
-  sono: 'enceinte-34',
-};
-
-/** Largeur affichée de chaque bâtiment au niveau 1, en mètres (les images provisoires n'ont pas la même échelle). */
-export const LARGEUR_BATIMENT: Record<TypeBatiment, number> = {
-  qg: 7.5,
-  foodtruck: 5,
-  skateshop: 5.2,
-  buvette: 5.2,
-  salle: 5,
-  sono: 3,
-};
-
-export const DECOR_NATURE = ['arbre', 'sapin', 'rocher', 'buisson'] as const;
-
 export interface Ressources {
   personnages: Map<string, Personnage>;
-  fetards: PlancheAnimee[];
-  /** Hauteur relative des fêtards (un héros mesure environ 21). */
-  hauteurFetard: number;
-  decors: Map<string, Decor>;
+  animations: Map<string, Map<string, AnimationPlanche>>;
+  quartiers: Map<string, (HTMLImageElement | undefined)[]>;
+  icones: Map<string, string>;
 }
 
 export async function chargeRessources(): Promise<Ressources> {
-  const ids = [...Object.values(DECOR_DES_BATIMENTS), ...DECOR_NATURE].filter((d): d is string => !!d);
-  const [personnages, fetards, decors] = await Promise.all([
+  const [personnages, animations, quartiers, icones] = await Promise.all([
     chargePersonnages(),
-    chargePnj('fetard'),
-    Promise.all(ids.map(async (id) => [id, await chargeDecor(id)] as const)),
+    chargeAnimations(),
+    chargeQuartiers(),
+    chargeIcones(),
   ]);
-  const carte = new Map<string, Decor>();
-  for (const [id, d] of decors) if (d) carte.set(id, d);
-  return { personnages, fetards: fetards.planches, hauteurFetard: fetards.hauteur, decors: carte };
+  return { personnages, animations, quartiers, icones };
 }
+
+/** Image prête d'une variante d'un élément de quartier (ou null : le rendu dessine une forme simple). */
+export function imageQuartier(r: Ressources, id: string, variante: number): HTMLImageElement | null {
+  const images = r.quartiers.get(id);
+  const img = images?.[variante] ?? images?.[0];
+  return prete(img) ? img : null;
+}
+
+/** Préfixe des images de quartier d'un héros, s'il a déjà son quartier dans la banque. */
+export const quartierDe = (heros: string): string | null =>
+  (HEROS_AVEC_QUARTIER as readonly string[]).includes(heros) ? heros : null;

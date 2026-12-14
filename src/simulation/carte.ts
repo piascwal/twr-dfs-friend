@@ -1,12 +1,7 @@
-/* Géographie de la carte : un village par coin, trois routes qui partent de chaque village
-   (le bord dans le sens horaire, la diagonale par le centre, le bord dans l'autre sens). */
-import {
-  DISTANCE_GARDE,
-  NB_EMPLACEMENTS,
-  RAYON_EMPLACEMENTS,
-  RECUL_QG,
-  TAILLE_CARTE,
-} from '../donnees/reglages';
+/* Géographie de la carte : un quartier par coin, trois avenues qui partent de chaque QG (le bord dans le
+   sens horaire, la diagonale par le centre, le bord dans l'autre sens), deux tours par avenue et par
+   joueur, les emplacements à bâtir, les camps neutres, les antennes et les endroits où tombent les colis. */
+import { RECUL_QG, TAILLE_CARTE, TOURS } from '../donnees/reglages';
 import type { Siege, Vec } from './types';
 
 export const SIEGES: readonly Siege[] = [0, 1, 2, 3];
@@ -19,6 +14,13 @@ const POSITIONS_QG: Record<Siege, Vec> = {
   2: { x: loin, y: loin },
   3: { x: RECUL_QG, y: loin },
 };
+/** Sens vers l'intérieur de la carte pour chaque coin. */
+const VERS_INTERIEUR: Record<Siege, Vec> = {
+  0: { x: 1, y: 1 },
+  1: { x: -1, y: 1 },
+  2: { x: -1, y: -1 },
+  3: { x: 1, y: -1 },
+};
 
 export const CENTRE: Vec = { x: TAILLE_CARTE / 2, y: TAILLE_CARTE / 2 };
 
@@ -26,35 +28,49 @@ export const positionQg = (siege: Siege): Vec => ({ ...POSITIONS_QG[siege] });
 
 export const siegeSuivant = (siege: Siege, pas: number): Siege => ((((siege + pas) % 4) + 4) % 4) as Siege;
 
-/** Emplacements à bâtir, en anneau autour du QG. */
+export const distance = (a: Vec, b: Vec): number => Math.hypot(a.x - b.x, a.y - b.y);
+
+export const borneCarte = (v: number): number => Math.min(TAILLE_CARTE - 1, Math.max(1, v));
+
+/** Emplacements à bâtir autour du QG, vers l'intérieur, entre les avenues (repère du coin). */
+const EMPLACEMENTS_LOCAUX: readonly Vec[] = [
+  { x: -8, y: -8 },
+  { x: -9, y: 1 },
+  { x: 1, y: -9 },
+  { x: -9, y: 10 },
+  { x: 10, y: -9 },
+  { x: 10, y: 5 },
+  { x: 5, y: 10 },
+  { x: 16, y: 9 },
+  { x: 9, y: 16 },
+];
+export const NB_EMPLACEMENTS = EMPLACEMENTS_LOCAUX.length;
+
 export function positionsEmplacements(siege: Siege): Vec[] {
   const c = POSITIONS_QG[siege];
-  return Array.from({ length: NB_EMPLACEMENTS }, (_, i) => {
-    const angle = ((i + 0.5) / NB_EMPLACEMENTS) * Math.PI * 2;
-    return { x: c.x + Math.cos(angle) * RAYON_EMPLACEMENTS, y: c.y + Math.sin(angle) * RAYON_EMPLACEMENTS };
-  });
+  const s = VERS_INTERIEUR[siege];
+  return EMPLACEMENTS_LOCAUX.map((l) => ({ x: c.x + l.x * s.x, y: c.y + l.y * s.y }));
 }
 
-const normalise = (v: Vec): Vec => {
-  const l = Math.hypot(v.x, v.y) || 1;
-  return { x: v.x / l, y: v.y / l };
-};
-
-/** Direction de départ d'une route : 0 bord horaire, 1 centre, 2 bord antihoraire. */
-function directionRoute(siege: Siege, route: number): Vec {
-  const depart = POSITIONS_QG[siege];
-  const vers = route === 1 ? CENTRE : POSITIONS_QG[siegeSuivant(siege, route === 0 ? 1 : -1)];
-  return normalise({ x: vers.x - depart.x, y: vers.y - depart.y });
+/** Premier point visé par une avenue : le QG voisin (bords) ou le centre. */
+function premierBut(siege: Siege, route: number): Vec {
+  if (route === 1) return CENTRE;
+  return POSITIONS_QG[siegeSuivant(siege, route === 0 ? 1 : -1)];
 }
 
-/** Où attendent les fêtards en défense, sur leur route, devant le QG. */
-export function pointDeGarde(siege: Siege, route: number): Vec {
-  const c = POSITIONS_QG[siege];
-  const d = directionRoute(siege, route);
-  return { x: c.x + d.x * DISTANCE_GARDE, y: c.y + d.y * DISTANCE_GARDE };
+/** Point de l'avenue à `d` mètres du QG. */
+export function pointSurRoute(siege: Siege, route: number, d: number): Vec {
+  const a = POSITIONS_QG[siege];
+  const b = premierBut(siege, route);
+  const l = distance(a, b) || 1;
+  return { x: a.x + ((b.x - a.x) * d) / l, y: a.y + ((b.y - a.y) * d) / l };
 }
 
-/** Cible d'une route : le premier ennemi vivant dans son sens (ou le plus proche par le centre). */
+/** Position d'une tour d'avenue (rang 0 extérieure, 1 intérieure). */
+export const positionTour = (siege: Siege, route: number, rang: number): Vec =>
+  pointSurRoute(siege, route, TOURS.distances[rang] ?? 20);
+
+/** Cible d'une avenue : le premier ennemi vivant dans son sens (ou en face par le centre). */
 export function cibleDeRoute(siege: Siege, route: number, vivants: readonly Siege[]): Siege | null {
   const ennemis = vivants.filter((s) => s !== siege);
   if (ennemis.length === 0) return null;
@@ -66,12 +82,9 @@ export function cibleDeRoute(siege: Siege, route: number, vivants: readonly Sieg
   return null;
 }
 
-/** Points de passage d'une route, du QG de `siege` jusqu'à celui de `cible`. */
+/** Points de passage d'une avenue, du QG de `siege` jusqu'à celui de `cible`. */
 export function cheminRoute(siege: Siege, route: number, cible: Siege): Vec[] {
-  if (route === 1) {
-    const points = [{ ...CENTRE }];
-    return [...points, positionQg(cible)];
-  }
+  if (route === 1) return [{ ...CENTRE }, positionQg(cible)];
   const sens = route === 0 ? 1 : -1;
   const points: Vec[] = [];
   let courant = siege;
@@ -82,6 +95,48 @@ export function cheminRoute(siege: Siege, route: number, cible: Siege): Vec[] {
   return points;
 }
 
-export const distance = (a: Vec, b: Vec): number => Math.hypot(a.x - b.x, a.y - b.y);
+/** Tronçons des avenues (pour tracer les routes du terrain). */
+export function troncons(): [Vec, Vec][] {
+  const liste: [Vec, Vec][] = [];
+  for (const s of SIEGES) {
+    liste.push([POSITIONS_QG[s], POSITIONS_QG[siegeSuivant(s, 1)]]);
+    liste.push([POSITIONS_QG[s], CENTRE]);
+  }
+  return liste;
+}
 
-export const borneCarte = (v: number): number => Math.min(TAILLE_CARTE - 1, Math.max(1, v));
+/** Distance d'un point à un segment. */
+export function distanceSegment(p: Vec, a: Vec, b: Vec): number {
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const l2 = dx * dx + dy * dy || 1;
+  const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / l2));
+  return Math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy);
+}
+
+const m = TAILLE_CARTE / 2;
+/** Camps neutres, entre les avenues ; bonus de force au nord et au sud, de vitesse à l'ouest et à l'est. */
+export const CAMPS: readonly { pos: Vec; bonus: 'force' | 'vitesse' }[] = [
+  { pos: { x: m, y: 34 }, bonus: 'force' },
+  { pos: { x: m, y: TAILLE_CARTE - 34 }, bonus: 'force' },
+  { pos: { x: 28, y: 46 }, bonus: 'vitesse' },
+  { pos: { x: TAILLE_CARTE - 28, y: TAILLE_CARTE - 46 }, bonus: 'vitesse' },
+];
+
+/** Antennes relais à capturer. */
+export const ANTENNES: readonly Vec[] = [
+  { x: 28, y: TAILLE_CARTE - 44 },
+  { x: TAILLE_CARTE - 28, y: 44 },
+];
+
+/** Endroits où un colis peut tomber (dans les zones entre les avenues). */
+export const POINTS_COLIS: readonly Vec[] = [
+  { x: 46, y: 26 },
+  { x: 76, y: 26 },
+  { x: 26, y: 70 },
+  { x: 94, y: 50 },
+  { x: 46, y: 96 },
+  { x: 76, y: 96 },
+  { x: 26, y: 34 },
+  { x: 94, y: 86 },
+];

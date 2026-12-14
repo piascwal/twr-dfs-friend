@@ -1,54 +1,158 @@
-/* Économie du village : production des bâtiments, construction et amélioration. */
-import { BATIMENTS, CONSTRUCTIBLES, coutAmelioration, pvAuNiveau } from '../donnees/batiments';
-import { NB_EMPLACEMENTS, REVENU_QG } from '../donnees/reglages';
-import { batimentSur, creeBatiment, joueurDe, positionEmplacement } from './etat';
-import type { Etat, Ressource, Siege, Stock, TypeBatiment } from './types';
+/* Économie du quartier : production, constructions, améliorations, âges et recherches. */
+import {
+  BATIMENTS,
+  coutAmelioration,
+  niveauMaxPourAge,
+  production,
+  pvAuNiveau,
+  remiseLabo,
+} from '../donnees/batiments';
+import { AGE_MAX, COUTS_AGE, RECHERCHES, coutEntrainement, coutRecherche } from '../donnees/progression';
+import { NEUTRES, REVENU_QG } from '../donnees/reglages';
+import { bonusDe, bonusJoueur } from './bonus';
+import { NB_EMPLACEMENTS } from './carte';
+import { eclat } from './combat';
+import { batimentSur, creeBatiment, joueurDe, positionEmplacement, qgDe } from './etat';
+import type { Etat, Joueur, Siege, Stock, TypeBatiment } from './types';
 
-export const RESSOURCES: readonly Ressource[] = ['pizza', 'matos', 'thune'];
+const RESSOURCES = ['materiaux', 'argent', 'reputation'] as const;
 
-export const peutPayer = (stock: Stock, cout: Stock): boolean => RESSOURCES.every((r) => stock[r] >= cout[r]);
-
-function paie(stock: Stock, cout: Stock): void {
-  for (const r of RESSOURCES) stock[r] -= cout[r];
+/** Applique la remise sur les coûts (recherche « Bons plans »). */
+export function coutReel(etat: Etat, siege: Siege, cout: Stock): Stock {
+  const f = Math.max(0.4, 1 - bonusDe(etat, siege).couts);
+  return {
+    materiaux: Math.round(cout.materiaux * f),
+    argent: Math.round(cout.argent * f),
+    reputation: cout.reputation,
+  };
 }
 
-/** Ajoute la production de chaque bâtiment, pendant `dt` secondes. */
+export const peutPayer = (j: Joueur, cout: Stock): boolean => RESSOURCES.every((r) => j.stock[r] >= cout[r]);
+
+function paie(j: Joueur, cout: Stock): boolean {
+  if (!peutPayer(j, cout)) return false;
+  for (const r of RESSOURCES) j.stock[r] -= cout[r];
+  return true;
+}
+
+/** Revenus par seconde d'un joueur (QG, bâtiments, antennes, bonus). */
+export function revenus(etat: Etat, j: Joueur): Stock {
+  const b = bonusJoueur(etat, j);
+  const total: Stock = { ...REVENU_QG };
+  for (const bat of etat.batiments) {
+    if (bat.siege !== j.siege) continue;
+    const p = production(bat.type, bat.niveau);
+    for (const r of RESSOURCES) total[r] += p[r];
+  }
+  const antennes = etat.antennes.filter((a) => a.proprio === j.siege).length;
+  const f = 1 + b.production;
+  return {
+    materiaux: total.materiaux * f + b.materiauxFixe,
+    argent: total.argent * f + b.argentFixe + antennes * NEUTRES.revenuAntenne,
+    reputation: total.reputation * (1 + b.reputation),
+  };
+}
+
 export function produit(etat: Etat, dt: number): void {
-  for (const b of etat.batiments) {
-    const joueur = joueurDe(etat, b.siege);
-    if (!joueur?.vivant) continue;
-    const production = b.type === 'qg' ? REVENU_QG : BATIMENTS[b.type].production;
-    for (const r of RESSOURCES) joueur.stock[r] += (production[r] ?? 0) * b.niveau * dt;
+  for (const j of etat.joueurs) {
+    if (!j.vivant) continue;
+    const r = revenus(etat, j);
+    for (const k of RESSOURCES) j.stock[k] += r[k] * dt;
+    j.bonusCamp = Math.max(0, j.bonusCamp - dt);
+    j.bonusBoss = Math.max(0, j.bonusBoss - dt);
+    const reparation = bonusJoueur(etat, j).reparation;
+    if (reparation > 0)
+      for (const b of etat.batiments)
+        if (b.siege === j.siege) b.pv = Math.min(b.pvMax, b.pv + b.pvMax * reparation * dt);
   }
 }
 
-/** Construit sur un emplacement libre si le joueur peut payer ; renvoie true si c'est fait. */
-export function construit(etat: Etat, siege: Siege, emplacement: number, type: TypeBatiment): boolean {
-  const joueur = joueurDe(etat, siege);
-  const pos = positionEmplacement(siege, emplacement);
-  if (!joueur?.vivant || !pos || !CONSTRUCTIBLES.includes(type)) return false;
-  if (emplacement < 0 || emplacement >= NB_EMPLACEMENTS || batimentSur(etat, siege, emplacement))
-    return false;
-  const cout = BATIMENTS[type].cout;
-  if (!peutPayer(joueur.stock, cout)) return false;
-  paie(joueur.stock, cout);
-  creeBatiment(etat, siege, type, emplacement, pos);
-  etat.sons.push('construction');
-  return true;
+/** PV max d'un bâtiment avec le bonus « Béton armé ». */
+const pvMaxAvecBonus = (etat: Etat, siege: Siege, type: TypeBatiment, niveau: number): number =>
+  Math.round(pvAuNiveau(type, niveau) * (1 + bonusDe(etat, siege).batimentsPv));
+
+export function peutConstruire(etat: Etat, siege: Siege, type: TypeBatiment): boolean {
+  const j = joueurDe(etat, siege);
+  return !!j && type !== 'qg' && type !== 'tour' && j.age >= BATIMENTS[type].age;
 }
 
-/** Améliore le bâtiment d'un emplacement (-1 : le QG) ; renvoie true si c'est fait. */
-export function ameliore(etat: Etat, siege: Siege, emplacement: number): boolean {
-  const joueur = joueurDe(etat, siege);
-  const b = batimentSur(etat, siege, emplacement);
-  if (!joueur?.vivant || !b || b.niveau >= BATIMENTS[b.type].niveauMax) return false;
-  const cout = coutAmelioration(b.type, b.niveau);
-  if (!peutPayer(joueur.stock, cout)) return false;
-  paie(joueur.stock, cout);
-  const ancienMax = b.pvMax;
-  b.niveau += 1;
-  b.pvMax = pvAuNiveau(b.type, b.niveau);
-  b.pv += b.pvMax - ancienMax;
+export function construit(etat: Etat, siege: Siege, emplacement: number, type: TypeBatiment): void {
+  const j = joueurDe(etat, siege);
+  const pos = positionEmplacement(siege, emplacement);
+  if (!j || !j.vivant || !pos || emplacement < 0 || emplacement >= NB_EMPLACEMENTS) return;
+  if (!peutConstruire(etat, siege, type) || batimentSur(etat, siege, emplacement)) return;
+  if (!paie(j, coutReel(etat, siege, BATIMENTS[type].cout))) return;
+  const b = creeBatiment(etat, siege, type, emplacement, { ...pos });
+  b.pv = b.pvMax = pvMaxAvecBonus(etat, siege, type, 1);
+  eclat(etat, 'niveau', pos, 2.5, '#ffffff', 0.6);
   etat.sons.push('construction');
-  return true;
+}
+
+export function ameliore(etat: Etat, siege: Siege, emplacement: number): void {
+  const j = joueurDe(etat, siege);
+  const b = batimentSur(etat, siege, emplacement);
+  if (!j || !b || b.niveau >= niveauMaxPourAge(j.age)) return;
+  if (!paie(j, coutReel(etat, siege, coutAmelioration(b.type, b.niveau)))) return;
+  b.niveau++;
+  const pvMax = pvMaxAvecBonus(etat, siege, b.type, b.niveau);
+  b.pv += pvMax - b.pvMax;
+  b.pvMax = pvMax;
+  eclat(etat, 'niveau', b.pos, 2.5, '#ffd23d', 0.8);
+  etat.sons.push('construction');
+}
+
+/** Passe à l'âge suivant : le QG grandit et de nouveaux bâtiments et niveaux se débloquent. */
+export function avanceAge(etat: Etat, siege: Siege): void {
+  const j = joueurDe(etat, siege);
+  const qg = qgDe(etat, siege);
+  if (!j || !qg || j.age >= AGE_MAX) return;
+  const cout = COUTS_AGE[j.age + 1];
+  if (!cout || !paie(j, coutReel(etat, siege, cout))) return;
+  j.age++;
+  qg.niveau = j.age;
+  const pvMax = pvMaxAvecBonus(etat, siege, 'qg', j.age);
+  qg.pv += pvMax - qg.pvMax;
+  qg.pvMax = pvMax;
+  eclat(etat, 'niveau', qg.pos, 4, '#ffd23d', 1.2);
+  etat.sons.push('niveau');
+}
+
+/** Coût d'une recherche pour ce joueur (remise du meilleur laboratoire et des bons plans). */
+export function coutDeRecherche(etat: Etat, siege: Siege, paire: number): Stock | null {
+  const p = RECHERCHES[paire];
+  const labos = etat.batiments.filter((b) => b.siege === siege && b.type === 'laboratoire');
+  if (!p || labos.length === 0) return null;
+  const remise = 1 - remiseLabo(Math.max(...labos.map((b) => b.niveau)));
+  const base = coutRecherche(p.age);
+  return coutReel(etat, siege, {
+    materiaux: base.materiaux * remise,
+    argent: base.argent * remise,
+    reputation: 0,
+  });
+}
+
+export function recherche(etat: Etat, siege: Siege, paire: number, choix: number): void {
+  const j = joueurDe(etat, siege);
+  const p = RECHERCHES[paire];
+  const cout = coutDeRecherche(etat, siege, paire);
+  if (!j || !p || !cout || j.age < p.age || j.recherches[paire] !== -1) return;
+  if (choix !== 0 && choix !== 1) return;
+  if (!paie(j, cout)) return;
+  j.recherches[paire] = choix;
+  // les PV des bâtiments suivent tout de suite un bonus de PV
+  for (const b of etat.batiments) {
+    if (b.siege !== siege || b.type === 'tour') continue;
+    const pvMax = pvMaxAvecBonus(etat, siege, b.type, b.niveau);
+    b.pv += Math.max(0, pvMax - b.pvMax);
+    b.pvMax = pvMax;
+  }
+  etat.sons.push('niveau');
+}
+
+/** Une séance d'entraînement : toutes les futures recrues sont plus fortes. */
+export function entraine(etat: Etat, siege: Siege): void {
+  const j = joueurDe(etat, siege);
+  if (!j || !j.vivant || !paie(j, coutReel(etat, siege, coutEntrainement(j.entrainement)))) return;
+  j.entrainement++;
+  etat.sons.push('niveau');
 }

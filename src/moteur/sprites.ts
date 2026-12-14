@@ -11,41 +11,40 @@ export interface FichePersonnage {
   adjust?: Record<string, { s: number; dx: number; dy: number }>;
 }
 
-export interface Animation {
-  name: string;
-  row: number;
-  frames: number;
-  fps: number;
-}
-
-export interface PlancheAnimee {
+/** Une animation d'une planche de la banque, prête à être jouée. */
+export interface AnimationPlanche {
   image: HTMLImageElement;
   largeur: number;
   hauteur: number;
-  animations: Animation[];
+  ligne: number;
+  images: number;
+  fps: number;
+  /** Ligne des pieds et taille d'un personnage debout dans la case, en pixels. */
+  sol: number;
+  hauteurDebout: number;
 }
 
-interface FichePnj {
-  height?: number;
-  variants: {
-    image: string;
-    animation?: { sheet: string; frameWidth: number; frameHeight: number; animations: Animation[] };
-  }[];
+interface FicheAnimations {
+  sheets: Record<
+    string,
+    {
+      file: string;
+      frameWidth: number;
+      frameHeight: number;
+      sol?: number;
+      hauteurDebout?: number;
+      animations: { name: string; row: number; frames: number; fps: number }[];
+    }
+  >;
 }
 
-interface FicheDecor {
-  width: number;
-  files: string[];
+interface FicheElement {
+  variants: { file?: string }[];
 }
 
 export interface Personnage {
   fiche: FichePersonnage;
   poses: Map<string, HTMLImageElement>;
-}
-
-export interface Decor {
-  largeur: number;
-  images: HTMLImageElement[];
 }
 
 const cache = new Map<string, HTMLImageElement>();
@@ -87,26 +86,52 @@ export async function chargePersonnages(): Promise<Map<string, Personnage>> {
   return resultat;
 }
 
-/** Planches animées d'une famille de PNJ (une par variante qui en a une). */
-export async function chargePnj(id: string): Promise<{ hauteur: number; planches: PlancheAnimee[] }> {
-  const fiche = await json<FichePnj>(`${RACINE}/pnj/${id}/npc.json`);
-  const planches: PlancheAnimee[] = [];
-  for (const v of fiche?.variants ?? []) {
-    if (!v.animation) continue;
-    planches.push({
-      image: image(`${RACINE}/pnj/${id}/${v.animation.sheet}`),
-      largeur: v.animation.frameWidth,
-      hauteur: v.animation.frameHeight,
-      animations: v.animation.animations,
-    });
+/** Animations des personnages qui en ont (planches isométriques), par personnage puis par nom. */
+export async function chargeAnimations(): Promise<Map<string, Map<string, AnimationPlanche>>> {
+  const ids = (await json<string[]>(`${RACINE}/animations/index.json`)) ?? [];
+  const resultat = new Map<string, Map<string, AnimationPlanche>>();
+  for (const id of ids) {
+    const fiche = await json<FicheAnimations>(`${RACINE}/animations/${id}/animations.json`);
+    const anims = new Map<string, AnimationPlanche>();
+    for (const p of Object.values(fiche?.sheets ?? {})) {
+      const img = image(`${RACINE}/animations/${id}/${p.file}`);
+      for (const a of p.animations)
+        anims.set(a.name, {
+          image: img,
+          largeur: p.frameWidth,
+          hauteur: p.frameHeight,
+          ligne: a.row,
+          images: a.frames,
+          fps: a.fps,
+          sol: p.sol ?? p.frameHeight,
+          hauteurDebout: p.hauteurDebout ?? p.frameHeight,
+        });
+    }
+    if (anims.size) resultat.set(id, anims);
   }
-  return { hauteur: fiche?.height ?? 20, planches };
+  return resultat;
 }
 
-export async function chargeDecor(id: string): Promise<Decor | null> {
-  const fiche = await json<FicheDecor>(`${RACINE}/decor/${id}/prop.json`);
-  if (!fiche) return null;
-  return { largeur: fiche.width, images: fiche.files.map((f) => image(`${RACINE}/decor/${id}/${f}`)) };
+/** Images des éléments de quartier déjà dessinés : une par variante (absente si pas encore dessinée). */
+export async function chargeQuartiers(): Promise<Map<string, (HTMLImageElement | undefined)[]>> {
+  const ids = (await json<string[]>(`${RACINE}/quartiers/index.json`)) ?? [];
+  const resultat = new Map<string, (HTMLImageElement | undefined)[]>();
+  await Promise.all(
+    ids.map(async (id) => {
+      const fiche = await json<FicheElement>(`${RACINE}/quartiers/${id}/element.json`);
+      const images = (fiche?.variants ?? []).map((v) =>
+        v.file ? image(`${RACINE}/quartiers/${id}/${v.file}`) : undefined,
+      );
+      if (images.some(Boolean)) resultat.set(id, images);
+    }),
+  );
+  return resultat;
+}
+
+/** Icônes de la banque (blanches sur fond transparent), par clé. */
+export async function chargeIcones(): Promise<Map<string, string>> {
+  const cles = (await json<string[]>(`${RACINE}/icones/index.json`)) ?? [];
+  return new Map(cles.map((c) => [c, `${RACINE}/icones/${c}.png`]));
 }
 
 const vides = new WeakMap<HTMLImageElement, number>();

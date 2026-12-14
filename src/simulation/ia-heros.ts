@@ -1,0 +1,88 @@
+/* Le héros d'une IA : il accompagne ses recrues sur son avenue, se bat, va libérer un camp neutre ou
+   ramasser un colis quand c'est près, et rentre se soigner quand il faiblit. */
+import { HEROS } from '../donnees/reglages';
+import { capaciteDe } from './capacites';
+import { distance, NB_ROUTES, pointSurRoute, positionQg } from './carte';
+import { prochainPas } from './chemins';
+import { plusProche } from './combat';
+import type { Commande, Etat, Heros, Siege, Vec } from './types';
+
+/** Distance à laquelle le héros de l'IA va chercher la bagarre. */
+const AGRESSIVITE = 12;
+/** Part de vie sous laquelle il rentre se soigner, et au-dessus de laquelle il repart. */
+const REPLI = 0.3;
+/** Distance max pour faire un détour vers un colis ou un camp. */
+const DETOUR = 26;
+
+const vers = (de: Vec, a: Vec): Vec => ({ x: a.x - de.x, y: a.y - de.y });
+
+/** Avenue suivie par le héros de l'IA (une par siège, pour ne pas tous aller au même endroit). */
+const routeDe = (siege: Siege): number => (siege * 2 + 1) % NB_ROUTES;
+
+/** La recrue alliée la plus avancée sur son avenue, sinon sa tour extérieure. */
+function front(etat: Etat, siege: Siege): Vec {
+  const route = routeDe(siege);
+  const maison = positionQg(siege);
+  let meilleur: Vec | null = null;
+  for (const u of etat.unites)
+    if (
+      u.camp === siege &&
+      u.route === route &&
+      (!meilleur || distance(u.pos, maison) > distance(meilleur, maison))
+    )
+      meilleur = u.pos;
+  return meilleur ?? pointSurRoute(siege, route, 26);
+}
+
+/** Un colis ou un camp occupé pas trop loin (camps seulement à partir du niveau 3). */
+function detour(etat: Etat, h: Heros): Vec | null {
+  const colis = etat.coffres.find((c) => distance(c.pos, h.pos) < DETOUR);
+  if (colis) return colis.pos;
+  if (h.niveau < 3 || h.pv < h.pvMax * 0.7) return null;
+  const camp = etat.camps.find((c) => c.retour === 0 && distance(c.pos, h.pos) < DETOUR);
+  return camp ? camp.pos : null;
+}
+
+function porteeCapacite(h: Heros, numero: number): number {
+  const c = capaciteDe(h, numero);
+  if (c.genre === 'projectile') return c.portee * 0.7;
+  if (c.genre === 'ruee') return c.distance;
+  if (c.genre === 'soin') return 0;
+  return c.rayon;
+}
+
+const marche = (h: Heros, but: Vec): Commande => {
+  const pas = prochainPas(h.pos, but);
+  const d = vers(h.pos, pas);
+  return { type: 'deplace', siege: h.siege, ...(Math.hypot(d.x, d.y) < 0.8 ? { x: 0, y: 0 } : d) };
+};
+
+function combat(etat: Etat, h: Heros): Commande[] | null {
+  const ennemi = plusProche(etat, h.siege, h.pos, AGRESSIVITE, false);
+  if (!ennemi) return null;
+  const ecart = distance(h.pos, ennemi.pos) - ennemi.rayon;
+  const commandes: Commande[] = [];
+  for (const numero of [0, 1, 2] as const) {
+    if (numero === 2 && h.niveau < HEROS.niveauUltime) continue;
+    const c = capaciteDe(h, numero);
+    const utile = c.genre === 'soin' ? h.pv < h.pvMax * 0.6 : ecart <= porteeCapacite(h, numero);
+    if (h.recharges[numero] === 0 && utile) commandes.push({ type: 'capacite', siege: h.siege, numero });
+  }
+  commandes.push(ecart > 1.5 ? marche(h, ennemi.pos) : { type: 'deplace', siege: h.siege, x: 0, y: 0 });
+  return commandes;
+}
+
+export function decisionHeros(etat: Etat, h: Heros): Commande[] {
+  if (h.reapparition > 0) return [];
+  if (h.pv < h.pvMax * REPLI) return [marche(h, positionQg(h.siege))];
+  const bagarre = combat(etat, h);
+  if (bagarre) return bagarre;
+  const neutre = detour(etat, h);
+  if (neutre) {
+    const proche = plusProche(etat, h.siege, h.pos, HEROS.portee + 3);
+    if (proche && proche.camp === -1)
+      return [{ type: 'deplace', siege: h.siege, ...vers(h.pos, proche.pos) }];
+    return [marche(h, neutre)];
+  }
+  return [marche(h, front(etat, h.siege))];
+}

@@ -1,0 +1,110 @@
+/* Ce qu'on trouve hors des avenues : camps neutres qui reviennent, boss du centre, colis surprise
+   (un objet pour le héros, ou des ressources) et antennes relais à capturer. */
+import { OBJETS, OBJETS_MAX } from '../donnees/progression';
+import { NEUTRES } from '../donnees/reglages';
+import { entier } from './alea';
+import { CENTRE, POINTS_COLIS, distance } from './carte';
+import { eclat, oublieCibles } from './combat';
+import { annonce, creeUnite, joueurDe, nouvelId, peupleCamp } from './etat';
+import { ajustePv } from './progression';
+import type { Etat, Heros, Siege } from './types';
+
+/** Rayon dans lequel un héros ramasse un colis. */
+const RAMASSAGE = 1.8;
+/** Ressources d'un colis quand le héros a déjà ses trois objets. */
+const COLIS_RESSOURCES = { materiaux: 150, argent: 150 };
+
+function campsQuiReviennent(etat: Etat, dt: number): void {
+  for (const c of etat.camps) {
+    if (c.retour <= 0) continue;
+    c.retour = Math.max(0, c.retour - dt);
+    if (c.retour === 0) {
+      peupleCamp(etat, c);
+      oublieCibles(etat);
+    }
+  }
+}
+
+function boss(etat: Etat, dt: number): void {
+  if (etat.unites.some((u) => u.genre === 'boss')) return;
+  etat.boss -= dt;
+  if (etat.boss > 0) return;
+  etat.boss = NEUTRES.retourBoss;
+  etat.unites.push(creeUnite(etat, -1, 'boss', { ...CENTRE }));
+  oublieCibles(etat);
+  annonce(etat, 'Le boss est apparu au centre !');
+}
+
+function colis(etat: Etat, dt: number): void {
+  etat.coffre -= dt;
+  if (etat.coffre > 0) return;
+  etat.coffre = NEUTRES.intervalleCoffre;
+  if (etat.coffres.length >= NEUTRES.coffresMax) return;
+  const libres = POINTS_COLIS.filter((p) => !etat.coffres.some((c) => distance(c.pos, p) < 1));
+  const pos = libres[entier(etat, libres.length)];
+  if (!pos) return;
+  etat.coffres.push({ id: nouvelId(etat), pos: { ...pos } });
+  annonce(etat, 'Un colis surprise est tombé !');
+}
+
+/** Ouvre un colis : un objet que le héros n'a pas encore, ou des ressources. */
+function ouvre(etat: Etat, h: Heros): void {
+  const manquants = OBJETS.filter((o) => !h.objets.includes(o.id));
+  const j = joueurDe(etat, h.siege);
+  if (h.objets.length < OBJETS_MAX && manquants.length > 0) {
+    const objet = manquants[entier(etat, manquants.length)];
+    if (objet) {
+      h.objets.push(objet.id);
+      ajustePv(etat, h);
+      annonce(etat, `${objet.nom} : ${objet.texte}`, h.siege);
+    }
+  } else if (j) {
+    j.stock.materiaux += COLIS_RESSOURCES.materiaux;
+    j.stock.argent += COLIS_RESSOURCES.argent;
+    annonce(etat, 'Colis : +150 matériaux, +150 argent', h.siege);
+  }
+  etat.sons.push('coffre');
+}
+
+function ramassage(etat: Etat): void {
+  for (const h of etat.heros) {
+    if (h.reapparition > 0) continue;
+    const c = etat.coffres.find((x) => distance(x.pos, h.pos) < RAMASSAGE);
+    if (!c) continue;
+    etat.coffres = etat.coffres.filter((x) => x !== c);
+    eclat(etat, 'niveau', c.pos, 1.5, '#ffd23d', 0.7);
+    ouvre(etat, h);
+  }
+}
+
+/** Une antenne se prend en restant seul à côté pendant quelques secondes. */
+function antennes(etat: Etat, dt: number): void {
+  for (const a of etat.antennes) {
+    const presents = new Set<Siege>(
+      etat.heros
+        .filter((h) => h.reapparition <= 0 && distance(h.pos, a.pos) < NEUTRES.rayonAntenne)
+        .map((h) => h.siege),
+    );
+    const seul = presents.size === 1 ? [...presents][0] : undefined;
+    if (seul === undefined || seul === a.proprio) {
+      a.capture = Math.max(0, a.capture - dt / NEUTRES.dureeCapture);
+      continue;
+    }
+    if (a.preneur !== seul) a.capture = 0;
+    a.preneur = seul;
+    a.capture += dt / NEUTRES.dureeCapture;
+    if (a.capture < 1) continue;
+    a.proprio = seul;
+    a.capture = 0;
+    eclat(etat, 'niveau', a.pos, 2, '#ffffff', 0.8);
+    annonce(etat, 'Antenne capturée !', seul);
+  }
+}
+
+export function agitNeutres(etat: Etat, dt: number): void {
+  campsQuiReviennent(etat, dt);
+  boss(etat, dt);
+  colis(etat, dt);
+  ramassage(etat);
+  antennes(etat, dt);
+}

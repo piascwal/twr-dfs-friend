@@ -1,5 +1,6 @@
 /* Traduit le clavier et le joystick tactile en commandes de jeu pour le joueur local. */
 import type { Commande, Siege, Vec } from '../simulation/types';
+import { directionSol } from '../rendu/iso';
 import { actionDeTouche, type Action } from './commandes';
 
 /** Renvoie la direction même sans changement, au cas où un message se serait perdu. */
@@ -7,10 +8,11 @@ const RAPPEL_DIRECTION = 0.5;
 
 export interface Reactions {
   envoie: (c: Commande) => void;
-  qg: () => void;
-  posture: () => void;
+  quartier: () => void;
   pause: () => void;
 }
+
+const NUMEROS: Partial<Record<Action, 0 | 1 | 2>> = { capacite1: 0, capacite2: 1, ultime: 2 };
 
 export class Controle {
   private readonly appuyees = new Set<Action>();
@@ -27,10 +29,9 @@ export class Controle {
     }
     e.preventDefault();
     this.appuyees.add(action);
-    if (action === 'capacite1' || action === 'capacite2')
-      this.reactions.envoie({ type: 'capacite', siege: this.siege, numero: action === 'capacite1' ? 0 : 1 });
-    if (action === 'qg') this.reactions.qg();
-    if (action === 'posture') this.reactions.posture();
+    const numero = NUMEROS[action];
+    if (numero !== undefined) this.reactions.envoie({ type: 'capacite', siege: this.siege, numero });
+    if (action === 'quartier') this.reactions.quartier();
     if (action === 'pause') this.reactions.pause();
   };
 
@@ -58,9 +59,9 @@ export class Controle {
     return { x: x / l, y: y / l };
   }
 
-  /** À appeler à chaque image : envoie la direction si elle a changé. */
+  /** À appeler à chaque image : envoie la direction (sur le sol) si elle a changé. */
   tour(dt: number): void {
-    const d = this.tactile ?? this.directionClavier();
+    const d = directionSol(this.tactile ?? this.directionClavier());
     this.depuisEnvoi += dt;
     const change = Math.abs(d.x - this.derniere.x) > 0.05 || Math.abs(d.y - this.derniere.y) > 0.05;
     if (!change && this.depuisEnvoi < RAPPEL_DIRECTION) return;
