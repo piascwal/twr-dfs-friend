@@ -1,50 +1,114 @@
 /* Les emplacements de construction du quartier : contour au sol et pastille « + » quand on peut y
    construire, compte à rebours sur les gravats pendant le déblaiement. */
-import { RUINES } from '../donnees/reglages';
+import { BATIMENTS, RAYON_TAILLE } from '../donnees/batiments';
+import { RUINES, TOURS } from '../donnees/reglages';
 import { positionsEmplacements } from '../simulation/carte';
 import { batimentSur, joueurDe } from '../simulation/etat';
 import type { Etat, Siege, Vec } from '../simulation/types';
 import { trace } from '../ui/icones';
 import { versEcran, type Camera } from './iso';
 
-export function emplacements(
+/** Taille de la pastille « + » en mètres à l'écran (sert aussi à viser au toucher). */
+export const TAILLE_PASTILLE = 1.4;
+/** Durée de l'onde de sélection (s). */
+const ONDE_SELECTION = 0.35;
+
+/** Sélection en cours : emplacement ou bâtiment dont la fiche est ouverte, et l'instant du toucher. */
+export interface Selection {
+  emplacement: number | null;
+  batiment: number | null;
+  depuis: number;
+}
+
+/** Ce qui se dessine pour chaque emplacement libre de ce joueur (position, déblaiement restant). */
+function libres(etat: Etat, siege: Siege): { p: Vec; i: number; reste: number }[] {
+  const j = joueurDe(etat, siege);
+  if (!j) return [];
+  return positionsEmplacements(siege)
+    .map((p, i) => ({ p, i, reste: j.deblaiement[i] ?? 0 }))
+    .filter(({ i }) => !batimentSur(etat, siege, i));
+}
+
+/** Losange au sol d'un emplacement (demi-côté r, en mètres). */
+function losange(ctx: CanvasRenderingContext2D, cam: Camera, p: Vec, r: number): void {
+  const coins = [
+    { x: p.x - r, y: p.y - r },
+    { x: p.x + r, y: p.y - r },
+    { x: p.x + r, y: p.y + r },
+    { x: p.x - r, y: p.y + r },
+  ].map((q) => versEcran(cam, q));
+  ctx.beginPath();
+  coins.forEach((c, k) => (k ? ctx.lineTo(c.x, c.y) : ctx.moveTo(c.x, c.y)));
+  ctx.closePath();
+}
+
+/** Au sol, sous tout le reste : contour des emplacements libres et halo de la sélection. */
+export function emplacementsAuSol(
   ctx: CanvasRenderingContext2D,
   cam: Camera,
   etat: Etat,
   siege: Siege,
-  emplacementChoisi: number | null,
+  sel: Selection,
+  temps: number,
 ): void {
-  const j = joueurDe(etat, siege);
-  positionsEmplacements(siege).forEach((p, i) => {
-    if (!j || batimentSur(etat, siege, i)) return;
-    const reste = j.deblaiement[i] ?? 0;
-    if (reste > 0) {
-      pastilleDeblaiement(ctx, versEcran(cam, p), cam.echelle * 1.4, reste);
-      return;
-    }
-    const choisi = emplacementChoisi === i;
-    const r = 1.8;
-    const coins = [
-      { x: p.x - r, y: p.y - r },
-      { x: p.x + r, y: p.y - r },
-      { x: p.x + r, y: p.y + r },
-      { x: p.x - r, y: p.y + r },
-    ].map((q) => versEcran(cam, q));
-    ctx.beginPath();
-    coins.forEach((c, k) => (k ? ctx.lineTo(c.x, c.y) : ctx.moveTo(c.x, c.y)));
-    ctx.closePath();
-    ctx.fillStyle = choisi ? 'rgba(111,217,74,0.4)' : 'rgba(255,255,255,0.18)';
+  for (const { p, i, reste } of libres(etat, siege)) {
+    if (reste > 0) continue;
+    const choisi = sel.emplacement === i;
+    losange(ctx, cam, p, 1.8);
+    ctx.fillStyle = choisi ? 'rgba(111,217,74,0.45)' : 'rgba(255,255,255,0.18)';
     ctx.fill();
     ctx.setLineDash([4, 4]);
     ctx.strokeStyle = choisi ? '#a6f265' : 'rgba(255,255,255,0.7)';
-    ctx.lineWidth = 2;
+    ctx.lineWidth = choisi ? 3 : 2;
     ctx.stroke();
     ctx.setLineDash([]);
-    // pastille « + » : on touche l'emplacement pour y construire
+  }
+  const b = sel.batiment === null ? undefined : etat.batiments.find((x) => x.id === sel.batiment);
+  if (b)
+    halo(
+      ctx,
+      cam,
+      b.pos,
+      b.type === 'tour' ? TOURS.rayon : RAYON_TAILLE[BATIMENTS[b.type].taille],
+      temps - sel.depuis,
+    );
+  const e = sel.emplacement === null ? undefined : positionsEmplacements(siege)[sel.emplacement];
+  if (e) halo(ctx, cam, e, 1.8, temps - sel.depuis);
+}
+
+/** Halo de sélection au pied de ce qu'on a touché : une onde vive au toucher, puis un contour qui respire. */
+function halo(ctx: CanvasRenderingContext2D, cam: Camera, p: Vec, r: number, age: number): void {
+  const onde = Math.min(1, age / ONDE_SELECTION);
+  ctx.save();
+  if (onde < 1) {
+    losange(ctx, cam, p, r * (1 + onde * 0.6));
+    ctx.globalAlpha = 1 - onde;
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 4;
+    ctx.stroke();
+  }
+  losange(ctx, cam, p, r + 0.2);
+  ctx.globalAlpha = 0.65 + 0.35 * Math.sin(age * 5);
+  ctx.strokeStyle = '#a6f265';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  ctx.restore();
+}
+
+/** Par-dessus les bâtiments : pastilles « + » (jamais cachées par un bâtiment devant) et déblaiements. */
+export function pastillesEmplacements(
+  ctx: CanvasRenderingContext2D,
+  cam: Camera,
+  etat: Etat,
+  siege: Siege,
+  sel: Selection,
+): void {
+  for (const { p, i, reste } of libres(etat, siege)) {
     const c = versEcran(cam, p);
-    const t = cam.echelle * 1.4;
-    pastillePlus(ctx, c, t, choisi);
-  });
+    const t = cam.echelle * TAILLE_PASTILLE;
+    if (reste > 0) pastilleDeblaiement(ctx, c, t, reste);
+    else pastillePlus(ctx, c, t, sel.emplacement === i);
+  }
 }
 
 /** Pastille « + » d'un emplacement libre : bouton de jeu vert, contour sombre, reflet et tranche. */

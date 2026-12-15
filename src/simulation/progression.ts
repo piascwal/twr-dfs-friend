@@ -1,7 +1,7 @@
 /* Progression du héros : XP, niveaux, paliers de talents, et ses caractéristiques du moment
    (base × niveau × talents × objets × recherches). */
 import { CHOIX_PAR_PALIER, PALIERS_TALENTS } from '../donnees/progression';
-import { HEROS } from '../donnees/reglages';
+import { EFFETS, HEROS } from '../donnees/reglages';
 import { bonusHeros } from './bonus';
 import { eclat } from './combat';
 import type { Etat, Heros } from './types';
@@ -55,7 +55,9 @@ export function gagneXp(etat: Etat, h: Heros, xp: number): void {
     h.niveau++;
     if (PALIERS_TALENTS.includes(h.niveau)) h.talents.push(-1);
     ajustePv(etat, h);
-    eclat(etat, 'niveau', h.pos, 1.5, '#ffd23d', 0.9);
+    eclat(etat, 'niveau', h.pos, 2.4, '#ffd23d', EFFETS.dureeNiveau);
+    const aura = etat.eclats[etat.eclats.length - 1];
+    if (aura) aura.suit = h.id;
     etat.sons.push('niveau');
   }
   if (h.niveau >= HEROS.niveauMax) h.xp = 0;

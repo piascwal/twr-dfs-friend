@@ -58,7 +58,11 @@ export function appliqueCommande(etat: Etat, c: Commande): void {
 }
 
 function decompteEclats(etat: Etat, dt: number): void {
-  for (const e of etat.eclats) e.duree -= dt;
+  for (const e of etat.eclats) {
+    e.duree -= dt;
+    const h = e.suit === undefined ? undefined : etat.heros.find((x) => x.id === e.suit);
+    if (h) e.pos = { ...h.pos };
+  }
   etat.eclats = etat.eclats.filter((e) => e.duree > 0);
 }
 

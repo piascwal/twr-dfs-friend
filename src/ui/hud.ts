@@ -10,7 +10,7 @@ import { xpPourNiveau } from '../simulation/progression';
 import type { Annonce, Commande, Etat, Siege } from '../simulation/types';
 import { court, RESSOURCES, NOMS_RESSOURCES } from './couts';
 import { el } from './dom';
-import { Fiche } from './fiche';
+import { Fiche, type Sujet } from './fiche';
 import { iconeObjet } from './boutique';
 import { icone } from './icones';
 import { Joystick } from './joystick';
@@ -21,10 +21,8 @@ export interface OptionsHud {
   etat: () => Etat;
   envoie: (c: Commande) => void;
   pause: () => void;
-  /** Emplacement libre du joueur sous ce point de l'écran, s'il y en a un. */
-  emplacementSous: (x: number, y: number) => number | null;
-  /** Bâtiment (son identifiant) sous ce point de l'écran, s'il y en a un de visible. */
-  batimentSous: (x: number, y: number) => number | null;
+  /** Ce qui est sous ce point de l'écran : emplacement libre du joueur ou bâtiment visible. */
+  cibleSous: (x: number, y: number) => Cible | null;
   /** Point touché sur la minicarte : la vue y va (renvoie false hors de la minicarte). */
   regarde: (x: number, y: number) => boolean;
   /** La caméra regarde-t-elle ailleurs que le héros ? */
@@ -32,12 +30,15 @@ export interface OptionsHud {
   /** Ramène la caméra sur le héros. */
   recentre: () => void;
   nom: (perso: string) => string;
-  /** Prévient le rendu de l'emplacement mis en avant. */
-  surChoix: (emplacement: number | null) => void;
+  /** Prévient de ce qui est mis en avant (fiche ouverte) ; null quand elle se ferme. */
+  surChoix: (sujet: Sujet | null) => void;
   portrait: (perso: string) => string | null;
 }
 
 const DUREE_ANNONCE = 4;
+/** Ce qu'un toucher vise sur la carte. */
+export type Cible = { genre: 'emplacement'; ou: number } | { genre: 'batiment'; id: number };
+
 /** Un appui court et presque immobile est un « toucher » (fiche d'un bâtiment). */
 const TOUCHER = { duree: 0.35, distance: 12 };
 
@@ -63,7 +64,7 @@ export class Hud {
   private readonly controle: Controle;
   private readonly fiche: Fiche;
   /** Appui en cours : où et quand il a commencé, et s'il déplace la vue sur la minicarte. */
-  private appui: { x: number; y: number; t: number; minicarte: boolean } | null = null;
+  private appui: { x: number; y: number; t: number; minicarte: boolean; cible?: Cible | null } | null = null;
   private messages: { texte: string; reste: number }[] = [];
 
   constructor(private readonly o: OptionsHud) {
@@ -108,8 +109,9 @@ export class Hud {
       const minicarte = this.o.regarde(e.clientX, e.clientY);
       this.appui = { x: e.clientX, y: e.clientY, t: performance.now(), minicarte };
       if (minicarte) return zone.setPointerCapture(e.pointerId);
-      const emplacement = this.o.emplacementSous(e.clientX, e.clientY);
-      if (emplacement !== null) return this.fiche.bascule({ genre: 'emplacement', ou: emplacement });
+      const cible = this.o.cibleSous(e.clientX, e.clientY);
+      if (cible?.genre === 'emplacement') return this.fiche.bascule(cible);
+      this.appui.cible = cible;
       if (e.pointerType === 'mouse' || e.clientX < window.innerWidth * 0.6) {
         zone.setPointerCapture(e.pointerId);
         this.joystick.commence(e);
@@ -146,9 +148,7 @@ export class Hud {
     if (!a || a.minicarte || e.type !== 'pointerup') return;
     const court = (performance.now() - a.t) / 1000 < TOUCHER.duree;
     if (!court || Math.hypot(e.clientX - a.x, e.clientY - a.y) > TOUCHER.distance) return;
-    const id = this.o.batimentSous(e.clientX, e.clientY);
-    if (id === null) return;
-    this.fiche.bascule({ genre: 'batiment', id });
+    if (a.cible?.genre === 'batiment') this.fiche.bascule(a.cible);
   }
 
   /** Touche du quartier : la fiche du QG (âge du quartier). */

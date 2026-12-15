@@ -15,7 +15,7 @@ import {
   metAJour,
   type Brouillard,
 } from './brouillard';
-import { emplacements } from './emplacements';
+import { emplacementsAuSol, pastillesEmplacements, type Selection } from './emplacements';
 import { dessineDecor, placeDecor, type ElementDecor } from './decor';
 import { dessineObjet, placeObjets, type ObjetDecor } from './objets-decor';
 import {
@@ -47,7 +47,8 @@ export interface Vue {
   decor: ElementDecor[];
   objets: ObjetDecor[];
   /** Emplacement mis en avant (panneau du quartier ouvert). */
-  emplacementChoisi: number | null;
+  /** Ce que le joueur a touché (fiche ouverte). */
+  selection: Selection;
   /** Dernière position suivie par la caméra (garde la vue quand le héros est à terre). */
   suivi: Vec;
   /** Point regardé quand le joueur a touché la minicarte (null : la caméra suit le héros). */
@@ -64,7 +65,7 @@ export const creeVue = (ressources: Ressources): Vue => ({
   brouillard: creeBrouillard(),
   decor: placeDecor(),
   objets: placeObjets(),
-  emplacementChoisi: null,
+  selection: { emplacement: null, batiment: null, depuis: 0 },
   suivi: { x: TAILLE_CARTE / 2, y: TAILLE_CARTE / 2 },
   vueLibre: null,
   temps: 0,
@@ -176,8 +177,9 @@ export function dessineScene(
   };
   metAJour(vue.brouillard, etat, siege);
   dessineSol(ctx, cam, vue.sol);
-  emplacements(ctx, cam, etat, siege, vue.emplacementChoisi);
+  emplacementsAuSol(ctx, cam, etat, siege, vue.selection, vue.temps);
   for (const d of elements(ctx, cam, etat, siege, vue)) d.dessine();
+  pastillesEmplacements(ctx, cam, etat, siege, vue.selection);
   for (const e of etat.eclats)
     if (visible(cam, e.pos, 6) && estVisible(vue.brouillard, e.pos))
       dessineEclat(ctx, cam, e, vue.ressources);

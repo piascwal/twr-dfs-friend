@@ -128,6 +128,7 @@ export function dessineEclat(ctx: CanvasRenderingContext2D, cam: Camera, e: Ecla
   const t = 1 - e.duree / e.dureeMax;
   const img = imageEclat(r, e, t);
   if (!img) return dessin(ctx, cam, { ...e, genre: SECOURS[e.genre] }, t);
+  if (e.genre === 'niveau') return aura(ctx, cam, e, img, t);
   const l = e.rayon * 2 * cam.echelle * 1.6;
   const h = (l * img.naturalHeight) / img.naturalWidth;
   if (AU_SOL.includes(e.genre)) {
@@ -215,4 +216,20 @@ export function dessineCamp(ctx: CanvasRenderingContext2D, cam: Camera, c: CampN
       cam.echelle * 2.4,
       c.retour > 0 ? '#9aa0a8' : '#e9a23b',
     );
+}
+
+/** Hauteur de l'aura de montée de niveau, en mètres : elle enveloppe tout le héros. */
+const HAUTEUR_AURA = 5.5;
+
+/** Montée de niveau : colonne de lumière posée aux pieds du héros, translucide (le héros reste
+    visible au travers), qui s'ouvre puis s'efface. */
+function aura(ctx: CanvasRenderingContext2D, cam: Camera, e: Eclat, img: HTMLImageElement, t: number): void {
+  const h = HAUTEUR_AURA * cam.echelle * (e.rayon / 2.4);
+  const l = (h * img.naturalWidth) / img.naturalHeight;
+  const pied = versEcran(cam, e.pos);
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.globalAlpha = 0.75 * Math.min(1, (1 - t) * 3);
+  ctx.drawImage(img, pied.x - l / 2, pied.y - h * 0.9, l, h);
+  ctx.restore();
 }

@@ -181,6 +181,8 @@ export interface Eclat {
   couleur: string;
   duree: number;
   dureeMax: number;
+  /** Id du héros que l'effet accompagne (montée de niveau) : il suit ses pas. */
+  suit?: number;
 }
 
 /** Camp neutre : ses bestioles réapparaissent un moment après avoir été vaincues. */
