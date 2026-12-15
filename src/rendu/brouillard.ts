@@ -34,8 +34,11 @@ function eclaire(b: Brouillard, p: Vec, rayon: number): void {
     }
 }
 
-/** Recalcule ce que voit le joueur local (tout, s'il a été éliminé). */
-export function metAJour(b: Brouillard, etat: Etat, siege: Siege): void {
+/** Rayon dévoilé autour du QG qui tombe en fin de partie. */
+const VUE_FIN = 22;
+
+/** Recalcule ce que voit le joueur local (tout, s'il a été éliminé ; et le QG qui tombe en fin de partie). */
+export function metAJour(b: Brouillard, etat: Etat, siege: Siege, devoile: Vec | null = null): void {
   const vivant = etat.joueurs.find((j) => j.siege === siege)?.vivant !== false;
   b.visible.fill(vivant ? 0 : 1);
   if (!vivant) b.explore.fill(1);
@@ -45,6 +48,7 @@ export function metAJour(b: Brouillard, etat: Etat, siege: Siege): void {
       eclaire(b, bat.pos, bat.type === 'qg' ? VUE.qg : bat.type === 'tour' ? VUE.tour : VUE.batiment);
   for (const u of etat.unites) if (u.camp === siege) eclaire(b, u.pos, VUE.unite);
   for (const r of etat.reveles) if (r.siege === siege) eclaire(b, r.pos, PLANTES.rayonPhare);
+  if (devoile) eclaire(b, devoile, VUE_FIN);
   const ctx = b.toile.getContext('2d');
   if (!ctx) return;
   const image = ctx.createImageData(CASES, CASES);

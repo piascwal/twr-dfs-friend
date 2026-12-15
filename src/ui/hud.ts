@@ -191,7 +191,7 @@ export class Hud {
     html(
       this.herosCarte,
       `<div class="portrait${talent ? ' a-choisir' : ''}"${portrait ? ` style="background-image:url('${portrait}')"` : ''}>${talent ? `<span class="pastille-talent" title="Point ou talent à choisir">${points > 0 ? `<b>${points}</b>` : icone('etoile')}</span>` : ''}</div>
-      <div class="jauges"><span class="niveau-heros">Niv. ${j?.niveau ?? 1}</span><i class="pv" style="width:${Math.round((h.pv / h.pvMax) * 100)}%"></i><i class="xp" style="width:${Math.round(xp * 100)}%"></i></div><div class="objets">${objets}</div>${this.o.vueLibre() ? `<button class="rond recentrer" data-recentre title="Revenir sur le héros">${icone('joueurs')}</button>` : ''}`,
+      <div class="jauges"><span class="niveau-heros">Niv. ${h.niveau}</span><i class="pv" style="width:${Math.round((h.pv / h.pvMax) * 100)}%"></i><i class="xp" style="width:${Math.round(xp * 100)}%"></i></div><div class="objets">${objets}</div>${this.o.vueLibre() ? `<button class="rond recentrer" data-recentre title="Revenir sur le héros">${icone('joueurs')}</button>` : ''}`,
     );
     html(this.retour, h.reapparition > 0 ? `<span>Retour dans ${Math.ceil(h.reapparition)} s</span>` : '');
   }

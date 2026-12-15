@@ -80,7 +80,8 @@ function verifieVictoire(etat: Etat): void {
 export function pas(etat: Etat, commandes: readonly Commande[], dt: number): void {
   etat.sons = [];
   etat.annonces = [];
-  if (etat.gagnant !== null) return;
+  // partie finie : seuls les effets finissent de se jouer (l'explosion du dernier QG)
+  if (etat.gagnant !== null) return decompteEclats(etat, dt);
   etat.temps += dt;
   for (const c of commandes) appliqueCommande(etat, c);
   produit(etat, dt);

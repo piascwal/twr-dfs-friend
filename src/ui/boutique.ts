@@ -25,8 +25,8 @@ function ligneObjet(id: string, j: Joueur, porte: boolean, plein: boolean, ici: 
   if (!o) return '';
   const revente = Math.round(o.prix * BOUTIQUE.revente);
   const bouton = porte
-    ? `<button class="btn${ici ? '' : ' grise'}" data-vend="${o.id}"><span>Revendre</span><span class="prix">${icone('argent')}${revente}</span></button>`
-    : `<button class="btn principal${ici && !plein && j.stock.argent >= o.prix ? '' : ' grise'}" data-achete="${o.id}"><span class="prix${j.stock.argent < o.prix ? ' manque' : ''}">${icone('argent')}${court(o.prix)}</span></button>`;
+    ? `<button class="btn${ici ? '' : ' grise'}" data-vend="${o.id}"><span>Revendre</span><span class="prix">${icone(BOUTIQUE.monnaie)}${revente}</span></button>`
+    : `<button class="btn principal${ici && !plein && j.stock[BOUTIQUE.monnaie] >= o.prix ? '' : ' grise'}" data-achete="${o.id}"><span class="prix${j.stock[BOUTIQUE.monnaie] < o.prix ? ' manque' : ''}">${icone(BOUTIQUE.monnaie)}${court(o.prix)}</span></button>`;
   return `<div class="ligne-objet">${iconeObjet(o.id, 'ico objet-image')}<div><b>${o.nom}</b><small>${o.texte}</small></div>${bouton}</div>`;
 }
 
@@ -40,7 +40,7 @@ export function blocBoutique(etat: Etat, j: Joueur): string {
     .map((o) => ligneObjet(o.id, j, false, plein, ici))
     .join('');
   return `<div class="bloc boutique">
-      <div class="detail-titre">${icone('argent')}<b>Boutique</b><span>${h.objets.length} / ${OBJETS_MAX}</span></div>
+      <div class="detail-titre">${icone(BOUTIQUE.monnaie)}<b>Boutique</b><span>${h.objets.length} / ${OBJETS_MAX}</span></div>
       ${ici ? '' : '<p class="raison">Ramène ton héros au QG pour acheter.</p>'}
       ${portes}${aVendre}
     </div>`;

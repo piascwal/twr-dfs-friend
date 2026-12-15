@@ -53,6 +53,8 @@ export interface Vue {
   suivi: Vec;
   /** Point regardé quand le joueur a touché la minicarte (null : la caméra suit le héros). */
   vueLibre: Vec | null;
+  /** Endroit dévoilé malgré le brouillard (le QG qui tombe en fin de partie). */
+  devoile: Vec | null;
   temps: number;
 }
 
@@ -68,6 +70,7 @@ export const creeVue = (ressources: Ressources): Vue => ({
   selection: { emplacement: null, batiment: null, depuis: 0 },
   suivi: { x: TAILLE_CARTE / 2, y: TAILLE_CARTE / 2 },
   vueLibre: null,
+  devoile: null,
   temps: 0,
 });
 
@@ -175,7 +178,7 @@ export function dessineScene(
     hauteur,
     tour,
   };
-  metAJour(vue.brouillard, etat, siege);
+  metAJour(vue.brouillard, etat, siege, vue.devoile);
   dessineSol(ctx, cam, vue.sol);
   emplacementsAuSol(ctx, cam, etat, siege, vue.selection, vue.temps);
   for (const d of elements(ctx, cam, etat, siege, vue)) d.dessine();

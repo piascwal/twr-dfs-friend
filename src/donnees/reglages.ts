@@ -145,7 +145,9 @@ export const PLANTES = {
 };
 
 /** Boutique : on achète près de son QG ; un objet revendu rapporte la moitié de son prix. */
-export const BOUTIQUE = { rayon: 9, revente: 0.5 };
+/** Boutique : payée en réputation, que l'on gagne en combattant (recrues, héros, tours, camps, boss, mascottes)
+    et avec la statue. */
+export const BOUTIQUE = { rayon: 9, revente: 0.5, monnaie: 'reputation' as const };
 
 /** Marécages : les héros y avancent moins vite. */
 export const MARAIS = { vitesse: 0.65 };
