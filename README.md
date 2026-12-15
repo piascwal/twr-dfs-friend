@@ -32,8 +32,7 @@ ou en multijoueur sur le même Wi-Fi grâce à [lan-kit](https://github.com/pias
   d'XP en plus ; en Normal et Difficile, les héros IA se liguent contre un meneur qui s'envole.
 - **Cible** : toucher un ennemi (héros, recrue, bâtiment) le désigne ; le héros le vise en priorité (attaques et
   capacités) tant qu'il est à portée raisonnable. Le toucher à nouveau annule.
-- **Primes** : chaque gain d'un coup (ennemi abattu, colis, boss) fait s'envoler un « +N » sous la ressource
-  (`src/ui/gains.ts`) ; une antenne capturée rapporte de l'argent, écrit à son pied.
+- **Antennes** : une antenne capturée rapporte de l'argent, écrit à son pied.
 - **Musique** : boucle de fête synthétisée (`src/moteur/musique.ts`) qui s'étoffe à 4 min puis à l'heure de
   pointe ; coupée en pause, en arrière-plan, et par le réglage Musique.
 - **Héros** : un kit tiré du thème de chacun (`src/donnees/kits.ts`) dans une famille (mêlée au contact,
@@ -42,6 +41,9 @@ ou en multijoueur sur le même Wi-Fi grâce à [lan-kit](https://github.com/pias
   défense, équipe ; une petite pastille sur le portrait, les cartes sont dans la fiche du héros), objets trouvés dans les
   colis. Camps neutres, deux zones de boss gardées par un chef, boss central et antennes relais à capturer,
   sous le brouillard.
+- **Équité** : la mascotte change de scène à chaque fois (deux scènes symétriques), le boss apparaît au centre
+  ou dans une des deux clairières, tiré au sort et montré une minute avant ; tous les lieux sont accessibles à
+  pied (test `tests/equite.test.ts`).
 - Les images (bâtiments par quartier, tours, terrain, effets) viennent de la collection `quartiers/` de
   sprite-bank ; tant qu'une image manque, le jeu dessine un volume simple aux couleurs du quartier.
 

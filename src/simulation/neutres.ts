@@ -3,7 +3,7 @@
 import { OBJETS, OBJETS_MAX } from '../donnees/progression';
 import { NEUTRES } from '../donnees/reglages';
 import { entier } from './alea';
-import { CENTRE, POINTS_COLIS, distance } from './carte';
+import { CENTRE, LIEUX_BOSS, POINTS_COLIS, distance } from './carte';
 import { eclat, oublieCibles } from './combat';
 import { annonce, creeUnite, joueurDe, nouvelId, peupleCamp } from './etat';
 import { ajustePv } from './progression';
@@ -30,9 +30,15 @@ function boss(etat: Etat, dt: number): void {
   etat.boss -= dt;
   if (etat.boss > 0) return;
   etat.boss = NEUTRES.retourBoss;
-  etat.unites.push(creeUnite(etat, -1, 'boss', { ...CENTRE }));
+  const lieu = LIEUX_BOSS[etat.lieuBoss] ?? CENTRE;
+  etat.unites.push(creeUnite(etat, -1, 'boss', { ...lieu }));
   oublieCibles(etat);
-  annonce(etat, 'Le boss est apparu au centre !');
+  annonce(
+    etat,
+    etat.lieuBoss === 0 ? 'Le boss est apparu au centre !' : 'Le boss est apparu dans une clairière !',
+  );
+  // le prochain apparaîtra ailleurs, tiré au sort (montré une minute avant sur la carte)
+  etat.lieuBoss = (etat.lieuBoss + 1 + entier(etat, LIEUX_BOSS.length - 1)) % LIEUX_BOSS.length;
 }
 
 function colis(etat: Etat, dt: number): void {

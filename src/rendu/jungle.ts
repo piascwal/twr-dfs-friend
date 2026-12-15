@@ -1,6 +1,6 @@
 /* Ce qu'on trouve entre les avenues : touffes de hautes herbes (transparentes quand son héros est dedans),
    plantes à cueillir et scène des mascottes. Images de la banque, sinon un dessin simple en secours. */
-import { HERBES, SCENE_MASCOTTE, herbeEn } from '../simulation/lieux';
+import { HERBES, SCENES_MASCOTTE, herbeEn, sceneDe } from '../simulation/lieux';
 import type { Etat, Plante, Siege } from '../simulation/types';
 import { versEcran, type Camera } from './iso';
 import { imageQuartier, type Ressources } from './ressources';
@@ -99,13 +99,15 @@ export function dessineSceneMascotte(
   ctx: CanvasRenderingContext2D,
   cam: Camera,
   etat: Etat,
+  index: number,
   r: Ressources,
 ): void {
-  const presente = etat.unites.some((u) => u.genre === 'mascotte');
+  const scene = SCENES_MASCOTTE[index] ?? sceneDe(etat);
+  const presente = index === etat.mascotte.scene && etat.unites.some((u) => u.genre === 'mascotte');
   const img = imageQuartier(r, 'scene-mascotte', presente ? 0 : 1);
   // la dalle occupe 70 % de la largeur de l'image, sa pointe basse à 92 % de la hauteur
-  if (img) return poseAuSol(ctx, cam, img, SCENE_MASCOTTE, 6 / 0.7, 0.85);
-  const p = versEcran(cam, SCENE_MASCOTTE);
+  if (img) return poseAuSol(ctx, cam, img, scene, 6 / 0.7, 0.85);
+  const p = versEcran(cam, scene);
   const l = cam.echelle * 3.2;
   ctx.fillStyle = '#8a5a35';
   ctx.strokeStyle = '#140c26';

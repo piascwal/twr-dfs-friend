@@ -3,7 +3,7 @@
 import { COULEURS } from '../donnees/equipes';
 import { TAILLE_CARTE } from '../donnees/reglages';
 import { cabaneCamp, positionQg } from '../simulation/carte';
-import { cachePour, HERBES, SCENE_MASCOTTE } from '../simulation/lieux';
+import { cachePour, HERBES, SCENES_MASCOTTE } from '../simulation/lieux';
 import { herosDe } from '../simulation/etat';
 import type { Etat, Siege, Vec } from '../simulation/types';
 import { dessineBatiment, dessineRuine, sommet } from './batiments';
@@ -91,6 +91,35 @@ interface Dessinable {
   dessine: () => void;
 }
 
+type Ajoute = (pos: Vec, marge: number, dessine: () => void) => void;
+
+/** Ce qui est entre les avenues : camps, herbes, plantes, scènes, antennes et colis. */
+function lieuxNeutres(
+  ctx: CanvasRenderingContext2D,
+  cam: Camera,
+  etat: Etat,
+  siege: Siege,
+  vue: Vue,
+  ajoute: Ajoute,
+): void {
+  const r = vue.ressources;
+  const b = vue.brouillard;
+  for (const c of etat.camps)
+    if (estExplore(b, c.pos)) ajoute(cabaneCamp(c.pos), 8, () => dessineCamp(ctx, cam, c, r));
+  HERBES.forEach((herbe, i) => {
+    if (estExplore(b, herbe.pos)) ajoute(herbe.pos, 5, () => dessineHerbe(ctx, cam, etat, siege, i, r));
+  });
+  for (const p of etat.plantes)
+    if (estExplore(b, p.pos)) ajoute(p.pos, 3, () => dessinePlante(ctx, cam, p, r, vue.temps));
+  SCENES_MASCOTTE.forEach((s, i) => {
+    if (estExplore(b, s)) ajoute(s, 8, () => dessineSceneMascotte(ctx, cam, etat, i, r));
+  });
+  for (const a of etat.antennes)
+    if (estExplore(b, a.pos)) ajoute(a.pos, 8, () => dessineAntenne(ctx, cam, a, r));
+  for (const c of etat.coffres)
+    if (estVisible(b, c.pos)) ajoute(c.pos, 4, () => dessineCoffre(ctx, cam, c, r, vue.temps));
+}
+
 function elements(
   ctx: CanvasRenderingContext2D,
   cam: Camera,
@@ -102,7 +131,7 @@ function elements(
   const b = vue.brouillard;
   const t = vue.temps;
   const liste: Dessinable[] = [];
-  const ajoute = (pos: Vec, marge: number, dessine: () => void): void => {
+  const ajoute: Ajoute = (pos, marge, dessine) => {
     if (visible(cam, pos, marge)) liste.push({ p: profondeur(cam, pos), dessine });
   };
   for (const d of vue.decor) ajoute(d.pos, 6, () => dessineDecor(ctx, cam, d, r));
@@ -114,18 +143,7 @@ function elements(
       );
   for (const ruine of ruinesDe(etat))
     if (estExplore(b, ruine.pos)) ajoute(ruine.pos, 10, () => dessineRuine(ctx, cam, ruine, r));
-  for (const c of etat.camps)
-    if (estExplore(b, c.pos)) ajoute(cabaneCamp(c.pos), 8, () => dessineCamp(ctx, cam, c, r));
-  HERBES.forEach((herbe, i) => {
-    if (estExplore(b, herbe.pos)) ajoute(herbe.pos, 5, () => dessineHerbe(ctx, cam, etat, siege, i, r));
-  });
-  for (const p of etat.plantes)
-    if (estExplore(b, p.pos)) ajoute(p.pos, 3, () => dessinePlante(ctx, cam, p, r, t));
-  if (estExplore(b, SCENE_MASCOTTE)) ajoute(SCENE_MASCOTTE, 8, () => dessineSceneMascotte(ctx, cam, etat, r));
-  for (const a of etat.antennes)
-    if (estExplore(b, a.pos)) ajoute(a.pos, 8, () => dessineAntenne(ctx, cam, a, r));
-  for (const c of etat.coffres)
-    if (estVisible(b, c.pos)) ajoute(c.pos, 4, () => dessineCoffre(ctx, cam, c, r, t));
+  lieuxNeutres(ctx, cam, etat, siege, vue, ajoute);
   for (const u of etat.unites)
     if (u.camp === siege || estVisible(b, u.pos))
       ajoute(u.pos, 4, () => avecFlash(ctx, vue.coups, u.id, t, () => dessineUnite(ctx, cam, etat, u, r, t)));

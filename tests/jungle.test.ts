@@ -4,7 +4,7 @@ import { bonusJoueur } from '../src/simulation/bonus';
 import { relie } from '../src/simulation/chemins';
 import { SIEGES, distance, positionQg, positionsEmplacements } from '../src/simulation/carte';
 import { creePartie, type JoueurPartie } from '../src/simulation/etat';
-import { HERBES, LIEUX_PLANTES, MARES, SCENE_MASCOTTE, cachePour } from '../src/simulation/lieux';
+import { HERBES, LIEUX_PLANTES, MARES, SCENES_MASCOTTE, cachePour } from '../src/simulation/lieux';
 import { pas } from '../src/simulation/partie';
 import { SOL, bloque, solEn } from '../src/simulation/terrain';
 
@@ -15,7 +15,7 @@ const DEUX: JoueurPartie[] = [
 
 describe('entre les avenues', () => {
   it('les plantes, les herbes et la scène sont accessibles, les mares sont de l’eau entourée de marais', () => {
-    for (const p of [SCENE_MASCOTTE, ...LIEUX_PLANTES.map((x) => x.pos), ...HERBES.map((h) => h.pos)])
+    for (const p of [...SCENES_MASCOTTE, ...LIEUX_PLANTES.map((x) => x.pos), ...HERBES.map((h) => h.pos)])
       expect(bloque(p.x, p.y)).toBe(false);
     for (const m of MARES) {
       expect(solEn(m.pos.x, m.pos.y)).toBe(SOL.mare);

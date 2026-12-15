@@ -1,11 +1,11 @@
 /* Mascottes géantes : une à la fois sur la scène, tour à tour flamant rose, taureau en peluche et cigale.
    L'équipe qui l'abat gagne pour toute la partie un bonus cumulable (dégâts, PV ou vitesse). */
-import { MASCOTTES, PRIMES } from '../donnees/reglages';
+import { MASCOTTES, PRIMES, TAILLE_CARTE } from '../donnees/reglages';
 import { eclat, oublieCibles } from './combat';
 import { annonce, creeUnite, joueurDe } from './etat';
-import { SCENE_MASCOTTE } from './lieux';
+import { SCENES_MASCOTTE, sceneDe } from './lieux';
 import { recompense } from './recompenses';
-import type { Etat, Unite } from './types';
+import type { Etat, Unite, Vec } from './types';
 
 /** Les trois sortes, dans l'ordre des images de la banque (quartiers/mascotte). */
 export const MASCOTTES_SORTES = [
@@ -14,8 +14,12 @@ export const MASCOTTES_SORTES = [
   { id: 'cigale', nom: 'La cigale géante', bonus: 'vitesse' },
 ] as const;
 
-/** La scène de la mascotte est devant elle : la mascotte se tient un peu en avant. */
-export const POSTE_MASCOTTE = { x: SCENE_MASCOTTE.x - 3, y: SCENE_MASCOTTE.y - 3 };
+/** La scène de la mascotte est derrière elle : la mascotte se tient un peu en avant, vers le centre. */
+export function posteMascotte(etat: Etat): Vec {
+  const s = sceneDe(etat);
+  const vers = s.x > TAILLE_CARTE / 2 ? -3 : 3;
+  return { x: s.x + vers, y: s.y + vers };
+}
 
 const sorte = (etat: Etat) => MASCOTTES_SORTES[etat.mascotte.sorte] ?? MASCOTTES_SORTES[0];
 
@@ -23,7 +27,7 @@ export function agitMascotte(etat: Etat, dt: number): void {
   if (etat.unites.some((u) => u.genre === 'mascotte')) return;
   etat.mascotte.retour = Math.max(0, etat.mascotte.retour - dt);
   if (etat.mascotte.retour > 0) return;
-  etat.unites.push(creeUnite(etat, -1, 'mascotte', POSTE_MASCOTTE));
+  etat.unites.push(creeUnite(etat, -1, 'mascotte', posteMascotte(etat)));
   oublieCibles(etat);
   annonce(etat, `${sorte(etat).nom} est sur la scène !`);
 }
@@ -41,4 +45,5 @@ export function mascotteTombee(etat: Etat, u: Unite): void {
   }
   etat.mascotte.sorte = (etat.mascotte.sorte + 1) % MASCOTTES_SORTES.length;
   etat.mascotte.retour = MASCOTTES.retour;
+  etat.mascotte.scene = (etat.mascotte.scene + 1) % SCENES_MASCOTTE.length;
 }

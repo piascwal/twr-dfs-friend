@@ -1,7 +1,8 @@
 /* Instantané de la partie envoyé par l'hôte (une dizaine de fois par seconde) : compacté à l'envoi,
    entièrement revalidé à la réception, champ par champ, avec des bornes (voir champs.ts). */
 import { DIFFICULTES, PROGRESSION, RUINES } from '../donnees/reglages';
-import { NB_EMPLACEMENTS } from '../simulation/carte';
+import { LIEUX_BOSS, NB_EMPLACEMENTS } from '../simulation/carte';
+import { SCENES_MASCOTTE } from '../simulation/lieux';
 import { BATIMENTS } from '../donnees/batiments';
 import { RECHERCHES } from '../donnees/progression';
 import type {
@@ -235,7 +236,11 @@ const revele = (v: unknown): Revele => {
   const x = o(v);
   return { siege: siege(x.siege), pos: vec(x.pos), duree: n(x.duree, 0, 60) };
 };
-const mascotte = (v: unknown): Mascotte => ({ sorte: n(o(v).sorte, 0, 2), retour: n(o(v).retour, 0, 9999) });
+const mascotte = (v: unknown): Mascotte => ({
+  sorte: n(o(v).sorte, 0, 2),
+  scene: Math.round(n(o(v).scene, 0, SCENES_MASCOTTE.length - 1)),
+  retour: n(o(v).retour, 0, 9999),
+});
 const annonce = (v: unknown): Annonce => ({ texte: s(o(v).texte, 80), pour: siegeOuNul(o(v).pour) });
 
 /** L'état reçu, reconstruit avec seulement des champs connus et bornés, ou null s'il est invalide. */
@@ -262,6 +267,7 @@ export function valideInstantane(v: unknown): Etat | null {
       plantes: liste(x.plantes, plante, 16),
       reveles: liste(x.reveles, revele, 16),
       gagnant: siegeOuNul(x.gagnant),
+      lieuBoss: Math.round(n(x.lieuBoss, 0, LIEUX_BOSS.length - 1)),
       difficulte: Math.round(n(x.difficulte, 0, DIFFICULTES.length - 1)),
       sons: liste(x.sons, (y) => (SONS.includes(y as Son) ? (y as Son) : 'coup')),
       annonces: liste(x.annonces, annonce, 20),
