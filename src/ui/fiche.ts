@@ -1,6 +1,6 @@
 /* Fiche ouverte d'un toucher : construire sur l'emplacement libre touché, gérer le bâtiment touché
    (l'améliorer ; âge au QG, recherches au laboratoire), ou le héros (portrait). Elle se met à jour en
-   direct et se referme par sa croix, ou d'elle-même si le bâtiment tombe. */
+   direct et se referme par sa croix, par un toucher sur la carte à côté, ou d'elle-même si le bâtiment tombe. */
 import { herosDe } from '../simulation/etat';
 import { batimentSur } from '../simulation/etat';
 import type { Commande, Etat, Siege } from '../simulation/types';

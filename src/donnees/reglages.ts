@@ -99,8 +99,8 @@ export const HEROS = {
   rayon: 0.6,
 };
 
-/** Retour au QG : immédiat, mais seulement après `horsCombat` secondes sans être touché, puis recharge. */
-export const RETOUR = { horsCombat: 3, recharge: 20 };
+/** Retour au QG à pied : le héros s'arrête à `arrivee` mètres du point devant son QG. */
+export const RETOUR = { arrivee: 1.2 };
 
 /** Récompenses quand on abat quelque chose. */
 export const PRIMES = {

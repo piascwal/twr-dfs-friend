@@ -143,17 +143,8 @@
   height: 48px;
 }
 
-.carte-joueur .bouton-retour.attente {
-  opacity: 0.55;
-}
-
-.carte-joueur .bouton-retour b {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  font-size: 18px;
-  text-shadow: 0 2px 0 #14141e;
+.carte-joueur .bouton-retour.actif {
+  background: linear-gradient(180deg, var(--rose-haut) 0%, #f2559f 48%, #e03d8d 52%, var(--rose-bas) 100%);
 }
 
 .carte-joueur .recentrer {

@@ -141,7 +141,6 @@ function subit(etat: Etat, id: number, impact: Impact, source: Camp): number {
   if (heros && heros.reapparition <= 0) {
     heros.pv -= impact.degats;
     heros.dernierCoup = source;
-    heros.depuisCoup = 0;
     appliqueEffets(heros.effets, impact);
     return impact.degats;
   }

@@ -161,8 +161,7 @@ function heros(v: unknown): Heros {
     objets: liste(x.objets, (y) => s(y, 20), 3),
     dernierCoup: -1,
     cible: x.cible === null || x.cible === undefined ? null : n(x.cible, 0),
-    depuisCoup: n(x.depuisCoup, 0, 99),
-    rechargeRetour: n(x.rechargeRetour, 0, 999),
+    rentre: x.rentre === true,
   };
 }
 

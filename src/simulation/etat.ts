@@ -107,8 +107,7 @@ function creeHeros(etat: Etat, j: JoueurPartie): Heros {
     objets: [],
     dernierCoup: j.siege,
     cible: null,
-    depuisCoup: 99,
-    rechargeRetour: 0,
+    rentre: false,
   };
 }
 

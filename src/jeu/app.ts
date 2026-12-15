@@ -6,11 +6,12 @@ import { passePaysage, type Ecran } from '../moteur/ecran';
 import { surveilleMiseAJour } from '../moteur/maj';
 import { ecris, lis } from '../moteur/stockage';
 import type { Ressources } from '../rendu/ressources';
+import { prechargePartie } from '../rendu/prechargement';
 import { creeVue } from '../rendu/scene';
 import type { JoueurPartie } from '../simulation/etat';
 import type { Siege } from '../simulation/types';
 import { ecranChoixHeros, type Bascule } from '../ui/choix-heros';
-import { affiche, couche } from '../ui/dom';
+import { affiche, couche, el } from '../ui/dom';
 import type { LigneBilan } from '../ui/bilan';
 import { ecranFin, ecranPause, ecranTitre } from '../ui/menus';
 import { chargePreferences, ecranReglages } from '../ui/reglages';
@@ -147,6 +148,20 @@ export class App {
     this.arretePartie();
     this.session = session;
     this.relance = rejouer;
+    const heros = session.etat().joueurs.map((j) => j.heros);
+    const barre = el('div', { class: 'barre-chargement' });
+    affiche(el('div', { class: 'ecran' }, el('div', { class: 'chargement' }, 'Chargement…'), barre));
+    session.pause(true);
+    void prechargePartie(this.ressources, heros, (part) => {
+      barre.style.setProperty('--part', String(part));
+    }).then(() => {
+      if (this.session !== session) return;
+      session.pause(false);
+      this.ouvrePartie(session);
+    });
+  }
+
+  private ouvrePartie(session: Session): void {
     const vue = creeVue(this.ressources);
     this.partie = new EcranPartie(
       session,

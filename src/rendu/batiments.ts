@@ -5,7 +5,7 @@ import { COULEURS } from '../donnees/equipes';
 import { TOURS } from '../donnees/reglages';
 import type { Batiment, Etat } from '../simulation/types';
 import { trace } from '../ui/icones';
-import { elementDe, estParDefaut, teinte } from './equipe';
+import { DEFAUT, elementDe, estParDefaut, premierDessine, teinte } from './equipe';
 import { decale, versEcran, type Camera } from './iso';
 import { imageQuartier, quartierDe, type Ressources } from './ressources';
 
@@ -57,7 +57,11 @@ function coteDe(b: Batiment): number {
 
 /** Image de la banque : celle du quartier du héros, sinon celle par défaut, ou la tour d'avenue / intérieure. */
 function idImage(b: Batiment, heros: string, r: Ressources): string | null {
-  if (b.type === 'tour') return interieure(b) ? 'tour-interieure' : 'tour-avenue';
+  if (b.type === 'tour') {
+    if (interieure(b)) return 'tour-interieure';
+    // la tour par défaut (couleur d'équipe) dès qu'elle est dessinée, sinon l'ancienne tour grise
+    return premierDessine(r, [`${DEFAUT}-tour-avenue`]) ?? 'tour-avenue';
+  }
   return elementDe(r, quartierDe(heros), b.type);
 }
 
