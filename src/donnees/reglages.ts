@@ -124,8 +124,8 @@ export const VITESSE_TIR = 24;
 /** Durée de l'animation d'un coup de sbire, en secondes. */
 export const DUREE_FRAPPE = 0.35;
 
-/** Effets visuels déclenchés par la simulation : des pièces jaillissent pour une prime d'au moins `piecesMin`. */
-export const EFFETS = { piecesMin: 20 };
+/** Effets : prime minimale qui fait tomber des pièces ; durée de l'aura de montée de niveau (s). */
+export const EFFETS = { piecesMin: 20, dureeNiveau: 1.8 };
 
 /** Mascottes géantes : la première arrive à 5 min, la suivante 2 min 30 après la chute de la précédente. */
 export const MASCOTTES = {

@@ -8,10 +8,11 @@ import { capaciteDe } from '../simulation/capacites';
 import { joueurDe } from '../simulation/etat';
 import { statsHeros, xpPourNiveau } from '../simulation/progression';
 import type { Batiment, Etat, Heros, Siege, TypeBatiment } from '../simulation/types';
-import { blocBoutique, iconeObjet } from './boutique';
+import { iconeObjet } from './boutique';
 import { icone } from './icones';
 import { htmlAmelioration } from './quartier';
-import { blocAge, blocEntrainement, ongletRecherches } from './quartier-onglets';
+import { blocEntrainement, ongletRecherches } from './quartier-onglets';
+import { htmlOngletsQg } from './onglets-qg';
 import { htmlTalents, palierEnAttente } from './talents';
 
 /** Ce que fait chaque bâtiment, en une phrase. */
@@ -66,7 +67,6 @@ function ceQuIlFait(b: Batiment, mien: boolean): string {
 function gestionBatiment(etat: Etat, b: Batiment): string {
   const j = joueurDe(etat, b.siege);
   if (!j || b.type === 'tour') return '';
-  if (b.type === 'qg') return blocBoutique(etat, j) + blocAge(etat, j);
   const plus =
     b.type === 'laboratoire'
       ? `<div class="sous-titre">Recherches</div>${ongletRecherches(etat, j)}`
@@ -84,12 +84,16 @@ export function htmlFicheBatiment(
   nom: (perso: string) => string,
 ): string {
   const mien = b.siege === siege;
-  const gestion = mien ? gestionBatiment(etat, b) : '';
+  const j = joueurDe(etat, b.siege);
+  // au QG, ses onglets (âge, boutique) passent en tête : c'est ce qu'on vient y faire
+  const onglets = mien && j && b.type === 'qg' ? htmlOngletsQg(etat, j) : '';
+  const gestion = mien && !onglets ? gestionBatiment(etat, b) : '';
   return `<div class="fiche-titre">${icone(b.type)}<b>${nomBatiment(b)}</b></div>
+    ${onglets}
     ${proprietaire(etat, b, siege, nom)}
     <p class="role">${ROLES[b.type]}</p>
     ${niveauBatiment(etat, b)}
-    ${ceQuIlFait(b, mien && !gestion)}
+    ${ceQuIlFait(b, mien && !gestion && !onglets)}
     ${ligne('pv', `${Math.round(b.pv)} / ${b.pvMax} PV`)}${jauge(b.pv / b.pvMax, 'pv')}
     ${gestion}`;
 }

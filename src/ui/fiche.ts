@@ -7,6 +7,7 @@ import type { Commande, Etat, Siege } from '../simulation/types';
 import { el } from './dom';
 import { htmlFicheBatiment, htmlFicheHeros } from './fiche-contenu';
 import { icone } from './icones';
+import { choisitOngletQg } from './onglets-qg';
 import { actionQuartier, htmlConstruction } from './quartier';
 import { palierEnAttente, talentChoisi } from './talents';
 
@@ -18,8 +19,8 @@ export interface OptionsFiche {
   nom: (perso: string) => string;
   portrait: (perso: string) => string | null;
   envoie: (c: Commande) => void;
-  /** Prévient le rendu de l'emplacement mis en avant (celui où l'on construit). */
-  surChoix: (emplacement: number | null) => void;
+  /** Prévient de ce qui est mis en avant (fiche ouverte) ; null quand elle se ferme. */
+  surChoix: (sujet: Sujet | null) => void;
   /** Le joueur prend ce talent (cartes de la fiche du héros). */
   choisitTalent: (palier: number, choix: number) => void;
 }
@@ -31,6 +32,7 @@ export class Fiche {
   constructor(private readonly o: OptionsFiche) {
     this.element.hidden = true;
     this.element.addEventListener('click', (e) => {
+      if (choisitOngletQg(e.target as HTMLElement)) return;
       const t = talentChoisi(e.target as HTMLElement);
       if (t) return o.choisitTalent(t.palier, t.choix);
       const commande = actionQuartier(e.target as HTMLElement, o.siege);
@@ -44,7 +46,7 @@ export class Fiche {
   bascule(sujet: Sujet): void {
     if (JSON.stringify(this.sujet) === JSON.stringify(sujet)) return this.ferme();
     this.sujet = sujet;
-    this.o.surChoix(sujet.genre === 'emplacement' ? sujet.ou : null);
+    this.o.surChoix(sujet);
     this.element.hidden = false;
     delete this.element.dataset.h;
     this.element.scrollTop = 0;
@@ -64,7 +66,7 @@ export class Fiche {
       const bati = batimentSur(etat, this.o.siege, s.ou);
       if (bati) {
         this.sujet = { genre: 'batiment', id: bati.id };
-        this.o.surChoix(null);
+        this.o.surChoix(this.sujet);
       }
       return bati ? this.contenu(etat) : htmlConstruction(etat, this.o.siege, s.ou);
     }

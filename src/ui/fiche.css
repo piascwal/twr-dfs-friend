@@ -151,3 +151,35 @@
   font-size: 0.95em;
   padding: 6px 12px;
 }
+
+/* Onglets du QG (Âge, Boutique), en tête de fiche */
+.fiche .onglets-qg {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  /* à droite, la place de la croix de fermeture */
+  margin: 6px 46px 10px 0;
+}
+.fiche .onglets-qg button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 6px;
+  font-size: 0.95em;
+}
+.fiche .onglets-qg .ico {
+  width: 20px;
+  height: 20px;
+}
+.fiche .onglets-qg .alerte {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #6fd94a;
+  border: 3px solid var(--contour);
+}

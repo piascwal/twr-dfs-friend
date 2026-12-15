@@ -71,10 +71,10 @@ export function blocAge(etat: Etat, j: Joueur): string {
   ].filter(Boolean);
   return `<div class="bloc">${actuel}
       <div class="sous-titre">Âge ${j.age + 1} : ${NOMS_AGES[j.age + 1]}</div>
-      <ul>${gains.map((g) => `<li>${g}</li>`).join('')}</ul>
       <button class="btn principal${assez(reel, j.stock) ? '' : ' grise'}" data-action="age">
         ${icone('age')}<span>Passer à l'âge ${j.age + 1}</span><span class="prix">${coutHtml(reel, j.stock)}</span>
       </button>
+      <ul>${gains.map((g) => `<li>${g}</li>`).join('')}</ul>
     </div>`;
 }
 

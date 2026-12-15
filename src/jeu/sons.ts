@@ -13,3 +13,6 @@ export const SONS: Record<Son, Note> = {
   niveau: { de: 520, a: 1040, duree: 0.3, forme: 'triangle', volume: 0.22 },
   coffre: { de: 700, a: 1400, duree: 0.2, forme: 'square', volume: 0.15 },
 };
+
+/** Petit clic quand on touche un emplacement ou un bâtiment (sa fiche s'ouvre). */
+export const SON_CLIC: Note = { de: 1400, a: 900, duree: 0.05, forme: 'square', volume: 0.12 };
