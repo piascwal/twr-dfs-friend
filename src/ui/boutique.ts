@@ -2,6 +2,7 @@
    de ceux qu'il porte pour faire de la place. On n'achète que lorsque le héros est près de son QG. */
 import { OBJETS, OBJETS_MAX } from '../donnees/progression';
 import { BOUTIQUE } from '../donnees/reglages';
+import { demarre } from '../moteur/sprites';
 import { herosALaBoutique } from '../simulation/boutique';
 import type { Etat, Joueur } from '../simulation/types';
 import type { Ressources } from '../rendu/ressources';
@@ -13,7 +14,7 @@ export function utiliseImagesObjets(r: Ressources): void {
   const images = r.quartiers.get('objets-boutique') ?? [];
   OBJETS.forEach((o, i) => {
     const img = images[i];
-    if (img) r.icones.set(`objet-${o.id}`, img.src);
+    if (img) r.icones.set(`objet-${o.id}`, demarre(img).src);
   });
 }
 

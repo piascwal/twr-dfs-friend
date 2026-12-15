@@ -151,6 +151,10 @@ export interface Heros {
   dernierCoup: Camp;
   /** Ennemi désigné par le joueur (toucher) : visé en priorité tant qu'il est debout et pas trop loin. */
   cible: number | null;
+  /** Secondes depuis le dernier coup reçu (le retour au QG n'est possible qu'hors combat). */
+  depuisCoup: number;
+  /** Recharge restante du retour au QG. */
+  rechargeRetour: number;
 }
 
 export interface Projectile {
@@ -302,6 +306,7 @@ export type Commande =
   | { type: 'deplace'; siege: Siege; x: number; y: number }
   | { type: 'capacite'; siege: Siege; numero: 0 | 1 | 2 }
   | { type: 'cible'; siege: Siege; id: number | null }
+  | { type: 'retour'; siege: Siege }
   | { type: 'construit'; siege: Siege; emplacement: number; batiment: TypeBatiment }
   | { type: 'ameliore'; siege: Siege; emplacement: number }
   | { type: 'point'; siege: Siege; voie: VoiePoint }

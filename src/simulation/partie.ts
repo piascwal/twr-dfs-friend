@@ -5,7 +5,7 @@ import { lanceCapacite } from './capacites';
 import { achete, vend } from './boutique';
 import { ameliore, construit, entraine, produit, recherche } from './economie';
 import { herosDe } from './etat';
-import { agitLesHeros } from './heros';
+import { agitLesHeros, retourAuQg } from './heros';
 import { agitMascotte } from './mascottes';
 import { agitNeutres } from './neutres';
 import { agitPlantes } from './plantes';
@@ -32,6 +32,9 @@ export function appliqueCommande(etat: Etat, c: Commande): void {
       break;
     case 'cible':
       if (h) h.cible = c.id;
+      break;
+    case 'retour':
+      if (h) retourAuQg(etat, h);
       break;
     case 'talent':
       if (h) choisitTalent(etat, h, c.palier, c.choix);

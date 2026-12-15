@@ -8,7 +8,7 @@ import { CONSTRUCTIBLES } from '../donnees/batiments';
 import type { Commande, Siege, TypeBatiment } from '../simulation/types';
 
 /** Augmenter `version` à chaque changement de protocole : deux versions différentes ne se voient pas. */
-export const APP: AppLan = { id: 'twr-dfs-friend', version: 13 };
+export const APP: AppLan = { id: 'twr-dfs-friend', version: 14 };
 export const JOUEURS_MAX = 4;
 
 export interface ContenuAnnonce {
@@ -71,7 +71,7 @@ export function valideCommande(o: unknown, siege: Siege): Commande | null {
       ? null
       : { type: 'cible', siege, id: id === null ? null : Math.round(id) };
   }
-  if (c.type === 'entraine') return { type: c.type, siege };
+  if (c.type === 'entraine' || c.type === 'retour') return { type: c.type, siege };
   if (c.type === 'point' && (c.voie === 'heros' || c.voie === 'qg'))
     return { type: 'point', siege, voie: c.voie };
   if ((c.type === 'achete' || c.type === 'vend') && OBJETS.some((x) => x.id === c.objet))

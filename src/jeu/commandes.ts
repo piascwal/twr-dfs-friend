@@ -11,6 +11,7 @@ export type Action =
   | 'ultime'
   | 'quartier'
   | 'recentre'
+  | 'retour'
   | 'fiche'
   | 'cible'
   | 'vue'
@@ -111,6 +112,13 @@ export const COMMANDES: readonly DescriptionCommande[] = [
     touches: ['Space', 'KeyH'],
     clavier: 'Espace / H (ou se déplacer)',
     tactile: 'Toucher le portrait, ou se déplacer',
+  },
+  {
+    action: 'retour',
+    libelle: 'Retour au QG (hors combat)',
+    touches: ['KeyT'],
+    clavier: 'T',
+    tactile: 'Bouton maison, à droite du portrait',
   },
   {
     action: 'pause',

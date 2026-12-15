@@ -8,7 +8,7 @@ import { MASCOTTES_SORTES } from '../simulation/mascottes';
 import type { Etat, Heros, Unite, Vec } from '../simulation/types';
 import { tourneVec, versEcran, type Camera } from './iso';
 import { imageQuartier, quartierDe, type Ressources } from './ressources';
-import { elanDeFrappe, imageAnimee } from './sbires';
+import { aUnePlanche, elanDeFrappe, imageAnimee } from './sbires';
 import { DEFAUT, estParDefaut, premierDessine, teinte } from './equipe';
 
 /** Image d'une recrue : celle du quartier du héros, sinon celle par défaut ; un tireur garde un tireur
@@ -205,6 +205,9 @@ export function dessineHeros(
   profil(ctx, cam, h.perso, h.pos, TAILLE_HEROS, orientation(cam, h.regard).miroir, r, bond, elan);
 }
 
+/** Hauteur d'une image fixe (recadrée) par rapport à la taille de l'unité, comme dans les planches. */
+const HAUTEUR_FIXE = 1.05;
+
 const GRANDEURS: Partial<Record<Unite['genre'], number>> = { super: 1.3, boss: 3, mascotte: 2.6, chef: 1.8 };
 
 /** L'image d'une créature neutre : le chef reprend celle du boss, la mascotte a sa planche par sorte. */
@@ -298,16 +301,19 @@ export function dessineUnite(
     u.frappe > 0 ? 1 - u.frappe / DUREE_FRAPPE : temps + u.id * 0.37,
   );
   if (image) return poseAnimee(ctx, image, couleur, pied, taille, gauche);
+  // planche en cours de chargement : rien plutôt qu'une autre forme qui ferait clignoter l'unité
+  if (aUnePlanche(r, id)) return;
   const variante = u.frappe > 0 ? 2 : u.camp === -1 ? 0 : 1;
   const img =
     u.genre === 'mascotte'
       ? imageMascotte(etat, r)
       : imageQuartier(r, id, u.camp === -1 ? (u.frappe > 0 ? 1 : 0) : variante);
   if (img) {
-    const l = (taille * img.naturalWidth) / img.naturalHeight / 0.6;
-    const h = taille / 0.6;
+    // image fixe recadrée : le personnage à la même hauteur que dans les planches animées
+    const h = taille * HAUTEUR_FIXE;
+    const l = (h * img.naturalWidth) / img.naturalHeight;
     const vue = couleur ? teinte(img, couleur) : img;
-    pose(ctx, vue, 0, 0, img.naturalWidth, img.naturalHeight, pied, l, h, h * 0.9, gauche, elan);
+    pose(ctx, vue, 0, 0, img.naturalWidth, img.naturalHeight, pied, l, h, h, gauche, elan);
     return;
   }
   if (u.camp === -1) return neutre(ctx, cam, u, elan);

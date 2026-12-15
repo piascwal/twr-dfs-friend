@@ -74,8 +74,35 @@ export function image(chemin: string): HTMLImageElement {
   return img;
 }
 
+/** Chemins des images différées, pas encore demandées au réseau. */
+const differees = new WeakMap<HTMLImageElement, string>();
+
+/**
+ * Image chargée seulement la première fois qu'on la demande (`prete` ou `demarre`) : la banque a des
+ * centaines d'images de quartier et un téléphone ne peut pas toutes les garder décodées à la fois.
+ */
+export function imageDifferee(chemin: string): HTMLImageElement {
+  const connue = cache.get(chemin);
+  if (connue) return connue;
+  const img = new Image();
+  img.decoding = 'async';
+  differees.set(img, chemin);
+  cache.set(chemin, img);
+  return img;
+}
+
+/** Lance le chargement d'une image différée (sans effet sur une image déjà demandée). */
+export function demarre(img: HTMLImageElement): HTMLImageElement {
+  const chemin = differees.get(img);
+  if (chemin !== undefined) {
+    differees.delete(img);
+    img.src = chemin;
+  }
+  return img;
+}
+
 export const prete = (img: HTMLImageElement | undefined): img is HTMLImageElement =>
-  !!img && img.complete && img.naturalWidth > 0;
+  !!img && demarre(img).complete && img.naturalWidth > 0;
 
 async function json<T>(chemin: string): Promise<T | null> {
   try {
@@ -135,7 +162,7 @@ export async function chargeQuartiers(): Promise<Quartiers> {
     ids.map(async (id) => {
       const fiche = await json<FicheElement>(`${RACINE}/quartiers/${id}/element.json`);
       const images = (fiche?.variants ?? []).map((v) =>
-        v.file ? image(`${RACINE}/quartiers/${id}/${v.file}`) : undefined,
+        v.file ? imageDifferee(`${RACINE}/quartiers/${id}/${v.file}`) : undefined,
       );
       if (images.some(Boolean)) resultat.set(id, images);
       if (fiche?.rows?.length) lignes.set(id, fiche.rows);
