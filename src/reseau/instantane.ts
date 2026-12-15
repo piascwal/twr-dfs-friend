@@ -1,5 +1,7 @@
 /* Instantané de la partie envoyé par l'hôte (une dizaine de fois par seconde) : compacté à l'envoi,
    entièrement revalidé à la réception, champ par champ, avec des bornes (voir champs.ts). */
+import { RUINES } from '../donnees/reglages';
+import { NB_EMPLACEMENTS } from '../simulation/carte';
 import { BATIMENTS } from '../donnees/batiments';
 import { RECHERCHES } from '../donnees/progression';
 import type {
@@ -79,6 +81,7 @@ function joueur(v: unknown): Joueur {
     mascottes: liste(x.mascottes, (y) => n(y, 0, 99), 3),
     superRoutes: liste(x.superRoutes, b, 3),
     entrainement: n(x.entrainement, 0, 999),
+    deblaiement: liste(x.deblaiement, (y) => n(y, 0, RUINES.deblaiement), NB_EMPLACEMENTS),
     tours: n(x.tours, 0, 99),
     abattus: n(x.abattus, 0, 9999),
   };

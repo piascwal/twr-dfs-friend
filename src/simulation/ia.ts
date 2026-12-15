@@ -11,8 +11,8 @@ import {
   coutEntrainement,
 } from '../donnees/progression';
 import { NB_EMPLACEMENTS } from './carte';
-import { coutDeRecherche, coutReel, peutPayer } from './economie';
-import { batimentSur, herosDe, joueurDe } from './etat';
+import { coutDeRecherche, coutReel, emplacementDispo, peutPayer } from './economie';
+import { herosDe, joueurDe } from './etat';
 import { decisionHeros } from './ia-heros';
 import type { Commande, Etat, Joueur, Siege, TypeBatiment } from './types';
 
@@ -59,7 +59,7 @@ const PLANS: Record<Profil, readonly TypeBatiment[]> = {
 const BATIMENTS_AVANT_AGE = [0, 4, 6, 8];
 
 function emplacementLibre(etat: Etat, siege: Siege): number {
-  for (let i = 0; i < NB_EMPLACEMENTS; i++) if (!batimentSur(etat, siege, i)) return i;
+  for (let i = 0; i < NB_EMPLACEMENTS; i++) if (emplacementDispo(etat, siege, i)) return i;
   return -1;
 }
 

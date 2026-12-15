@@ -153,3 +153,6 @@ export const BOUTIQUE = { rayon: 9, revente: 0.5 };
 
 /** Marécages : les héros y avancent moins vite. */
 export const MARAIS = { vitesse: 0.65 };
+
+/** Gravats d'un bâtiment tombé : l'emplacement reste inconstructible le temps du déblaiement (s). */
+export const RUINES = { deblaiement: 40 };

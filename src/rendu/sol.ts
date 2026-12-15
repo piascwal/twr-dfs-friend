@@ -4,18 +4,10 @@
    les ponts de bois sur la rivière et les places pavées. */
 import { CASE, TAILLE_CARTE } from '../donnees/reglages';
 import { bruit } from '../simulation/alea';
-import { CENTRE, SIEGES, positionQg, troncons } from '../simulation/carte';
-import {
-  CASES,
-  DEMI_RIVIERE,
-  DEMI_ROUTE,
-  RAYON_PLACE_CENTRE,
-  RAYON_PLACE_QG,
-  SOL,
-  TERRAIN,
-  milieuRiviere,
-} from '../simulation/terrain';
+import { CENTRE, SIEGES, positionQg } from '../simulation/carte';
+import { CASES, RAYON_PLACE_CENTRE, RAYON_PLACE_QG, SOL, TERRAIN } from '../simulation/terrain';
 import { tourne, type Camera, type Tour } from './iso';
+import { dessinePonts } from './ponts';
 import { sentiers } from './sentiers';
 import { TEXTURE, motif, solTexture, type Textures } from './textures-sol';
 
@@ -39,7 +31,7 @@ const TEINTES: Record<number, [number, number, number]> = {
 const NB_TACHES = 2600;
 const FLEURS = ['#ffe07a', '#ff9fd0', '#ffffff', '#b7a4ff'];
 
-const ROUTE = { bord: '#d8d0bd', pont: '#a07b52', parapet: '#6e4e30' };
+const ROUTE = { bord: '#d8d0bd' };
 
 /** Le terrain en petite image : un pixel par case, légèrement nuancé (le lissage fond les nuances). */
 function terrainEnImage(): HTMLCanvasElement {
@@ -69,32 +61,6 @@ function repereSol(ctx: CanvasRenderingContext2D, tour: Tour): void {
   ctx.translate(m, m);
   ctx.rotate((tour * Math.PI) / 2);
   ctx.translate(-m, -m);
-}
-
-function trace(
-  ctx: CanvasRenderingContext2D,
-  couleur: string | CanvasPattern,
-  largeur: number,
-  pointilles: number[] = [],
-): void {
-  ctx.strokeStyle = couleur;
-  ctx.lineWidth = largeur;
-  ctx.setLineDash(pointilles);
-  ctx.beginPath();
-  for (const [a, b] of troncons()) {
-    ctx.moveTo(a.x, a.y);
-    ctx.lineTo(b.x, b.y);
-  }
-  ctx.stroke();
-  ctx.setLineDash([]);
-}
-
-/** La bande de la rivière, pour n'y dessiner que les ponts. */
-function bandeRiviere(ctx: CanvasRenderingContext2D, marge: number): void {
-  ctx.beginPath();
-  for (let x = 0; x <= TAILLE_CARTE; x++) ctx.lineTo(x, milieuRiviere(x) - DEMI_RIVIERE - marge);
-  for (let x = TAILLE_CARTE; x >= 0; x--) ctx.lineTo(x, milieuRiviere(x) + DEMI_RIVIERE + marge);
-  ctx.closePath();
 }
 
 function places(ctx: CanvasRenderingContext2D, textures: Textures | null): void {
@@ -142,13 +108,7 @@ function avenues(ctx: CanvasRenderingContext2D, textures: Textures | null): void
   places(ctx, textures);
   // avec les textures, les sentiers sont déjà peints dans le sol (textures-sol.ts)
   if (!textures) sentiers(ctx, null);
-  ctx.save();
-  bandeRiviere(ctx, 0.4);
-  ctx.clip();
-  ctx.lineCap = 'butt';
-  trace(ctx, ROUTE.parapet, DEMI_ROUTE * 2 + 1.4);
-  trace(ctx, ROUTE.pont, DEMI_ROUTE * 2 + 0.8);
-  ctx.restore();
+  dessinePonts(ctx);
 }
 
 /** Prépare le sol pour ce quart de tour de la vue, avec les textures de la banque si elles sont prêtes. */

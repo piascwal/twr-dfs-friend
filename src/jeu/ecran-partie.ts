@@ -9,7 +9,8 @@ import { versEcran, versSol, type Camera } from '../rendu/iso';
 import { solSousMinicarte } from '../rendu/minicarte';
 import { dessineScene, type Vue } from '../rendu/scene';
 import { positionsEmplacements } from '../simulation/carte';
-import { batimentSur, joueurDe } from '../simulation/etat';
+import { emplacementDispo } from '../simulation/economie';
+import { joueurDe } from '../simulation/etat';
 import { Hud } from '../ui/hud';
 import type { Session } from './session';
 import { SONS } from './sons';
@@ -61,7 +62,7 @@ export class EcranPartie {
     const places = positionsEmplacements(this.session.siege);
     for (let i = 0; i < places.length; i++) {
       const p = places[i];
-      if (!p || batimentSur(this.session.etat(), this.session.siege, i)) continue;
+      if (!p || !emplacementDispo(this.session.etat(), this.session.siege, i)) continue;
       const e = versEcran(cam, p);
       if (Math.hypot(e.x - x, (e.y - y) * 2) < RAYON_TOUCHER * cam.echelle * 2) return i;
     }
