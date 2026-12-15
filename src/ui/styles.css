@@ -259,6 +259,21 @@ button {
   min-width: 0;
 }
 
+.bascules {
+  gap: calc(var(--u) * 4);
+}
+
+.bascules .bascule {
+  display: flex;
+  gap: var(--u);
+}
+
+.bascules .bascule button {
+  min-height: calc(var(--bouton) * 0.8);
+  min-width: 0;
+  font-size: calc(var(--u) * 2.2);
+}
+
 .bascule button.actif {
   background: var(--clair);
   color: #1b1b1b;
@@ -484,5 +499,37 @@ input[type='range'] {
   .ligne-bilan .mini-portrait {
     width: 24px;
     height: 24px;
+  }
+}
+
+/* Prime gagnée d'un coup : « +N » qui s'envole sous la ressource */
+.gain {
+  position: fixed;
+  z-index: 30;
+  transform: translate(-50%, 0);
+  pointer-events: none;
+  font-weight: 900;
+  font-size: calc(var(--u) * 3.2);
+  color: #ffd23d;
+  text-shadow:
+    0 2px 0 #14141e,
+    1px 0 0 #14141e,
+    -1px 0 0 #14141e,
+    0 -1px 0 #14141e;
+  animation: envol-gain 1.3s ease-out forwards;
+}
+
+@keyframes envol-gain {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -6px) scale(0.7);
+  }
+  15% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1.15);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, 24px) scale(1);
   }
 }

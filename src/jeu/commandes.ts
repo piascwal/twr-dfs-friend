@@ -12,6 +12,7 @@ export type Action =
   | 'quartier'
   | 'recentre'
   | 'fiche'
+  | 'cible'
   | 'vue'
   | 'pause';
 
@@ -89,6 +90,13 @@ export const COMMANDES: readonly DescriptionCommande[] = [
     touches: [],
     clavier: 'Clic sur un bâtiment, ou sur le portrait',
     tactile: 'Toucher un bâtiment, ou le portrait',
+  },
+  {
+    action: 'cible',
+    libelle: 'Viser un ennemi en priorité (encore une fois : annuler)',
+    touches: [],
+    clavier: 'Clic sur un ennemi',
+    tactile: 'Toucher un ennemi',
   },
   {
     action: 'vue',

@@ -2,7 +2,16 @@
 import { familleDe } from '../donnees/heros';
 import { pvAuNiveau } from '../donnees/batiments';
 import { RECHERCHES } from '../donnees/progression';
-import { HEROS, MASCOTTES, NEUTRES, RECRUES, STOCK_DEPART, TOURS, VAGUES } from '../donnees/reglages';
+import {
+  DIFFICULTE_NORMALE,
+  HEROS,
+  MASCOTTES,
+  NEUTRES,
+  RECRUES,
+  STOCK_DEPART,
+  TOURS,
+  VAGUES,
+} from '../donnees/reglages';
 import {
   ANTENNES,
   CAMPS,
@@ -97,6 +106,7 @@ function creeHeros(etat: Etat, j: JoueurPartie): Heros {
     talents: [],
     objets: [],
     dernierCoup: j.siege,
+    cible: null,
   };
 }
 
@@ -164,6 +174,7 @@ function etatVide(graine: number): Etat {
     plantes: [],
     reveles: [],
     gagnant: null,
+    difficulte: DIFFICULTE_NORMALE,
     sons: [],
     annonces: [],
   };
@@ -196,8 +207,13 @@ function nouveauJoueur(j: JoueurPartie): Joueur {
 }
 
 /** Nouvelle partie : un QG, six tours d'avenue et un héros par joueur ; camps et antennes neutres. */
-export function creePartie(joueurs: readonly JoueurPartie[], graine = 1): Etat {
+export function creePartie(
+  joueurs: readonly JoueurPartie[],
+  graine = 1,
+  difficulte = DIFFICULTE_NORMALE,
+): Etat {
   const etat = etatVide(graine);
+  etat.difficulte = difficulte;
   for (const j of joueurs) {
     const joueur = nouveauJoueur(j);
     etat.joueurs.push(joueur);

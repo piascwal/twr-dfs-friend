@@ -29,7 +29,7 @@ import {
 import { echellePour, profondeur, tourPour, versEcran, visible, type Camera, type Tour } from './iso';
 import { dessineHerbe, dessinePlante, dessineSceneMascotte } from './jungle';
 import { creeAlertes, dessineMinuteurs, type Alertes } from './alertes';
-import { dessineApercu } from './apercu';
+import { dessineApercu, dessineCibleDesignee } from './apercu';
 import { avecFlash, creeCoups, dessineChiffres, secousse, suisCoups, type Coups } from './coups';
 import { dessineMinicarte, prepareMinicarte } from './minicarte';
 import { ruinesDe } from './ruines';
@@ -166,6 +166,16 @@ function barres(ctx: CanvasRenderingContext2D, cam: Camera, etat: Etat, siege: S
 }
 
 /** Dessine la scène ; renvoie la caméra utilisée (pour viser un emplacement au toucher). */
+/** Refait le sol quand la vue tourne ou quand ses textures viennent d'arriver. */
+function prepareLeSol(vue: Vue, tour: Tour): void {
+  const textures = vue.solTexture ? null : texturesSol(vue.ressources);
+  if (vue.tourSol !== tour || textures) {
+    vue.sol = prepareSol(tour, textures ?? texturesSol(vue.ressources));
+    vue.tourSol = tour;
+    vue.solTexture = vue.solTexture || !!textures;
+  }
+}
+
 export function dessineScene(
   ctx: CanvasRenderingContext2D,
   largeur: number,
@@ -179,12 +189,7 @@ export function dessineScene(
   const h = herosDe(etat, siege);
   if (h && h.reapparition <= 0) vue.suivi = { ...h.pos };
   const tour = tourPour(positionQg(siege));
-  const textures = vue.solTexture ? null : texturesSol(vue.ressources);
-  if (vue.tourSol !== tour || textures) {
-    vue.sol = prepareSol(tour, textures ?? texturesSol(vue.ressources));
-    vue.tourSol = tour;
-    vue.solTexture = vue.solTexture || !!textures;
-  }
+  prepareLeSol(vue, tour);
   const centre = vue.vueLibre ?? vue.suivi;
   const tremble = secousse(vue.coups, vue.temps);
   const cam: Camera = {
@@ -200,6 +205,7 @@ export function dessineScene(
   emplacementsAuSol(ctx, cam, etat, siege, vue.selection, vue.temps);
   if (vue.apercu !== null) dessineApercu(ctx, cam, etat, siege, vue.apercu);
   for (const d of elements(ctx, cam, etat, siege, vue)) d.dessine();
+  dessineCibleDesignee(ctx, cam, etat, siege, vue.temps);
   pastillesEmplacements(ctx, cam, etat, siege, vue.selection);
   for (const e of etat.eclats)
     if (visible(cam, e.pos, 6) && estVisible(vue.brouillard, e.pos))

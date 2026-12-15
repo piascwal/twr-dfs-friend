@@ -6,6 +6,7 @@ import { AGE_MAX, CHOIX_PAR_PALIER, PALIERS_TALENTS } from '../donnees/progressi
 import { EFFETS, HEROS, PROGRESSION } from '../donnees/reglages';
 import { bonusHeros } from './bonus';
 import { eclat } from './combat';
+import { facteurXp } from './difficulte';
 import { avanceAge } from './economie';
 import { joueurDe } from './etat';
 import type { Etat, Heros, Siege, VoiePoint } from './types';
@@ -76,7 +77,7 @@ function aura(etat: Etat, siege: Siege): void {
 export function gagneXp(etat: Etat, siege: Siege, xp: number): void {
   const j = joueurDe(etat, siege);
   if (!j || !j.vivant || j.niveau >= PROGRESSION.niveauMax) return;
-  j.xp += xp;
+  j.xp += xp * facteurXp(etat, j);
   while (j.niveau < PROGRESSION.niveauMax && j.xp >= xpPourNiveau(j.niveau)) {
     j.xp -= xpPourNiveau(j.niveau);
     j.niveau++;

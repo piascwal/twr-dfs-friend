@@ -7,10 +7,19 @@ import { bonusJoueur } from './bonus';
 import { eclat } from './combat';
 import { cheminRoute, cibleDeRoute, distance, NB_ROUTES, positionQg } from './carte';
 import { oublieCibles } from './combat';
-import { creeUnite, siegesVivants } from './etat';
+import { annonce, creeUnite, siegesVivants } from './etat';
 import type { Etat, GenreUnite, Joueur, Vec } from './types';
 
 export const heureDePointe = (etat: Etat): boolean => etat.temps >= MONTEE.heureDePointe;
+export const finale = (etat: Etat): boolean => etat.temps >= MONTEE.finale;
+
+/** Multiplicateur des dégâts des recrues contre les bâtiments (heure de pointe, puis finale qui monte). */
+export function degatsContreBatiments(etat: Etat): number {
+  if (!heureDePointe(etat)) return 1;
+  if (!finale(etat)) return MONTEE.degatsBatimentsPointe;
+  const paliers = 1 + Math.floor((etat.temps - MONTEE.finale) / MONTEE.periodeFinale);
+  return MONTEE.degatsBatimentsPointe + MONTEE.gainFinale * paliers;
+}
 
 /** Multiplicateur de force des recrues à ce moment de la partie. */
 export const montee = (temps: number): number => 1 + MONTEE.gain * Math.floor(temps / MONTEE.periode);
@@ -80,7 +89,15 @@ export function envoieVague(etat: Etat): void {
   etat.sons.push('vague');
 }
 
+/** Annonce l'entrée dans l'heure de pointe puis dans la finale. */
+function annonceMoments(etat: Etat, dt: number): void {
+  const passe = (seuil: number): boolean => etat.temps >= seuil && etat.temps - dt < seuil;
+  if (passe(MONTEE.heureDePointe)) annonce(etat, 'Heure de pointe : les recrues cognent fort !');
+  if (passe(MONTEE.finale)) annonce(etat, 'Finale : les bâtiments tombent de plus en plus vite !');
+}
+
 export function decompteVague(etat: Etat, dt: number): void {
+  annonceMoments(etat, dt);
   etat.vague -= dt;
   if (etat.vague > 0) return;
   etat.vague += heureDePointe(etat) ? VAGUES.intervallePointe : VAGUES.intervalle;

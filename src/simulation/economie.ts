@@ -12,6 +12,7 @@ import { NEUTRES, REVENU_QG } from '../donnees/reglages';
 import { bonusDe, bonusJoueur } from './bonus';
 import { NB_EMPLACEMENTS } from './carte';
 import { eclat } from './combat';
+import { facteurProduction } from './difficulte';
 import { batimentSur, creeBatiment, joueurDe, positionEmplacement, qgDe } from './etat';
 import type { Etat, Joueur, Siege, Stock, TypeBatiment } from './types';
 
@@ -57,8 +58,9 @@ export function produit(etat: Etat, dt: number): void {
   for (const j of etat.joueurs) {
     if (!j.vivant) continue;
     const r = revenus(etat, j);
-    for (const k of RESSOURCES) j.stock[k] += r[k] * dt;
-    j.gagne += (r.materiaux + r.argent + r.reputation) * dt;
+    const f = facteurProduction(etat, j) * dt;
+    for (const k of RESSOURCES) j.stock[k] += r[k] * f;
+    j.gagne += (r.materiaux + r.argent + r.reputation) * f;
     j.bonusCamp = Math.max(0, j.bonusCamp - dt);
     j.bonusBoss = Math.max(0, j.bonusBoss - dt);
     j.deblaiement = j.deblaiement.map((d) => Math.max(0, d - dt));

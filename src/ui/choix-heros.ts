@@ -4,11 +4,17 @@ import type { Personnage } from '../moteur/sprites';
 import { bouton, boutonIcone, el } from './dom';
 import { icone } from './icones';
 
+export interface Bascule {
+  libelles: readonly string[];
+  valeur: number;
+  change: (i: number) => void;
+}
+
 export interface OptionsChoix {
   personnages: Map<string, Personnage>;
   initial: string;
-  /** Bascule facultative sous la grille (ex. 1 contre 1 / 4 joueurs). */
-  bascule?: { libelles: string[]; valeur: number; change: (i: number) => void };
+  /** Bascules facultatives sous la grille (ex. 1 contre 1 / 4 joueurs, difficulté). */
+  bascules?: Bascule[];
   valider: { libelle: string; action: (heros: string) => void };
   retour: () => void;
 }
@@ -32,8 +38,8 @@ function capa(c: Capacite, ultime: boolean): HTMLElement {
   return e;
 }
 
-function bascule(b: NonNullable<OptionsChoix['bascule']>): HTMLElement {
-  const zone = el('div', { class: 'rangee bascule' });
+function bascule(b: Bascule): HTMLElement {
+  const zone = el('div', { class: 'bascule' });
   const dessine = (): void => {
     zone.replaceChildren(
       ...b.libelles.map((l, i) =>
@@ -79,7 +85,7 @@ export function ecranChoixHeros(o: OptionsChoix): HTMLElement {
     { class: 'ecran' },
     grille,
     zoneFiche,
-    o.bascule ? bascule(o.bascule) : null,
+    o.bascules?.length ? el('div', { class: 'rangee bascules' }, ...o.bascules.map(bascule)) : null,
     el(
       'div',
       { class: 'rangee' },

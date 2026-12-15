@@ -1,6 +1,8 @@
 /* L'écran de jeu : fait avancer la session, dessine la scène, tient le HUD, gère pause et fin. */
 import type { Audio } from '../moteur/audio';
+import { MONTEE } from '../donnees/reglages';
 import { Boucle } from '../moteur/boucle';
+import { Musique, type Intensite } from '../moteur/musique';
 import type { Ecran } from '../moteur/ecran';
 import { suisAlertes } from '../rendu/alertes';
 import type { Camera } from '../rendu/iso';
@@ -15,6 +17,11 @@ import { Hud } from '../ui/hud';
 import type { Session } from './session';
 import { SON_ALERTE, SON_CLIC, SONS } from './sons';
 import { cibleSous } from './visee';
+
+/** La musique s'étoffe passé ce temps, puis à l'heure de pointe. */
+const MUSIQUE_MONTE = 4 * 60;
+const intensite = (temps: number): Intensite =>
+  temps < MUSIQUE_MONTE ? 0 : temps < MONTEE.heureDePointe ? 1 : 2;
 
 /** Fin de partie : secondes pour amener la caméra sur le QG qui tombe, et avant l'écran de fin. */
 const FIN = { glisse: 0.9, duree: 3.6 };
@@ -32,6 +39,7 @@ export class EcranPartie {
   private readonly memoire: MemoireHeros = new Map();
   /** Sièges encore en jeu à l'image précédente (pour savoir quel QG vient de tomber). */
   private vivants = new Set<number>();
+  private readonly musique = new Musique();
   private fin: { depart: Vec; cible: Vec; ecoule: number; victoire: boolean } | null = null;
 
   constructor(
@@ -94,6 +102,8 @@ export class EcranPartie {
       this.audio.joue('alerte', SON_ALERTE);
     }
     this.hud.tour(dt);
+    if (!this.session.enPause && !this.finie)
+      this.musique.joue(this.audio.busMusique(), intensite(etat.temps));
     this.verifieFin(dt);
   }
 

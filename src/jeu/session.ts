@@ -2,12 +2,11 @@
    à pas fixes ; chez un invité elle reçoit l'état de l'hôte. Le reste du jeu ne voit pas la différence. */
 import { PAS } from '../donnees/reglages';
 import { creePartie, type JoueurPartie } from '../simulation/etat';
+import { reglageDifficulte } from '../simulation/difficulte';
 import { decideIA } from '../simulation/ia';
 import { pas } from '../simulation/partie';
 import type { Annonce, Commande, Etat, Siege, Son } from '../simulation/types';
 
-/** Les IA ne décident que quelques fois par seconde, comme un joueur. */
-const PERIODE_IA = 0.25;
 /** Au-delà, on rattrape au plus ce nombre de pas par image (appareil lent). */
 const PAS_MAX_PAR_IMAGE = 5;
 
@@ -38,8 +37,9 @@ export class SessionLocale implements Session {
     readonly siege: Siege,
     joueurs: readonly JoueurPartie[],
     private readonly pausable = true,
+    difficulte?: number,
   ) {
-    this.partie = creePartie(joueurs, Math.floor(Math.random() * 1e9));
+    this.partie = creePartie(joueurs, Math.floor(Math.random() * 1e9), difficulte);
   }
 
   etat(): Etat {
@@ -57,7 +57,7 @@ export class SessionLocale implements Session {
   private commandesIA(): Commande[] {
     this.horlogeIA -= PAS;
     if (this.horlogeIA > 0) return [];
-    this.horlogeIA = PERIODE_IA;
+    this.horlogeIA = reglageDifficulte(this.partie).periodeIA;
     return this.partie.joueurs.filter((j) => j.ia).flatMap((j) => decideIA(this.partie, j.siege));
   }
 

@@ -13,6 +13,7 @@ import { el } from './dom';
 import { Fiche, type Sujet } from './fiche';
 import { iconeObjet } from './boutique';
 import { icone } from './icones';
+import { Gains } from './gains';
 import { Joystick } from './joystick';
 import { palierEnAttente } from './talents';
 
@@ -41,7 +42,8 @@ const DUREE_ANNONCE = 4;
 /** Pixels : un doigt qui a glissé plus loin en lâchant une capacité l'annule. */
 const GLISSE_ANNULE = 90;
 /** Ce qu'un toucher vise sur la carte. */
-export type Cible = { genre: 'emplacement'; ou: number } | { genre: 'batiment'; id: number };
+export type Cible =
+  { genre: 'emplacement'; ou: number } | { genre: 'batiment'; id: number } | { genre: 'ennemi'; id: number };
 
 /** Un appui court et presque immobile est un « toucher » (fiche d'un bâtiment). */
 const TOUCHER = { duree: 0.35, distance: 12 };
@@ -58,6 +60,7 @@ function html(e: HTMLElement, contenu: string): void {
 export class Hud {
   readonly element = el('div', { class: 'hud' });
   private readonly ressources = el('div', { class: 'ressources' });
+  private readonly gains = new Gains(this.ressources);
   private readonly herosCarte = el('div', { class: 'carte-joueur' });
   private readonly chrono = el('div', { class: 'chrono' });
   private readonly annonces = el('div', { class: 'annonces' });
@@ -172,6 +175,13 @@ export class Hud {
     const court = (performance.now() - a.t) / 1000 < TOUCHER.duree;
     if (!court || Math.hypot(e.clientX - a.x, e.clientY - a.y) > TOUCHER.distance) return;
     if (a.cible?.genre === 'batiment') this.fiche.bascule(a.cible);
+    if (a.cible?.genre === 'ennemi') this.designe(a.cible.id);
+  }
+
+  /** Toucher un ennemi le désigne au héros ; le toucher de nouveau l'oublie. */
+  private designe(id: number): void {
+    const h = this.o.etat().heros.find((x) => x.siege === this.o.siege);
+    this.o.envoie({ type: 'cible', siege: this.o.siege, id: h?.cible === id ? null : id });
   }
 
   /** Touche du quartier : la fiche du QG (âge du quartier). */
@@ -187,10 +197,11 @@ export class Hud {
     this.messages = this.messages.slice(-3);
   }
 
-  private majRessources(etat: Etat): void {
+  private majRessources(etat: Etat, dt: number): void {
     const j = joueurDe(etat, this.o.siege);
     if (!j) return;
     const r = revenus(etat, j);
+    this.gains.suit(j, r, dt);
     html(
       this.ressources,
       RESSOURCES.map(
@@ -222,8 +233,9 @@ export class Hud {
   private majChrono(etat: Etat): void {
     const j = joueurDe(etat, this.o.siege);
     const pointe = etat.temps >= MONTEE.heureDePointe;
+    const titre = etat.temps >= MONTEE.finale ? 'Finale' : 'Heure de pointe';
     const pastilles = [
-      pointe ? `<span class="pastille rouge">${icone('horloge')}Heure de pointe</span>` : '',
+      pointe ? `<span class="pastille rouge">${icone('horloge')}${titre}</span>` : '',
       j && j.bonusCamp > 0 ? `<span class="pastille">${icone('camp')}${Math.ceil(j.bonusCamp)} s</span>` : '',
       j && j.bonusBoss > 0
         ? `<span class="pastille or">${icone('boss')}${Math.ceil(j.bonusBoss)} s</span>`
@@ -260,7 +272,7 @@ export class Hud {
     this.messages = this.messages.filter((m) => m.reste > 0);
     const l = largeurMinicarte(window.innerWidth, window.innerHeight);
     this.pauseBouton.style.right = `${l + MARGE_MINICARTE * 2}px`;
-    this.majRessources(etat);
+    this.majRessources(etat, dt);
     this.majHeros(etat);
     this.majChrono(etat);
     this.majCapacites(etat);

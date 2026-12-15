@@ -3,7 +3,7 @@ import { COULEURS } from '../donnees/equipes';
 import { herosParId, imageAttaque, type Capacite } from '../donnees/heros';
 import { HEROS } from '../donnees/reglages';
 import { distance } from './carte';
-import { eclat, frappeZone, plusProche } from './combat';
+import { cibleDesignee, eclat, frappeZone, plusProche } from './combat';
 import { avanceLibre, prendPose } from './heros';
 import { statsHeros, type StatsHeros } from './progression';
 import { tire } from './tirs';
@@ -19,7 +19,10 @@ export function capaciteDe(h: Heros, numero: number): Capacite {
 
 /** Direction de visée : l'ennemi le plus proche à portée, sinon le regard du héros. */
 export function visee(etat: Etat, h: Heros, portee: number): Vec {
-  const cible = plusProche(etat, h.siege, h.pos, portee, false) ?? plusProche(etat, h.siege, h.pos, portee);
+  const cible =
+    cibleDesignee(etat, h, portee) ??
+    plusProche(etat, h.siege, h.pos, portee, false) ??
+    plusProche(etat, h.siege, h.pos, portee);
   return cible ? { x: cible.pos.x - h.pos.x, y: cible.pos.y - h.pos.y } : h.regard;
 }
 

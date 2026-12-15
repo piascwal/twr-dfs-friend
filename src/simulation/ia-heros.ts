@@ -3,9 +3,11 @@
 import { familleDe } from '../donnees/heros';
 import { HEROS } from '../donnees/reglages';
 import { capaciteDe } from './capacites';
-import { distance, NB_ROUTES, pointSurRoute, positionQg } from './carte';
+import { cibleDeRoute, distance, NB_ROUTES, pointSurRoute, positionQg } from './carte';
 import { prochainPas } from './chemins';
 import { plusProche } from './combat';
+import { meneur, reglageDifficulte } from './difficulte';
+import { siegesVivants } from './etat';
 import type { Commande, Etat, Heros, Siege, Vec } from './types';
 
 /** Distance à laquelle le héros de l'IA va chercher la bagarre. */
@@ -17,12 +19,24 @@ const DETOUR = 26;
 
 const vers = (de: Vec, a: Vec): Vec => ({ x: a.x - de.x, y: a.y - de.y });
 
-/** Avenue suivie par le héros de l'IA (une par siège, pour ne pas tous aller au même endroit). */
-const routeDe = (siege: Siege): number => (siege * 2 + 1) % NB_ROUTES;
+/** Avenue habituelle : les sièges pairs vont vers leur voisin suivant, les impairs vers le précédent,
+    pour que chaque quartier ait un héros adverse en face. */
+const routeHabituelle = (siege: Siege): number => (siege % 2 === 0 ? 0 : NB_ROUTES - 1);
+
+/** Avenue suivie par le héros de l'IA : celle qui mène au meneur quand les IA se liguent contre lui,
+    sinon l'habituelle. */
+function routeDe(etat: Etat, siege: Siege): number {
+  const habituelle = routeHabituelle(siege);
+  const cible = reglageDifficulte(etat).ligue ? meneur(etat) : null;
+  if (cible === null || cible === siege) return habituelle;
+  const vivants = siegesVivants(etat);
+  for (let r = 0; r < NB_ROUTES; r++) if (cibleDeRoute(siege, r, vivants) === cible) return r;
+  return habituelle;
+}
 
 /** La recrue alliée la plus avancée sur son avenue, sinon sa tour extérieure. */
 function front(etat: Etat, siege: Siege): Vec {
-  const route = routeDe(siege);
+  const route = routeDe(etat, siege);
   const maison = positionQg(siege);
   let meilleur: Vec | null = null;
   for (const u of etat.unites)
