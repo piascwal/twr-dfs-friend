@@ -25,7 +25,17 @@ ou en multijoueur sur le même Wi-Fi grâce à [lan-kit](https://github.com/pias
   stand de tir et laboratoire (âge 2), monument (âge 3). Le niveau maximal d'un bâtiment dépend de l'âge.
 - **Âges** (1 à 4) et **recherches** par paires : prendre l'une ferme l'autre, chaque joueur suit sa voie.
 - **Avenues** : une tour de défense par avenue (l'icône de tour sur son toit) ; l'abattre chez un voisin
-  donne des super-recrues sur cette avenue. À 15 min, l'**heure de pointe** durcit les vagues pour finir la partie.
+  donne des super-recrues sur cette avenue. À 15 min, l'**heure de pointe** durcit les vagues ; à 25 min, la
+  **finale** fait monter toutes les 2 min les dégâts contre les bâtiments, pour qu'une partie finisse toujours.
+- **Solo** : 1 contre 1 ou à 4, en Facile, Normal ou Difficile (production, XP et réactivité des IA,
+  `DIFFICULTES`). **Rattrapage** (`src/simulation/difficulte.ts`) : un joueur en retard de 2 niveaux gagne 30 %
+  d'XP en plus ; en Normal et Difficile, les héros IA se liguent contre un meneur qui s'envole.
+- **Cible** : toucher un ennemi (héros, recrue, bâtiment) le désigne ; le héros le vise en priorité (attaques et
+  capacités) tant qu'il est à portée raisonnable. Le toucher à nouveau annule.
+- **Primes** : chaque gain d'un coup (ennemi abattu, colis, boss) fait s'envoler un « +N » sous la ressource
+  (`src/ui/gains.ts`) ; une antenne capturée rapporte de l'argent, écrit à son pied.
+- **Musique** : boucle de fête synthétisée (`src/moteur/musique.ts`) qui s'étoffe à 4 min puis à l'heure de
+  pointe ; coupée en pause, en arrière-plan, et par le réglage Musique.
 - **Héros** : un kit tiré du thème de chacun (`src/donnees/kits.ts`) dans une famille (mêlée au contact,
   distance et soutien qui tirent), effets de la planche `<perso>-attaques` de la banque (ligne 0 base, 1 et 2
   capacités, 3 ultime ; dessin de secours sans planche) ; niveaux et XP, capacités et ultime (niveau 6), talents aux niveaux pairs (3 cartes : attaque,

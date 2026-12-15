@@ -68,3 +68,44 @@ export function dessineApercu(
   }
   ctx.restore();
 }
+
+/** Ennemi désigné par le joueur : anneau rouge qui tourne à ses pieds et flèche au-dessus de lui. */
+export function dessineCibleDesignee(
+  ctx: CanvasRenderingContext2D,
+  cam: Camera,
+  etat: Etat,
+  siege: Siege,
+  temps: number,
+): void {
+  const id = etat.heros.find((x) => x.siege === siege)?.cible;
+  if (id === null || id === undefined) return;
+  const cible =
+    etat.heros.find((x) => x.id === id && x.reapparition <= 0) ??
+    etat.unites.find((x) => x.id === id) ??
+    etat.batiments.find((x) => x.id === id);
+  if (!cible) return;
+  const r = 'type' in cible ? 2.6 : 1.5;
+  ctx.save();
+  ctx.setLineDash([12, 8]);
+  ctx.lineDashOffset = -temps * 40;
+  ctx.lineWidth = Math.max(3, cam.echelle * 0.16);
+  ctx.strokeStyle = '#ff3c3c';
+  const c = versEcran(cam, cible.pos);
+  ctx.beginPath();
+  ctx.ellipse(c.x, c.y, r * cam.echelle, r * cam.echelle * 0.5, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  const haut = versEcran(cam, cible.pos, ('type' in cible ? 6.5 : 5.6) + Math.sin(temps * 6) * 0.2);
+  const t = Math.max(10, cam.echelle * 0.45);
+  ctx.setLineDash([]);
+  ctx.beginPath();
+  ctx.moveTo(haut.x - t, haut.y - t);
+  ctx.lineTo(haut.x + t, haut.y - t);
+  ctx.lineTo(haut.x, haut.y);
+  ctx.closePath();
+  ctx.fillStyle = '#ff3c3c';
+  ctx.fill();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = 'rgba(15,15,25,0.8)';
+  ctx.stroke();
+  ctx.restore();
+}

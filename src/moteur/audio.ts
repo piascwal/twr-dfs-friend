@@ -10,11 +10,22 @@ export interface Note {
   volume: number;
 }
 
+/** Volume de la musique par rapport aux bruitages. */
+const PART_MUSIQUE = 0.45;
+
+/** Ce qu'il faut à la musique pour planifier ses notes. */
+export interface Bus {
+  ctx: AudioContext;
+  sortie: GainNode;
+}
+
 export class Audio {
   private ctx: AudioContext | null = null;
   private sortie: GainNode | null = null;
+  private sortieMusique: GainNode | null = null;
   private coupe = false;
   private volume = 0.7;
+  private musique = true;
   /** Évite qu'un même son se répète des dizaines de fois dans la même image. */
   private derniers = new Map<string, number>();
 
@@ -26,6 +37,9 @@ export class Audio {
       this.ctx = new Ctx();
       this.sortie = this.ctx.createGain();
       this.sortie.connect(this.ctx.destination);
+      this.sortieMusique = this.ctx.createGain();
+      this.sortieMusique.gain.value = PART_MUSIQUE;
+      this.sortieMusique.connect(this.sortie);
       this.appliqueVolume();
     }
     if (this.ctx.state === 'suspended') void this.ctx.resume().catch(() => {});
@@ -35,10 +49,18 @@ export class Audio {
     void this.ctx?.suspend().catch(() => {});
   }
 
-  reglages(coupe: boolean, volume: number): void {
+  reglages(coupe: boolean, volume: number, musique: boolean): void {
     this.coupe = coupe;
     this.volume = volume;
+    this.musique = musique;
     this.appliqueVolume();
+  }
+
+  /** Sortie de la musique, ou null si elle doit se taire (coupée, contexte endormi ou pas encore né). */
+  busMusique(): Bus | null {
+    const ctx = this.ctx;
+    if (!ctx || !this.sortieMusique || this.coupe || !this.musique || ctx.state !== 'running') return null;
+    return { ctx, sortie: this.sortieMusique };
   }
 
   private appliqueVolume(): void {

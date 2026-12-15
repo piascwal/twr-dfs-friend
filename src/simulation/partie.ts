@@ -30,6 +30,9 @@ export function appliqueCommande(etat: Etat, c: Commande): void {
     case 'capacite':
       if (h) lanceCapacite(etat, h, c.numero);
       break;
+    case 'cible':
+      if (h) h.cible = c.id;
+      break;
     case 'talent':
       if (h) choisitTalent(etat, h, c.palier, c.choix);
       break;

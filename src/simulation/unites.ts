@@ -1,7 +1,7 @@
 /* Comportement des unités : les recrues suivent leur avenue et frappent tout ennemi qu'elles croisent
    (jamais les neutres) ; les bestioles et le boss gardent leur place et ne répondent qu'aux coups. */
 import { COULEURS } from '../donnees/equipes';
-import { DUREE_FRAPPE, LAISSE_NEUTRES, MONTEE, PORTEE_REPERAGE, RECRUES } from '../donnees/reglages';
+import { DUREE_FRAPPE, LAISSE_NEUTRES, PORTEE_REPERAGE, RECRUES } from '../donnees/reglages';
 import { cheminRoute, cibleDeRoute, distance } from './carte';
 import {
   decompteEffets,
@@ -17,7 +17,7 @@ import {
 import { siegesVivants } from './etat';
 import { tireSur } from './tirs';
 import type { Etat, Unite, Vec } from './types';
-import { heureDePointe } from './vagues';
+import { degatsContreBatiments } from './vagues';
 
 /** Distance à laquelle un point de passage est considéré atteint. */
 const ARRIVEE = 1;
@@ -58,7 +58,7 @@ function suitChemin(etat: Etat, u: Unite, pas: number): void {
 }
 
 function frappe(etat: Etat, u: Unite, cible: Cible): void {
-  const pointe = heureDePointe(etat) && cible.genre === 'batiment' ? MONTEE.degatsBatimentsPointe : 1;
+  const pointe = cible.genre === 'batiment' ? degatsContreBatiments(etat) : 1;
   if (u.genre === 'distance')
     tireSur(etat, u.camp, u.pos, cible, u.degats, u.camp === -1 ? '#ffffff' : COULEURS[u.camp], pointe);
   else if (u.genre === 'boss' || u.genre === 'mascotte') {

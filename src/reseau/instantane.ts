@@ -1,6 +1,6 @@
 /* Instantané de la partie envoyé par l'hôte (une dizaine de fois par seconde) : compacté à l'envoi,
    entièrement revalidé à la réception, champ par champ, avec des bornes (voir champs.ts). */
-import { PROGRESSION, RUINES } from '../donnees/reglages';
+import { DIFFICULTES, PROGRESSION, RUINES } from '../donnees/reglages';
 import { NB_EMPLACEMENTS } from '../simulation/carte';
 import { BATIMENTS } from '../donnees/batiments';
 import { RECHERCHES } from '../donnees/progression';
@@ -159,6 +159,7 @@ function heros(v: unknown): Heros {
     talents: liste(x.talents, (y) => n(y, -1, 1), 5),
     objets: liste(x.objets, (y) => s(y, 20), 3),
     dernierCoup: -1,
+    cible: x.cible === null || x.cible === undefined ? null : n(x.cible, 0),
   };
 }
 
@@ -261,6 +262,7 @@ export function valideInstantane(v: unknown): Etat | null {
       plantes: liste(x.plantes, plante, 16),
       reveles: liste(x.reveles, revele, 16),
       gagnant: siegeOuNul(x.gagnant),
+      difficulte: Math.round(n(x.difficulte, 0, DIFFICULTES.length - 1)),
       sons: liste(x.sons, (y) => (SONS.includes(y as Son) ? (y as Son) : 'coup')),
       annonces: liste(x.annonces, annonce, 20),
     };

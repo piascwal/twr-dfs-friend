@@ -34,7 +34,24 @@ export const MONTEE = {
   /** Heure de pointe : recrues plus nombreuses et dégâts doublés contre les bâtiments. */
   heureDePointe: 15 * 60,
   degatsBatimentsPointe: 2,
+  /** Finale : passé ce temps, les dégâts contre les bâtiments montent encore de `gainFinale` toutes les
+     `periodeFinale` secondes, pour qu'une partie finisse toujours. */
+  finale: 25 * 60,
+  periodeFinale: 120,
+  gainFinale: 0.5,
 };
+
+/** Niveaux de difficulté du solo : production et XP des IA, délai entre leurs décisions. */
+export const DIFFICULTES = [
+  { nom: 'Facile', production: 0.7, xp: 0.75, periodeIA: 0.8, ligue: false },
+  { nom: 'Normal', production: 1, xp: 1, periodeIA: 0.25, ligue: true },
+  { nom: 'Difficile', production: 1.3, xp: 1.2, periodeIA: 0.15, ligue: true },
+] as const;
+export const DIFFICULTE_NORMALE = 1;
+
+/** Rattrapage : un joueur qui a `ecartNiveaux` niveaux de retard sur le meneur gagne `bonusXp` d'XP en plus ;
+   les IA se liguent contre un meneur qui a au moins `ecartMeneur` points d'avance (niveau + 3 par âge). */
+export const RATTRAPAGE = { ecartNiveaux: 2, bonusXp: 0.3, ecartMeneur: 4, poidsAge: 3 };
 
 export const RECRUES = {
   melee: { pv: 140, degats: 13, portee: 1.3, vitesse: 3.4, cadence: 1 },

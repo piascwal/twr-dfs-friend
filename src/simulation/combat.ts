@@ -3,7 +3,7 @@
 import { RAYON_TAILLE, BATIMENTS } from '../donnees/batiments';
 import { FACTEUR_RALENTI, HEROS, TOURS } from '../donnees/reglages';
 import { distance } from './carte';
-import type { Camp, Eclat, Effets, Etat, Vec } from './types';
+import type { Camp, Eclat, Effets, Etat, Heros, Vec } from './types';
 
 /** Tout ce qui peut être frappé, vu de la même façon par les systèmes. */
 export interface Cible {
@@ -39,6 +39,23 @@ export function toutesCibles(etat: Etat): Cible[] {
   const liste = construitCibles(etat);
   cache.set(etat, { temps: etat.temps, liste });
   return liste;
+}
+
+/** Au-delà, l'ennemi désigné par le joueur est oublié. */
+const PERTE_CIBLE = 25;
+
+/**
+ * L'ennemi désigné par le joueur s'il est à portée (null sinon). Il est oublié s'il est tombé, s'il est trop
+ * loin ou s'il est du même camp.
+ */
+export function cibleDesignee(etat: Etat, h: Heros, portee: number): Cible | null {
+  if (h.cible === null) return null;
+  const c = retrouveCible(etat, h.cible);
+  if (!c || c.camp === h.siege || distance(c.pos, h.pos) > PERTE_CIBLE) {
+    h.cible = null;
+    return null;
+  }
+  return distance(c.pos, h.pos) - c.rayon <= portee ? c : null;
 }
 
 /** Oublie les cibles du pas (après une apparition ou une disparition). */

@@ -11,7 +11,10 @@ import { voieOuverte } from './progression';
 import type { Commande, Etat, Joueur, Siege, TypeBatiment, VoiePoint } from './types';
 
 type Profil = 'economie' | 'attaque' | 'defense';
-const PROFILS: Record<Siege, Profil> = { 0: 'attaque', 1: 'economie', 2: 'defense', 3: 'attaque' };
+const PROFILS: readonly Profil[] = ['attaque', 'economie', 'defense'];
+/** Profil de l'IA de ce siège, tiré de la graine : il change d'une partie à l'autre. */
+const profilDe = (etat: Etat, siege: Siege): Profil =>
+  PROFILS[(siege + etat.graine) % PROFILS.length] ?? 'attaque';
 
 const PLANS: Record<Profil, readonly TypeBatiment[]> = {
   economie: [
@@ -61,7 +64,7 @@ const peut = (etat: Etat, j: Joueur, cout: Parameters<typeof coutReel>[2]): bool
   peutPayer(j, coutReel(etat, j.siege, cout));
 
 function construction(etat: Etat, j: Joueur, nb: number): Commande | null {
-  const plan = PLANS[PROFILS[j.siege]];
+  const plan = PLANS[profilDe(etat, j.siege)];
   const prochain = plan.find((t, i) => i >= nb && j.age >= BATIMENTS[t].age);
   const libre = emplacementLibre(etat, j.siege);
   if (!prochain || libre < 0 || !peut(etat, j, BATIMENTS[prochain].cout)) return null;
@@ -74,7 +77,7 @@ function point(etat: Etat, j: Joueur, nb: number): Commande | null {
   if (j.points <= 0) return null;
   const h = herosDe(etat, j.siege);
   const qgPret = nb >= (BATIMENTS_AVANT_AGE[j.age] ?? 99) && voieOuverte(etat, j.siege, 'qg');
-  const herosDevant = PROFILS[j.siege] !== 'attaque' || (h?.niveau ?? 0) >= j.age * 3;
+  const herosDevant = profilDe(etat, j.siege) !== 'attaque' || (h?.niveau ?? 0) >= j.age * 3;
   const voulue: VoiePoint = qgPret && herosDevant ? 'qg' : 'heros';
   const autre: VoiePoint = voulue === 'qg' ? 'heros' : 'qg';
   const voie = voieOuverte(etat, j.siege, voulue) ? voulue : autre;
@@ -82,7 +85,7 @@ function point(etat: Etat, j: Joueur, nb: number): Commande | null {
 }
 
 function rechercheIA(etat: Etat, j: Joueur): Commande | null {
-  const profil = PROFILS[j.siege];
+  const profil = profilDe(etat, j.siege);
   const domaine = profil === 'economie' ? 'Économie' : profil === 'attaque' ? 'Attaque' : 'Défense';
   const paires = RECHERCHES.map((p, i) => ({ p, i }))
     .filter(({ p, i }) => p.age <= j.age && j.recherches[i] === -1)

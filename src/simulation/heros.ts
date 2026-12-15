@@ -6,6 +6,7 @@ import { borneCarte, cabaneCamp, distance, positionQg, RAYON_CABANE } from './ca
 import { COULEURS } from '../donnees/equipes';
 import { imageAttaque } from '../donnees/heros';
 import {
+  cibleDesignee,
   decompteEffets,
   eclat,
   facteurVitesse,
@@ -92,9 +93,12 @@ function coupAuContact(etat: Etat, h: Heros, s: StatsHeros, cible: Cible): void 
 /** Frappe automatique : d'abord les adversaires, les neutres seulement s'il n'y a qu'eux. La mêlée frappe au
     contact, la distance et le soutien envoient un projectile guidé (image de la planche d'attaques). */
 function frappeAuto(etat: Etat, h: Heros, s: StatsHeros): void {
+  const designee = cibleDesignee(etat, h, s.portee); // l'oublie aussi s'il est tombé ou trop loin
   if (h.recharge > 0) return;
   const cible =
-    plusProche(etat, h.siege, h.pos, s.portee, false) ?? plusProche(etat, h.siege, h.pos, s.portee);
+    designee ??
+    plusProche(etat, h.siege, h.pos, s.portee, false) ??
+    plusProche(etat, h.siege, h.pos, s.portee);
   if (!cible) return;
   if (s.portee <= PORTEE_CONTACT) coupAuContact(etat, h, s, cible);
   else {

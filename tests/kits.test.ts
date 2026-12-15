@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { imageAttaque, LISTE_HEROS, lisImageAttaque } from '../src/donnees/heros';
 import { PAS } from '../src/donnees/reglages';
-import { creePartie } from '../src/simulation/etat';
+import { creePartie, creeUnite } from '../src/simulation/etat';
 import { pas } from '../src/simulation/partie';
 import type { Etat } from '../src/simulation/types';
 
@@ -47,5 +47,17 @@ describe('kits des héros', () => {
     const pres = duel('mat', 1.5);
     pas(pres, [], PAS);
     expect(pres.eclats.some((e) => e.attaque?.heros === 'mat' && e.attaque.ligne === 0)).toBe(true);
+  });
+
+  it("le héros vise d'abord l'ennemi que le joueur a désigné, et l'oublie s'il s'éloigne trop", () => {
+    const etat = duel('lolo', 7);
+    const lui = etat.heros[1]!;
+    const proche = creeUnite(etat, 1, 'melee', { x: 63, y: 60 });
+    proche.chemin = [];
+    pas(etat, [{ type: 'cible', siege: 0, id: lui.id }], PAS);
+    expect(etat.projectiles.find((p) => p.image === 'lolo-attaques:0')?.cible).toBe(lui.id);
+    lui.pos = { x: 100, y: 100 };
+    pas(etat, [], PAS);
+    expect(etat.heros[0]!.cible).toBeNull();
   });
 });

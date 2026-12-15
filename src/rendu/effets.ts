@@ -1,6 +1,7 @@
 /* Effets et repères : projectiles, éclats (impact, explosion, soin, montée de niveau, onde), barres de
    vie, colis, antennes et camps. Images de la banque quand elles existent (quartiers/effet-*). */
 import { COULEURS } from '../donnees/equipes';
+import { NEUTRES } from '../donnees/reglages';
 import type { Antenne, CampNeutre, Coffre, Eclat, Projectile, Vec } from '../simulation/types';
 import { trace } from '../ui/icones';
 import { cabaneCamp } from '../simulation/carte';
@@ -238,6 +239,27 @@ export function dessineAntenne(ctx: CanvasRenderingContext2D, cam: Camera, a: An
     );
   if (a.capture > 0 && a.preneur !== null)
     barreDeVie(ctx, cam, a.pos, 3.6, a.capture, COULEURS[a.preneur], 2.4);
+  etiquetteAntenne(ctx, cam, a);
+}
+
+/** Ce que rapporte l'antenne, écrit à son pied (couleur de son propriétaire). */
+function etiquetteAntenne(ctx: CanvasRenderingContext2D, cam: Camera, a: Antenne): void {
+  const p = versEcran(cam, a.pos, -0.9);
+  const taille = Math.max(12, cam.echelle * 0.5);
+  const texte = `+${String(NEUTRES.revenuAntenne).replace('.', ',')}/s`;
+  ctx.save();
+  ctx.font = `800 ${Math.round(taille)}px system-ui, sans-serif`;
+  const l = ctx.measureText(texte).width + taille * 1.6;
+  ctx.fillStyle = 'rgba(15,15,25,0.75)';
+  ctx.beginPath();
+  ctx.roundRect(p.x - l / 2, p.y - taille * 0.75, l, taille * 1.5, taille * 0.75);
+  ctx.fill();
+  icone(ctx, 'argent', { x: p.x - l / 2 + taille * 0.85, y: p.y }, taille * 1.05, '#ffd23d');
+  ctx.fillStyle = a.proprio === null ? '#ffffff' : COULEURS[a.proprio];
+  ctx.textBaseline = 'middle';
+  ctx.textAlign = 'left';
+  ctx.fillText(texte, p.x - l / 2 + taille * 1.5, p.y + 1);
+  ctx.restore();
 }
 
 export function dessineCamp(ctx: CanvasRenderingContext2D, cam: Camera, c: CampNeutre, r: Ressources): void {

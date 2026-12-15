@@ -149,6 +149,8 @@ export interface Heros {
   /** Objets achetés ou trouvés dans les colis (3 au plus). */
   objets: string[];
   dernierCoup: Camp;
+  /** Ennemi désigné par le joueur (toucher) : visé en priorité tant qu'il est debout et pas trop loin. */
+  cible: number | null;
 }
 
 export interface Projectile {
@@ -275,6 +277,8 @@ export interface Etat {
   plantes: Plante[];
   reveles: Revele[];
   gagnant: Siege | null;
+  /** Difficulté des IA (index dans DIFFICULTES). */
+  difficulte: number;
   /** Événements depuis le dernier pas (vidés à chaque pas) : sons et annonces. */
   sons: Son[];
   annonces: Annonce[];
@@ -293,6 +297,7 @@ export interface Annonce {
 export type Commande =
   | { type: 'deplace'; siege: Siege; x: number; y: number }
   | { type: 'capacite'; siege: Siege; numero: 0 | 1 | 2 }
+  | { type: 'cible'; siege: Siege; id: number | null }
   | { type: 'construit'; siege: Siege; emplacement: number; batiment: TypeBatiment }
   | { type: 'ameliore'; siege: Siege; emplacement: number }
   | { type: 'point'; siege: Siege; voie: VoiePoint }

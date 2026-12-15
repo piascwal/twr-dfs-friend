@@ -1,5 +1,6 @@
 /* Enchaînement des écrans : titre, choix du héros, partie, pause, fin, réglages, salon Wi-Fi. */
 import { LISTE_HEROS } from '../donnees/heros';
+import { DIFFICULTES, DIFFICULTE_NORMALE } from '../donnees/reglages';
 import { Audio } from '../moteur/audio';
 import { passePaysage, type Ecran } from '../moteur/ecran';
 import { surveilleMiseAJour } from '../moteur/maj';
@@ -8,7 +9,7 @@ import type { Ressources } from '../rendu/ressources';
 import { creeVue } from '../rendu/scene';
 import type { JoueurPartie } from '../simulation/etat';
 import type { Siege } from '../simulation/types';
-import { ecranChoixHeros } from '../ui/choix-heros';
+import { ecranChoixHeros, type Bascule } from '../ui/choix-heros';
 import { affiche, couche } from '../ui/dom';
 import type { LigneBilan } from '../ui/bilan';
 import { ecranFin, ecranPause, ecranTitre } from '../ui/menus';
@@ -19,6 +20,7 @@ import { ouvreSalon } from './salon';
 
 const CLE_HEROS = 'tdf-heros';
 const CLE_MODE = 'tdf-mode-solo';
+const CLE_DIFFICULTE = 'tdf-difficulte';
 
 export class App {
   private readonly audio = new Audio();
@@ -33,7 +35,7 @@ export class App {
     readonly ecran: Ecran,
     readonly ressources: Ressources,
   ) {
-    this.audio.reglages(!this.prefs.son, this.prefs.volume);
+    this.audio.reglages(!this.prefs.son, this.prefs.volume, this.prefs.musique);
     window.addEventListener('pointerdown', () => this.audio.reveille(), { capture: true });
     surveilleMiseAJour(__VERSION__, (v) => {
       this.nouvelleVersion = v;
@@ -75,7 +77,7 @@ export class App {
     couche().append(
       ecranReglages(
         this.prefs,
-        (p) => this.audio.reglages(!p.son, p.volume),
+        (p) => this.audio.reglages(!p.son, p.volume, p.musique),
         () => {
           couche().lastElementChild?.remove();
           retour();
@@ -85,16 +87,12 @@ export class App {
   }
 
   /** Choix du héros ; `valider` reçoit le héros choisi (mémorisé pour la prochaine fois). */
-  choixHeros(
-    libelle: string,
-    valider: (heros: string) => void,
-    bascule?: Parameters<typeof ecranChoixHeros>[0]['bascule'],
-  ): void {
+  choixHeros(libelle: string, valider: (heros: string) => void, bascules?: Bascule[]): void {
     affiche(
       ecranChoixHeros({
         personnages: this.ressources.personnages,
         initial: this.heros,
-        ...(bascule ? { bascule } : {}),
+        ...(bascules ? { bascules } : {}),
         valider: {
           libelle,
           action: (h) => {
@@ -110,17 +108,28 @@ export class App {
 
   private choixSolo(): void {
     let mode = lis(CLE_MODE, 0);
-    this.choixHeros('Jouer', (h) => this.lanceSolo(h, mode), {
-      libelles: ['1 contre 1', '4 joueurs'],
-      valeur: mode,
-      change: (i) => {
-        mode = i;
-        ecris(CLE_MODE, i);
+    let difficulte = lis<number>(CLE_DIFFICULTE, DIFFICULTE_NORMALE);
+    this.choixHeros('Jouer', (h) => this.lanceSolo(h, mode, difficulte), [
+      {
+        libelles: ['1 contre 1', '4 joueurs'],
+        valeur: mode,
+        change: (i) => {
+          mode = i;
+          ecris(CLE_MODE, i);
+        },
       },
-    });
+      {
+        libelles: DIFFICULTES.map((d) => d.nom),
+        valeur: difficulte,
+        change: (i) => {
+          difficulte = i;
+          ecris(CLE_DIFFICULTE, i);
+        },
+      },
+    ]);
   }
 
-  private lanceSolo(heros: string, mode: number): void {
+  private lanceSolo(heros: string, mode: number, difficulte: number): void {
     const autres = LISTE_HEROS.map((h) => h.id).filter((id) => id !== heros);
     const melange = [...autres].sort(() => Math.random() - 0.5);
     const sieges: Siege[] = mode === 1 ? [1, 2, 3] : [2];
@@ -128,7 +137,9 @@ export class App {
       { siege: 0, nom: 'MOI', heros, ia: false },
       ...sieges.map((siege, i) => ({ siege, nom: 'IA', heros: melange[i] ?? 'mat', ia: true })),
     ];
-    this.lance(new SessionLocale(0, joueurs), () => this.lanceSolo(heros, mode));
+    this.lance(new SessionLocale(0, joueurs, true, difficulte), () =>
+      this.lanceSolo(heros, mode, difficulte),
+    );
   }
 
   /** Démarre une partie avec cette session ; `rejouer` relance la même configuration. */
