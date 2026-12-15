@@ -82,7 +82,7 @@ export class Hud {
     this.controle = new Controle(o.siege, {
       envoie: o.envoie,
       quartier: () => this.ficheQg(),
-      pause: o.pause,
+      pause: () => this.pause(),
       recentre: o.recentre,
       apercu: o.apercu,
     });
@@ -95,7 +95,7 @@ export class Hud {
       choisitTalent: (palier, choix) => o.envoie({ type: 'talent', siege: o.siege, palier, choix }),
     });
     this.pauseBouton.innerHTML = icone('pause');
-    this.pauseBouton.addEventListener('click', () => o.pause());
+    this.pauseBouton.addEventListener('click', () => this.pause());
     this.herosCarte.addEventListener('click', (e) => this.appuiHeros(e.target as HTMLElement));
     this.boutonsCapacites();
     this.element.append(
@@ -140,8 +140,8 @@ export class Hud {
       this.appui = { x: e.clientX, y: e.clientY, t: performance.now(), minicarte };
       if (minicarte) return zone.setPointerCapture(e.pointerId);
       const cible = this.o.cibleSous(e.clientX, e.clientY);
-      if (cible?.genre === 'emplacement') return this.fiche.bascule(cible);
       this.appui.cible = cible;
+      if (cible?.genre === 'emplacement') return this.fiche.bascule(cible);
       if (e.pointerType === 'mouse' || e.clientX < window.innerWidth * 0.6) {
         zone.setPointerCapture(e.pointerId);
         this.joystick.commence(e);
@@ -161,6 +161,12 @@ export class Hud {
     zone.addEventListener('pointerup', fin);
     zone.addEventListener('pointercancel', fin);
     return zone;
+  }
+
+  /** Pause : la fiche ouverte se referme d'abord (sinon son « + » resterait en avant sous les menus). */
+  private pause(): void {
+    this.fiche.ferme();
+    this.o.pause();
   }
 
   /** Portrait : la vue revient sur le héros et sa fiche s'ouvre (ou se ferme). */
