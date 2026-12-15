@@ -1,6 +1,6 @@
 /* Capacités du héros : les deux de son style, et l'ultime à partir du niveau 6. */
 import { COULEURS } from '../donnees/equipes';
-import { herosParId, type Capacite } from '../donnees/heros';
+import { herosParId, imageAttaque, type Capacite } from '../donnees/heros';
 import { HEROS } from '../donnees/reglages';
 import { distance } from './carte';
 import { eclat, frappeZone, plusProche } from './combat';
@@ -23,18 +23,29 @@ function visee(etat: Etat, h: Heros, portee: number): Vec {
   return cible ? { x: cible.pos.x - h.pos.x, y: cible.pos.y - h.pos.y } : h.regard;
 }
 
-/** Les dégâts des capacités suivent ceux du héros (niveau, talents, objets). */
-const puissance = (s: StatsHeros): number => s.degats / HEROS.degats;
+/** Effet de la capacité : sa ligne de la planche d'attaques du héros (1 et 2 capacités, 3 ultime). */
+function effet(etat: Etat, h: Heros, ligne: number, genre: 'onde' | 'soin', rayon: number): void {
+  const couleur = genre === 'soin' ? '#7dffa0' : COULEURS[h.siege];
+  eclat(etat, genre, h.pos, rayon, couleur, DUREE_EFFET).attaque = { heros: h.perso, ligne, de: 0 };
+}
 
-function soigneAutour(etat: Etat, h: Heros, rayon: number, soin: number): void {
+const DUREE_EFFET = 0.6;
+
+function soigneAutour(etat: Etat, h: Heros, rayon: number, soin: number, ligne: number): void {
   for (const a of etat.heros)
     if (a.siege === h.siege && distance(a.pos, h.pos) <= rayon) a.pv = Math.min(a.pvMax, a.pv + soin);
   for (const u of etat.unites)
     if (u.camp === h.siege && distance(u.pos, h.pos) <= rayon) u.pv = Math.min(u.pvMax, u.pv + soin);
-  eclat(etat, 'soin', h.pos, rayon, '#7dffa0', 0.8);
+  effet(etat, h, ligne, 'soin', rayon);
 }
 
-function ruee(etat: Etat, h: Heros, c: Extract<Capacite, { genre: 'ruee' }>, f: number): number {
+function ruee(
+  etat: Etat,
+  h: Heros,
+  c: Extract<Capacite, { genre: 'ruee' }>,
+  f: number,
+  ligne: number,
+): number {
   const cible =
     plusProche(etat, h.siege, h.pos, c.distance, false) ?? plusProche(etat, h.siege, h.pos, c.distance);
   const d = cible ? { x: cible.pos.x - h.pos.x, y: cible.pos.y - h.pos.y } : h.regard;
@@ -48,14 +59,14 @@ function ruee(etat: Etat, h: Heros, c: Extract<Capacite, { genre: 'ruee' }>, f: 
       (d.x / l) * Math.min(pas, longueur - fait),
       (d.y / l) * Math.min(pas, longueur - fait),
     );
-  eclat(etat, 'onde', h.pos, c.rayon, COULEURS[h.siege], 0.4);
+  effet(etat, h, ligne, 'onde', c.rayon);
   return frappeZone(etat, h.siege, h.pos, c.rayon, { degats: c.degats * f, etourdit: c.etourdit });
 }
 
 /** Lance l'effet ; renvoie les dégâts faits (pour le vol de vie). */
-function execute(etat: Etat, h: Heros, c: Capacite, s: StatsHeros): number {
+function execute(etat: Etat, h: Heros, c: Capacite, s: StatsHeros, ligne: number): number {
   const couleur = COULEURS[h.siege];
-  const f = puissance(s);
+  const f = s.puissance;
   switch (c.genre) {
     case 'projectile':
       tire(etat, {
@@ -65,20 +76,21 @@ function execute(etat: Etat, h: Heros, c: Capacite, s: StatsHeros): number {
         depart: { ...h.pos },
         direction: visee(etat, h, c.portee),
         couleur,
+        image: imageAttaque(h.perso, ligne),
         contreBatiments: s.contreBatiments,
       });
       return 0;
     case 'zone':
-      eclat(etat, 'onde', h.pos, c.rayon, couleur, 0.5);
+      effet(etat, h, ligne, 'onde', c.rayon);
       return frappeZone(etat, h.siege, h.pos, c.rayon, {
         degats: c.degats * f,
         etourdit: c.etourdit,
         ralentit: c.ralentit,
       });
     case 'ruee':
-      return ruee(etat, h, c, f);
+      return ruee(etat, h, c, f, ligne);
     case 'soin':
-      soigneAutour(etat, h, c.rayon, c.soin * f);
+      soigneAutour(etat, h, c.rayon, c.soin * f, ligne);
       return 0;
   }
 }
@@ -89,7 +101,7 @@ export function lanceCapacite(etat: Etat, h: Heros, numero: 0 | 1 | 2): boolean 
   if (numero === 2 && h.niveau < HEROS.niveauUltime) return false;
   const c = capaciteDe(h, numero);
   const s = statsHeros(etat, h);
-  const fait = execute(etat, h, c, s);
+  const fait = execute(etat, h, c, s, numero + 1);
   h.pv = Math.min(h.pvMax, h.pv + fait * s.vol);
   h.recharges[numero] = c.recharge * (numero === 2 ? s.rechargeUltime : s.recharge);
   prendPose(h, POSES[numero] ?? 'attaque', HEROS.dureeCapacite);

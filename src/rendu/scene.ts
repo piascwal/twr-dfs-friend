@@ -116,7 +116,7 @@ function elements(
     if ((h.siege === siege || estVisible(b, h.pos)) && !cachePour(etat, h, siege))
       ajoute(h.pos, 4, () => dessineHeros(ctx, cam, h, r, t));
   for (const p of etat.projectiles)
-    if (estVisible(b, p.pos)) ajoute(p.pos, 2, () => dessineProjectile(ctx, cam, p));
+    if (estVisible(b, p.pos)) ajoute(p.pos, 2, () => dessineProjectile(ctx, cam, p, r));
   return liste.sort((a, c) => a.p - c.p);
 }
 

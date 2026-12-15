@@ -1,7 +1,7 @@
 /* Contenu des fiches : celle d'un bâtiment (son rôle, son niveau, ce qu'il fait) et celle du héros du
    joueur (niveau, caractéristiques du moment, capacités, talents, objets). */
 import { BATIMENTS, effet, niveauMaxPourAge, NIVEAU_MAX } from '../donnees/batiments';
-import { herosParId, NOMS_QUARTIERS, type Capacite } from '../donnees/heros';
+import { FAMILLES, herosParId, NOMS_QUARTIERS, type Capacite } from '../donnees/heros';
 import { objetParId, PALIERS_TALENTS, TALENTS } from '../donnees/progression';
 import { HEROS, PROGRESSION, TOURS } from '../donnees/reglages';
 import { capaciteDe } from '../simulation/capacites';
@@ -158,20 +158,21 @@ export function htmlFicheHeros(etat: Etat, h: Heros, nom: string, portrait: stri
       : 'Joueur au niveau maximum';
   const fond = portrait ? ` style="background-image:url('${portrait}')"` : '';
   const palier = palierEnAttente(h);
+  const def = herosParId(h.perso);
   return `<div class="fiche-titre"><i class="mini-portrait"${fond}></i><b>${nom}</b><span>Niveau ${h.niveau}</span></div>
     ${j ? htmlPoints(etat, j, h) : ''}
     ${palier >= 0 ? `<div class="talents">${htmlTalents(palier)}</div>` : ''}
-    <small class="qui">${herosParId(h.perso).style} · ${NOMS_QUARTIERS[h.perso] ?? ''}</small>
+    <small class="qui">${FAMILLES[def.famille].nom} · ${def.style} · ${NOMS_QUARTIERS[h.perso] ?? ''}</small>
     ${ligne('etoile', xp)}${jauge(part, 'xp')}
     ${ligne('pv', `${Math.round(h.pv)} / ${s.pvMax} PV${s.regen > 0 ? `, +${arrondi(s.regen * 100)} %/s` : ''}`)}${jauge(h.pv / h.pvMax, 'pv')}
     <div class="stats">
-      ${ligne('degats', `${Math.round(s.degats)} dégâts par coup`)}
+      ${ligne('degats', `${def.base} : ${Math.round(s.degats)} dégâts${s.portee > 3 ? ` à ${arrondi(s.portee)} m` : ' au contact'}`)}
       ${ligne('vitesse', `${arrondi(s.vitesse)} m/s`)}
       ${ligne('recharge', `Recharges ${s.recharge < 1 ? `−${Math.round((1 - s.recharge) * 100)} %` : 'normales'}`)}
       ${ligne('horloge', `Retour en ${Math.round(s.reapparition)} s s'il tombe`)}
       ${s.contreBatiments > 1 ? ligne('qg', `Bâtiments : dégâts ×${arrondi(s.contreBatiments)}`) : ''}
       ${s.vol > 0 ? ligne('soin', `Vol de vie ${Math.round(s.vol * 100)} %`) : ''}
     </div>
-    <div class="sous-titre">Capacités</div>${capacites(h, s.degats / HEROS.degats, s.recharge, s.rechargeUltime)}
+    <div class="sous-titre">Capacités</div>${capacites(h, s.puissance, s.recharge, s.rechargeUltime)}
     ${talentsEtObjets(h)}`;
 }

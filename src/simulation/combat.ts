@@ -158,6 +158,8 @@ export function eclat(
   rayon: number,
   couleur: string,
   duree = 0.4,
-): void {
-  etat.eclats.push({ genre, pos: { ...pos }, rayon, couleur, duree, dureeMax: duree });
+): Eclat {
+  const e: Eclat = { genre, pos: { ...pos }, rayon, couleur, duree, dureeMax: duree };
+  etat.eclats.push(e);
+  return e;
 }

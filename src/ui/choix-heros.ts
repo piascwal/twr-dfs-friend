@@ -1,5 +1,5 @@
 /* Choix du héros parmi les personnages de Fighting Friends (portraits de la banque). */
-import { LISTE_HEROS, NOMS_QUARTIERS, herosParId, type Capacite } from '../donnees/heros';
+import { FAMILLES, LISTE_HEROS, NOMS_QUARTIERS, herosParId, type Capacite } from '../donnees/heros';
 import type { Personnage } from '../moteur/sprites';
 import { bouton, boutonIcone, el } from './dom';
 import { icone } from './icones';
@@ -20,7 +20,7 @@ function fiche(id: string, personnages: Map<string, Personnage>): HTMLElement {
     'div',
     { class: 'fiche-heros' },
     el('b', {}, nom),
-    el('span', {}, `${def.style} · ${NOMS_QUARTIERS[id] ?? ''}`),
+    el('span', {}, `${FAMILLES[def.famille].nom} · ${def.style} · ${NOMS_QUARTIERS[id] ?? ''}`),
     ...[...def.capacites, def.ultime].map((c, i) => capa(c, i === 2)),
   );
 }

@@ -1,5 +1,6 @@
 /* Projectiles : tirs guidés des tours, du QG et des tireurs, et capacités à distance des héros. */
 import { tirDe } from '../donnees/batiments';
+import { lisImageAttaque } from '../donnees/heros';
 import { TOURS, VITESSE_TIR } from '../donnees/reglages';
 import { COULEURS } from '../donnees/equipes';
 import { bonusDe } from './bonus';
@@ -106,7 +107,9 @@ function frappe(etat: Etat, p: Projectile, c: Cible): void {
   const degats = p.degats * (c.genre === 'batiment' ? p.contreBatiments : 1);
   inflige(etat, c.id, { degats, etourdit: p.etourdit }, p.camp);
   p.touches.push(c.id);
-  eclat(etat, 'impact', p.pos, p.rayon + 0.4, p.couleur, 0.25);
+  const planche = lisImageAttaque(p.image);
+  const e = eclat(etat, 'impact', p.pos, p.rayon + 0.4, p.couleur, planche ? 0.3 : 0.25);
+  if (planche) e.attaque = { ...planche, de: 2 };
 }
 
 /** Un tir guidé rejoint sa cible ; renvoie false quand il a touché ou que la cible a disparu. */

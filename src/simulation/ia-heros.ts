@@ -1,5 +1,6 @@
 /* Le héros d'une IA : il accompagne ses recrues sur son avenue, se bat, va libérer un camp neutre ou
    ramasser un colis quand c'est près, et rentre se soigner quand il faiblit. */
+import { familleDe } from '../donnees/heros';
 import { HEROS } from '../donnees/reglages';
 import { capaciteDe } from './capacites';
 import { distance, NB_ROUTES, pointSurRoute, positionQg } from './carte';
@@ -68,7 +69,9 @@ function combat(etat: Etat, h: Heros): Commande[] | null {
     const utile = c.genre === 'soin' ? h.pv < h.pvMax * 0.6 : ecart <= porteeCapacite(h, numero);
     if (h.recharges[numero] === 0 && utile) commandes.push({ type: 'capacite', siege: h.siege, numero });
   }
-  commandes.push(ecart > 1.5 ? marche(h, ennemi.pos) : { type: 'deplace', siege: h.siege, x: 0, y: 0 });
+  // un héros à distance s'arrête à portée de tir, un héros de mêlée va au contact
+  const garde = Math.max(1.5, familleDe(h.perso).portee * 0.8);
+  commandes.push(ecart > garde ? marche(h, ennemi.pos) : { type: 'deplace', siege: h.siege, x: 0, y: 0 });
   return commandes;
 }
 
@@ -79,7 +82,7 @@ export function decisionHeros(etat: Etat, h: Heros): Commande[] {
   if (bagarre) return bagarre;
   const neutre = detour(etat, h);
   if (neutre) {
-    const proche = plusProche(etat, h.siege, h.pos, HEROS.portee + 3);
+    const proche = plusProche(etat, h.siege, h.pos, familleDe(h.perso).portee + 3);
     if (proche && proche.camp === -1)
       return [{ type: 'deplace', siege: h.siege, ...vers(h.pos, proche.pos) }];
     return [marche(h, neutre)];

@@ -21,7 +21,9 @@ ou en multijoueur sur le même Wi-Fi grâce à [lan-kit](https://github.com/pias
 - **Âges** (1 à 4) et **recherches** par paires : prendre l'une ferme l'autre, chaque joueur suit sa voie.
 - **Avenues** : une tour de défense par avenue (l'icône de tour sur son toit) ; l'abattre chez un voisin
   donne des super-recrues sur cette avenue. À 15 min, l'**heure de pointe** durcit les vagues pour finir la partie.
-- **Héros** : niveaux et XP, capacités et ultime (niveau 6), talents aux niveaux pairs (3 cartes : attaque,
+- **Héros** : un kit tiré du thème de chacun (`src/donnees/kits.ts`) dans une famille (mêlée au contact,
+  distance et soutien qui tirent), effets de la planche `<perso>-attaques` de la banque (ligne 0 base, 1 et 2
+  capacités, 3 ultime ; dessin de secours sans planche) ; niveaux et XP, capacités et ultime (niveau 6), talents aux niveaux pairs (3 cartes : attaque,
   défense, équipe ; une petite pastille sur le portrait, les cartes sont dans la fiche du héros), objets trouvés dans les
   colis. Camps neutres, deux zones de boss gardées par un chef, boss central et antennes relais à capturer,
   sous le brouillard.
