@@ -60,6 +60,7 @@ export function produit(etat: Etat, dt: number): void {
     for (const k of RESSOURCES) j.stock[k] += r[k] * dt;
     j.bonusCamp = Math.max(0, j.bonusCamp - dt);
     j.bonusBoss = Math.max(0, j.bonusBoss - dt);
+    j.deblaiement = j.deblaiement.map((d) => Math.max(0, d - dt));
     const reparation = bonusJoueur(etat, j).reparation;
     if (reparation > 0)
       for (const b of etat.batiments)
@@ -76,11 +77,17 @@ export function peutConstruire(etat: Etat, siege: Siege, type: TypeBatiment): bo
   return !!j && type !== 'qg' && type !== 'tour' && j.age >= BATIMENTS[type].age;
 }
 
+/** Emplacement vide et déblayé : on peut y construire. */
+export function emplacementDispo(etat: Etat, siege: Siege, emplacement: number): boolean {
+  const j = joueurDe(etat, siege);
+  return !!j && !batimentSur(etat, siege, emplacement) && (j.deblaiement[emplacement] ?? 0) <= 0;
+}
+
 export function construit(etat: Etat, siege: Siege, emplacement: number, type: TypeBatiment): void {
   const j = joueurDe(etat, siege);
   const pos = positionEmplacement(siege, emplacement);
   if (!j || !j.vivant || !pos || emplacement < 0 || emplacement >= NB_EMPLACEMENTS) return;
-  if (!peutConstruire(etat, siege, type) || batimentSur(etat, siege, emplacement)) return;
+  if (!peutConstruire(etat, siege, type) || !emplacementDispo(etat, siege, emplacement)) return;
   if (!paie(j, coutReel(etat, siege, BATIMENTS[type].cout))) return;
   const b = creeBatiment(etat, siege, type, emplacement, { ...pos });
   b.pv = b.pvMax = pvMaxAvecBonus(etat, siege, type, 1);

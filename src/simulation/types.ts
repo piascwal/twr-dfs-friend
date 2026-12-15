@@ -46,6 +46,9 @@ export interface Joueur {
   superRoutes: boolean[];
   /** Séances d'entraînement des recrues achetées (sans limite : chacune les renforce). */
   entrainement: number;
+  /** Secondes de déblaiement restantes par emplacement : après un bâtiment tombé, on ne reconstruit
+     qu'une fois les gravats dégagés. */
+  deblaiement: number[];
   /** Tours et héros abattus, pour le bilan. */
   tours: number;
   abattus: number;

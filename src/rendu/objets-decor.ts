@@ -59,6 +59,9 @@ const CHOIX: Record<Contexte, readonly (readonly [string, number, number])[]> = 
     ['fete', 3, 2],
     ['place', 2, 2.2],
     ['place', 3, 3.2],
+    ['mobilier', 0, 1.1],
+    ['mobilier', 1, 2],
+    ['mobilier', 2, 1],
   ],
   nature: [
     ['fleurs', 0, 1.8],

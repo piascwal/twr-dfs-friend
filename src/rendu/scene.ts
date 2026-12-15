@@ -2,11 +2,10 @@
    profondeur, effets, barres de vie, brouillard puis minicarte. */
 import { COULEURS } from '../donnees/equipes';
 import { TAILLE_CARTE } from '../donnees/reglages';
-import { cabaneCamp, positionQg, positionsEmplacements } from '../simulation/carte';
+import { cabaneCamp, positionQg } from '../simulation/carte';
 import { cachePour, HERBES, SCENE_MASCOTTE } from '../simulation/lieux';
-import { batimentSur, herosDe } from '../simulation/etat';
+import { herosDe } from '../simulation/etat';
 import type { Etat, Siege, Vec } from '../simulation/types';
-import { trace } from '../ui/icones';
 import { dessineBatiment, dessineRuine, sommet } from './batiments';
 import {
   creeBrouillard,
@@ -16,6 +15,7 @@ import {
   metAJour,
   type Brouillard,
 } from './brouillard';
+import { emplacements } from './emplacements';
 import { dessineDecor, placeDecor, type ElementDecor } from './decor';
 import { dessineObjet, placeObjets, type ObjetDecor } from './objets-decor';
 import {
@@ -73,67 +73,6 @@ export const creeVue = (ressources: Ressources): Vue => ({
 interface Dessinable {
   p: number;
   dessine: () => void;
-}
-
-function emplacements(ctx: CanvasRenderingContext2D, cam: Camera, etat: Etat, siege: Siege, vue: Vue): void {
-  positionsEmplacements(siege).forEach((p, i) => {
-    if (batimentSur(etat, siege, i)) return;
-    const choisi = vue.emplacementChoisi === i;
-    const r = 1.8;
-    const coins = [
-      { x: p.x - r, y: p.y - r },
-      { x: p.x + r, y: p.y - r },
-      { x: p.x + r, y: p.y + r },
-      { x: p.x - r, y: p.y + r },
-    ].map((q) => versEcran(cam, q));
-    ctx.beginPath();
-    coins.forEach((c, k) => (k ? ctx.lineTo(c.x, c.y) : ctx.moveTo(c.x, c.y)));
-    ctx.closePath();
-    ctx.fillStyle = choisi ? 'rgba(111,217,74,0.4)' : 'rgba(255,255,255,0.18)';
-    ctx.fill();
-    ctx.setLineDash([4, 4]);
-    ctx.strokeStyle = choisi ? '#a6f265' : 'rgba(255,255,255,0.7)';
-    ctx.lineWidth = 2;
-    ctx.stroke();
-    ctx.setLineDash([]);
-    // pastille « + » : on touche l'emplacement pour y construire
-    const c = versEcran(cam, p);
-    const t = cam.echelle * 1.4;
-    pastillePlus(ctx, c, t, choisi);
-  });
-}
-
-/** Pastille « + » d'un emplacement libre : bouton de jeu vert, contour sombre, reflet et tranche. */
-function pastillePlus(ctx: CanvasRenderingContext2D, c: Vec, t: number, choisi: boolean): void {
-  const r = t * 0.62;
-  const chemin = (dy: number): void => {
-    ctx.beginPath();
-    ctx.roundRect(c.x - r, c.y - r + dy, r * 2, r * 2, r * 0.35);
-  };
-  ctx.fillStyle = '#140c26';
-  chemin(t * 0.12);
-  ctx.fill();
-  const g = ctx.createLinearGradient(0, c.y - r, 0, c.y + r);
-  g.addColorStop(0, choisi ? '#d4ff9e' : '#a6f265');
-  g.addColorStop(0.5, '#5fcf45');
-  g.addColorStop(0.52, '#45b93c');
-  g.addColorStop(1, '#2f9e35');
-  chemin(0);
-  ctx.fillStyle = g;
-  ctx.fill();
-  ctx.lineWidth = Math.max(2, t * 0.1);
-  ctx.strokeStyle = '#140c26';
-  ctx.stroke();
-  ctx.save();
-  ctx.translate(c.x - t / 2, c.y - t / 2);
-  ctx.scale(t / 24, t / 24);
-  ctx.fillStyle = '#140c26';
-  ctx.translate(0, 1.5);
-  ctx.fill(trace('plus'));
-  ctx.translate(0, -1.5);
-  ctx.fillStyle = '#fff';
-  ctx.fill(trace('plus'));
-  ctx.restore();
 }
 
 function elements(
@@ -237,7 +176,7 @@ export function dessineScene(
   };
   metAJour(vue.brouillard, etat, siege);
   dessineSol(ctx, cam, vue.sol);
-  emplacements(ctx, cam, etat, siege, vue);
+  emplacements(ctx, cam, etat, siege, vue.emplacementChoisi);
   for (const d of elements(ctx, cam, etat, siege, vue)) d.dessine();
   for (const e of etat.eclats)
     if (visible(cam, e.pos, 6) && estVisible(vue.brouillard, e.pos))

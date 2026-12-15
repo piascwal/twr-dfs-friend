@@ -2,7 +2,15 @@
 import { pvAuNiveau } from '../donnees/batiments';
 import { RECHERCHES } from '../donnees/progression';
 import { HEROS, MASCOTTES, NEUTRES, RECRUES, STOCK_DEPART, TOURS, VAGUES } from '../donnees/reglages';
-import { ANTENNES, CAMPS, NB_ROUTES, positionQg, positionTour, positionsEmplacements } from './carte';
+import {
+  ANTENNES,
+  CAMPS,
+  NB_EMPLACEMENTS,
+  NB_ROUTES,
+  positionQg,
+  positionTour,
+  positionsEmplacements,
+} from './carte';
 import { LIEUX_PLANTES } from './lieux';
 import type {
   Batiment,
@@ -176,6 +184,7 @@ export function creePartie(joueurs: readonly JoueurPartie[], graine = 1): Etat {
       mascottes: [0, 0, 0],
       superRoutes: Array.from({ length: NB_ROUTES }, () => false),
       entrainement: 0,
+      deblaiement: Array.from({ length: NB_EMPLACEMENTS }, () => 0),
       tours: 0,
       abattus: 0,
     };
