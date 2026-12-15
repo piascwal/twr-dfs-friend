@@ -11,11 +11,12 @@ import { imageQuartier, quartierDe, type Ressources } from './ressources';
 import { elanDeFrappe, imageAnimee } from './sbires';
 import { DEFAUT, estParDefaut, premierDessine, teinte } from './equipe';
 
-/** Image d'une recrue : celle du quartier du héros (tireur, sinon recrue), sinon celle par défaut. */
+/** Image d'une recrue : celle du quartier du héros, sinon celle par défaut ; un tireur garde un tireur
+    (le tireur par défaut passe avant la recrue de mêlée du héros, pour qu'on le voie lancer de loin). */
 function idRecrue(r: Ressources, perso: string, tireur: boolean): string {
   const q = quartierDe(perso);
   const noms = tireur ? ['recrue-tireur', 'recrue'] : ['recrue'];
-  const ids = [...(q ? noms.map((n) => `${q}-${n}`) : []), ...noms.map((n) => `${DEFAUT}-${n}`)];
+  const ids = noms.flatMap((n) => [...(q ? [`${q}-${n}`] : []), `${DEFAUT}-${n}`]);
   return premierDessine(r, ids) ?? `${q ?? ''}-recrue`;
 }
 
