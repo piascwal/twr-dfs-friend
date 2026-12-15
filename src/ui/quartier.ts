@@ -46,7 +46,7 @@ export function htmlConstruction(etat: Etat, siege: Siege, emplacement: number):
 /** Traduit un appui dans une fiche en commande (construire, améliorer, rechercher, âge, entraîner). */
 export function actionQuartier(cible: HTMLElement, siege: Siege): Commande | null {
   const e = cible.closest<HTMLElement>(
-    '[data-construit],[data-action],[data-recherche],[data-achete],[data-vend]',
+    '[data-construit],[data-action],[data-recherche],[data-achete],[data-vend],[data-point]',
   );
   if (!e) return null;
   const d = e.dataset;
@@ -64,7 +64,7 @@ export function actionQuartier(cible: HTMLElement, siege: Siege): Commande | nul
     return { type: 'recherche', siege, paire: paire ?? 0, choix: choix ?? 0 };
   }
   if (d.action === 'ameliore') return { type: 'ameliore', siege, emplacement: Number(d.ou) };
-  if (d.action === 'age') return { type: 'age', siege };
+  if (d.point === 'heros' || d.point === 'qg') return { type: 'point', siege, voie: d.point };
   if (d.action === 'entraine') return { type: 'entraine', siege };
   return null;
 }

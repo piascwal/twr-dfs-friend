@@ -183,3 +183,40 @@
   background: #6fd94a;
   border: 3px solid var(--contour);
 }
+
+/* Points de niveau à placer : deux grands choix côte à côte, Héros ou QG */
+.fiche .points {
+  margin: 6px 0 12px;
+  padding: 8px;
+  border-radius: 12px;
+  background: rgba(166, 242, 101, 0.12);
+  border: 2px solid rgba(166, 242, 101, 0.55);
+}
+.fiche .choix-points {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 6px;
+}
+.fiche .choix-points .btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 6px;
+}
+.fiche .choix-points .btn small {
+  font-size: 0.72em;
+  font-style: normal;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.fiche .choix-points .btn.qg {
+  background: linear-gradient(
+    180deg,
+    var(--violet-haut) 0%,
+    #6a5cf0 48%,
+    #5444d6 52%,
+    var(--violet-bas) 100%
+  );
+}

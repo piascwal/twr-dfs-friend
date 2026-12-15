@@ -1,10 +1,13 @@
-/* Progression du héros : XP, niveaux, paliers de talents, et ses caractéristiques du moment
+/* Progression : XP et niveau du joueur, points de niveau placés sur le héros (niveau de puissance,
+   paliers de talents) ou sur le QG (âges), et caractéristiques du moment du héros
    (base × niveau × talents × objets × recherches). */
-import { CHOIX_PAR_PALIER, PALIERS_TALENTS } from '../donnees/progression';
-import { EFFETS, HEROS } from '../donnees/reglages';
+import { AGE_MAX, CHOIX_PAR_PALIER, PALIERS_TALENTS } from '../donnees/progression';
+import { EFFETS, HEROS, PROGRESSION } from '../donnees/reglages';
 import { bonusHeros } from './bonus';
 import { eclat } from './combat';
-import type { Etat, Heros } from './types';
+import { avanceAge } from './economie';
+import { joueurDe } from './etat';
+import type { Etat, Heros, Siege, VoiePoint } from './types';
 
 export interface StatsHeros {
   pvMax: number;
@@ -36,8 +39,9 @@ export function statsHeros(etat: Etat, h: Heros): StatsHeros {
   };
 }
 
-/** XP à gagner pour passer au niveau suivant. */
-export const xpPourNiveau = (niveau: number): number => HEROS.xpBase + HEROS.xpPente * (niveau - 1);
+/** XP à gagner pour passer au niveau de joueur suivant. */
+export const xpPourNiveau = (niveau: number): number =>
+  PROGRESSION.xpBase + PROGRESSION.xpPente * (niveau - 1);
 
 /** Recalcule les PV max en gardant la même part de vie. */
 export function ajustePv(etat: Etat, h: Heros): void {
@@ -47,20 +51,60 @@ export function ajustePv(etat: Etat, h: Heros): void {
   h.pv = Math.min(h.pv, h.pvMax);
 }
 
-export function gagneXp(etat: Etat, h: Heros, xp: number): void {
-  if (h.niveau >= HEROS.niveauMax) return;
-  h.xp += xp;
-  while (h.niveau < HEROS.niveauMax && h.xp >= xpPourNiveau(h.niveau)) {
-    h.xp -= xpPourNiveau(h.niveau);
-    h.niveau++;
-    if (PALIERS_TALENTS.includes(h.niveau)) h.talents.push(-1);
-    ajustePv(etat, h);
-    eclat(etat, 'niveau', h.pos, 2.4, '#ffd23d', EFFETS.dureeNiveau);
-    const aura = etat.eclats[etat.eclats.length - 1];
-    if (aura) aura.suit = h.id;
+/** Colonne de lumière qui suit le héros de ce joueur (montée de niveau). */
+function aura(etat: Etat, siege: Siege): void {
+  const h = etat.heros.find((x) => x.siege === siege);
+  if (!h) return;
+  eclat(etat, 'niveau', h.pos, 2.4, '#ffd23d', EFFETS.dureeNiveau);
+  const e = etat.eclats[etat.eclats.length - 1];
+  if (e) e.suit = h.id;
+}
+
+/** XP pour le joueur : chaque niveau gagné donne un point à placer. */
+export function gagneXp(etat: Etat, siege: Siege, xp: number): void {
+  const j = joueurDe(etat, siege);
+  if (!j || !j.vivant || j.niveau >= PROGRESSION.niveauMax) return;
+  j.xp += xp;
+  while (j.niveau < PROGRESSION.niveauMax && j.xp >= xpPourNiveau(j.niveau)) {
+    j.xp -= xpPourNiveau(j.niveau);
+    j.niveau++;
+    j.points++;
+    aura(etat, siege);
     etat.sons.push('niveau');
   }
-  if (h.niveau >= HEROS.niveauMax) h.xp = 0;
+  if (j.niveau >= PROGRESSION.niveauMax) j.xp = 0;
+}
+
+/** Peut-on encore placer un point de ce côté ? */
+export function voieOuverte(etat: Etat, siege: Siege, voie: VoiePoint): boolean {
+  const j = joueurDe(etat, siege);
+  if (!j) return false;
+  if (voie === 'qg') return j.age < AGE_MAX;
+  const h = etat.heros.find((x) => x.siege === siege);
+  return !!h && h.niveau < HEROS.niveauMax;
+}
+
+/** Place un point de niveau : le héros monte d'un niveau, ou le QG avance vers l'âge suivant. */
+export function placePoint(etat: Etat, siege: Siege, voie: VoiePoint): void {
+  const j = joueurDe(etat, siege);
+  if (!j || j.points <= 0 || !voieOuverte(etat, siege, voie)) return;
+  j.points--;
+  if (voie === 'qg') {
+    j.pointsQg++;
+    etat.sons.push('construction');
+    if (j.pointsQg >= PROGRESSION.pointsParAge) {
+      j.pointsQg = 0;
+      avanceAge(etat, siege);
+    }
+    return;
+  }
+  const h = etat.heros.find((x) => x.siege === siege);
+  if (!h) return;
+  h.niveau++;
+  if (PALIERS_TALENTS.includes(h.niveau)) h.talents.push(-1);
+  ajustePv(etat, h);
+  aura(etat, siege);
+  etat.sons.push('niveau');
 }
 
 /** Choix d'un talent en attente. */

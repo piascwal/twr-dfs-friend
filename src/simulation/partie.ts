@@ -1,15 +1,15 @@
 /* Un pas de simulation : applique les commandes des joueurs puis fait avancer tous les systèmes.
    C'est la seule fonction que l'hôte (ou le jeu solo) appelle pour faire vivre la partie. */
-import { HEROS } from '../donnees/reglages';
+import { PROGRESSION } from '../donnees/reglages';
 import { lanceCapacite } from './capacites';
 import { achete, vend } from './boutique';
-import { ameliore, avanceAge, construit, entraine, produit, recherche } from './economie';
+import { ameliore, construit, entraine, produit, recherche } from './economie';
 import { herosDe } from './etat';
 import { agitLesHeros } from './heros';
 import { agitMascotte } from './mascottes';
 import { agitNeutres } from './neutres';
 import { agitPlantes } from './plantes';
-import { choisitTalent, gagneXp } from './progression';
+import { choisitTalent, gagneXp, placePoint } from './progression';
 import { retireLesMorts } from './recompenses';
 import { avanceProjectiles, tirsDesBatiments } from './tirs';
 import type { Commande, Etat } from './types';
@@ -39,8 +39,8 @@ export function appliqueCommande(etat: Etat, c: Commande): void {
     case 'ameliore':
       ameliore(etat, c.siege, c.emplacement);
       break;
-    case 'age':
-      avanceAge(etat, c.siege);
+    case 'point':
+      placePoint(etat, c.siege, c.voie);
       break;
     case 'entraine':
       entraine(etat, c.siege);
@@ -67,7 +67,7 @@ function decompteEclats(etat: Etat, dt: number): void {
 }
 
 function xpPassive(etat: Etat, dt: number): void {
-  for (const h of etat.heros) if (h.reapparition <= 0) gagneXp(etat, h, HEROS.xpParSeconde * dt);
+  for (const j of etat.joueurs) if (j.vivant) gagneXp(etat, j.siege, PROGRESSION.xpParSeconde * dt);
 }
 
 function verifieVictoire(etat: Etat): void {

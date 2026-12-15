@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { COUTS_AGE } from '../src/donnees/progression';
 import { PAS, VAGUES } from '../src/donnees/reglages';
 import {
   cheminRoute,
@@ -12,7 +11,7 @@ import { avanceAge, construit, recherche } from '../src/simulation/economie';
 import { creePartie, type JoueurPartie } from '../src/simulation/etat';
 import { decideIA } from '../src/simulation/ia';
 import { pas } from '../src/simulation/partie';
-import { gagneXp } from '../src/simulation/progression';
+import { gagneXp, placePoint, xpPourNiveau } from '../src/simulation/progression';
 import { bloque } from '../src/simulation/terrain';
 import type { Commande, Etat } from '../src/simulation/types';
 
@@ -63,11 +62,19 @@ describe('quartier', () => {
     expect(etat.joueurs[0]!.age).toBe(2);
     expect(etat.batiments.some((b) => b.type === 'stand-de-tir')).toBe(true);
   });
-  it('passer un âge demande ses ressources', () => {
+  it('trois points de niveau placés sur le QG font passer l’âge, sans ressources', () => {
     const etat = creePartie(DEUX);
-    etat.joueurs[0]!.stock = { ...COUTS_AGE[2]!, materiaux: 0 };
-    avanceAge(etat, 0);
-    expect(etat.joueurs[0]!.age).toBe(1);
+    const j = etat.joueurs[0]!;
+    j.stock = { materiaux: 0, argent: 0, reputation: 0 };
+    j.points = 3;
+    placePoint(etat, 0, 'qg');
+    placePoint(etat, 0, 'qg');
+    expect(j.age).toBe(1);
+    placePoint(etat, 0, 'qg');
+    expect(j.age).toBe(2);
+    expect(j.points).toBe(0);
+    placePoint(etat, 0, 'qg');
+    expect(j.pointsQg).toBe(0);
   });
   it('une recherche est exclusive : l’autre choix de la paire est perdu', () => {
     const etat = creePartie(DEUX);
@@ -81,14 +88,20 @@ describe('quartier', () => {
 });
 
 describe('héros', () => {
-  it('l’XP fait monter de niveau et ouvre un choix de talent au niveau 2', () => {
+  it('l’XP donne des points ; un point sur le héros le renforce et ouvre un talent au niveau 2', () => {
     const etat = creePartie(DEUX);
     const h = etat.heros[0]!;
+    const j = etat.joueurs[0]!;
     const pv = h.pvMax;
-    gagneXp(etat, h, 500);
-    expect(h.niveau).toBeGreaterThan(2);
+    gagneXp(etat, 0, xpPourNiveau(1) + xpPourNiveau(2));
+    expect(j.niveau).toBe(3);
+    expect(j.points).toBe(2);
+    expect(h.niveau).toBe(1);
+    placePoint(etat, 0, 'heros');
+    expect(h.niveau).toBe(2);
     expect(h.pvMax).toBeGreaterThan(pv);
     expect(h.talents).toContain(-1);
+    expect(j.points).toBe(1);
   });
 });
 

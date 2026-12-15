@@ -158,13 +158,6 @@ export const coutRecherche = (age: number): Stock => ({
   reputation: 0,
 });
 
-/** Coût pour passer à l'âge suivant (index = âge visé). */
-export const COUTS_AGE: Record<number, Stock> = {
-  2: { materiaux: 350, argent: 250, reputation: 0 },
-  3: { materiaux: 700, argent: 600, reputation: 30 },
-  4: { materiaux: 1300, argent: 1100, reputation: 90 },
-};
-
 /** Entraînement des recrues : achat sans limite, de plus en plus cher. */
 export const ENTRAINEMENT = { gain: 0.08, base: 150, hausse: 1.3 };
 export const coutEntrainement = (fait: number): Stock => {

@@ -1,20 +1,14 @@
 /* Intelligence artificielle du quartier : chaque IA a un profil (économie, attaque ou défense) qui
-   oriente ses constructions, ses recherches et ses âges ; son héros est mené par ia-heros.ts.
+   oriente ses constructions, ses recherches et ses points de niveau (héros ou QG) ; son héros est mené par ia-heros.ts.
    Elle ne triche pas : elle produit les mêmes commandes qu'un joueur. */
 import { BATIMENTS, coutAmelioration, niveauMaxPourAge } from '../donnees/batiments';
-import {
-  AGE_MAX,
-  CHOIX_PAR_PALIER,
-  COUTS_AGE,
-  PALIERS_TALENTS,
-  RECHERCHES,
-  coutEntrainement,
-} from '../donnees/progression';
+import { CHOIX_PAR_PALIER, PALIERS_TALENTS, RECHERCHES, coutEntrainement } from '../donnees/progression';
 import { NB_EMPLACEMENTS } from './carte';
 import { coutDeRecherche, coutReel, emplacementDispo, peutPayer } from './economie';
 import { herosDe, joueurDe } from './etat';
 import { decisionHeros } from './ia-heros';
-import type { Commande, Etat, Joueur, Siege, TypeBatiment } from './types';
+import { voieOuverte } from './progression';
+import type { Commande, Etat, Joueur, Siege, TypeBatiment, VoiePoint } from './types';
 
 type Profil = 'economie' | 'attaque' | 'defense';
 const PROFILS: Record<Siege, Profil> = { 0: 'attaque', 1: 'economie', 2: 'defense', 3: 'attaque' };
@@ -74,10 +68,17 @@ function construction(etat: Etat, j: Joueur, nb: number): Commande | null {
   return { type: 'construit', siege: j.siege, emplacement: libre, batiment: prochain };
 }
 
-function age(etat: Etat, j: Joueur, nb: number): Commande | null {
-  const cout = COUTS_AGE[j.age + 1];
-  if (j.age >= AGE_MAX || !cout || nb < (BATIMENTS_AVANT_AGE[j.age] ?? 99)) return null;
-  return peut(etat, j, cout) ? { type: 'age', siege: j.siege } : null;
+/** Point de niveau : vers le QG une fois le quartier assez rempli pour l'âge suivant (le profil attaque
+    garde d'abord son héros en avance), sinon sur le héros. */
+function point(etat: Etat, j: Joueur, nb: number): Commande | null {
+  if (j.points <= 0) return null;
+  const h = herosDe(etat, j.siege);
+  const qgPret = nb >= (BATIMENTS_AVANT_AGE[j.age] ?? 99) && voieOuverte(etat, j.siege, 'qg');
+  const herosDevant = PROFILS[j.siege] !== 'attaque' || (h?.niveau ?? 0) >= j.age * 3;
+  const voulue: VoiePoint = qgPret && herosDevant ? 'qg' : 'heros';
+  const autre: VoiePoint = voulue === 'qg' ? 'heros' : 'qg';
+  const voie = voieOuverte(etat, j.siege, voulue) ? voulue : autre;
+  return voieOuverte(etat, j.siege, voie) ? { type: 'point', siege: j.siege, voie } : null;
 }
 
 function rechercheIA(etat: Etat, j: Joueur): Commande | null {
@@ -105,7 +106,7 @@ function amelioration(etat: Etat, j: Joueur): Commande | null {
 function decisionQuartier(etat: Etat, j: Joueur): Commande | null {
   const nb = etat.batiments.filter((b) => b.siege === j.siege && b.emplacement >= 0).length;
   return (
-    age(etat, j, nb) ??
+    point(etat, j, nb) ??
     construction(etat, j, nb) ??
     rechercheIA(etat, j) ??
     amelioration(etat, j) ??

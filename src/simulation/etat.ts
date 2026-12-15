@@ -93,7 +93,6 @@ function creeHeros(etat: Etat, j: JoueurPartie): Heros {
     reapparition: 0,
     effets: sansEffets(),
     niveau: 1,
-    xp: 0,
     talents: [],
     objets: [],
     dernierCoup: j.siege,
@@ -185,6 +184,10 @@ export function creePartie(joueurs: readonly JoueurPartie[], graine = 1): Etat {
       superRoutes: Array.from({ length: NB_ROUTES }, () => false),
       entrainement: 0,
       deblaiement: Array.from({ length: NB_EMPLACEMENTS }, () => 0),
+      niveau: 1,
+      xp: 0,
+      points: 0,
+      pointsQg: 0,
       tours: 0,
       abattus: 0,
     };

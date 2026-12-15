@@ -69,11 +69,7 @@ export const HEROS = {
   /** Gain par niveau (part des stats de base). */
   parNiveau: 0.09,
   niveauMax: 12,
-  /** XP pour passer du niveau n au suivant : base + n × pente. */
-  xpBase: 120,
-  xpPente: 70,
-  xpParSeconde: 2,
-  /** Rayon dans lequel un héros profite de l'XP d'un ennemi abattu. */
+  /** Rayon dans lequel un héros profite de toute l'XP d'un ennemi abattu (au-delà : PROGRESSION.partLoin). */
   rayonXp: 14,
   niveauUltime: 6,
   reapparitionBase: 8,
@@ -156,3 +152,17 @@ export const MARAIS = { vitesse: 0.65 };
 
 /** Gravats d'un bâtiment tombé : l'emplacement reste inconstructible le temps du déblaiement (s). */
 export const RUINES = { deblaiement: 40 };
+
+/** Niveau du joueur : chaque niveau donne un point à placer sur le héros ou sur le QG. Il y a moins de
+    points que de quoi tout monter : il faut choisir. */
+export const PROGRESSION = {
+  niveauMax: 16,
+  /** XP pour passer du niveau n au suivant : base + (n - 1) × pente. */
+  xpBase: 80,
+  xpPente: 45,
+  xpParSeconde: 2,
+  /** Part de l'XP d'un ennemi abattu loin du héros (le quartier progresse aussi sans lui). */
+  partLoin: 0.5,
+  /** Points sur le QG pour passer à l'âge suivant. */
+  pointsParAge: 3,
+};

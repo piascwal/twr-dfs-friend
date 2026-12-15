@@ -26,6 +26,9 @@ export type TypeBatiment =
   | 'monument'
   | 'tour';
 
+/** Où l'on place un point de niveau : sur le héros (plus fort) ou sur le QG (vers l'âge suivant). */
+export type VoiePoint = 'heros' | 'qg';
+
 export interface Joueur {
   siege: Siege;
   nom: string;
@@ -49,6 +52,13 @@ export interface Joueur {
   /** Secondes de déblaiement restantes par emplacement : après un bâtiment tombé, on ne reconstruit
      qu'une fois les gravats dégagés. */
   deblaiement: number[];
+  /** Niveau du joueur (XP de tout ce que fait l'équipe) : chaque niveau donne un point à placer. */
+  niveau: number;
+  xp: number;
+  /** Points de niveau pas encore placés (sur le héros ou sur le QG). */
+  points: number;
+  /** Points placés sur le QG vers l'âge suivant (de 0 à PROGRESSION.pointsParAge - 1). */
+  pointsQg: number;
   /** Tours et héros abattus, pour le bilan. */
   tours: number;
   abattus: number;
@@ -128,8 +138,8 @@ export interface Heros {
   /** Secondes avant réapparition quand il est tombé (0 = en vie). */
   reapparition: number;
   effets: Effets;
+  /** Niveau de puissance du héros : il monte avec les points de niveau qu'on place sur lui. */
   niveau: number;
-  xp: number;
   /** Choix de talent de chaque palier atteint : -1 en attente, 0 ou 1. */
   talents: number[];
   /** Objets achetés ou trouvés dans les colis (3 au plus). */
@@ -278,7 +288,7 @@ export type Commande =
   | { type: 'capacite'; siege: Siege; numero: 0 | 1 | 2 }
   | { type: 'construit'; siege: Siege; emplacement: number; batiment: TypeBatiment }
   | { type: 'ameliore'; siege: Siege; emplacement: number }
-  | { type: 'age'; siege: Siege }
+  | { type: 'point'; siege: Siege; voie: VoiePoint }
   | { type: 'entraine'; siege: Siege }
   | { type: 'recherche'; siege: Siege; paire: number; choix: number }
   | { type: 'talent'; siege: Siege; palier: number; choix: number }

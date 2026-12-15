@@ -1,15 +1,9 @@
 /* Blocs de gestion des fiches : recherches (deux choix exclusifs par paire, fiche du laboratoire), âge
    suivant (fiche du QG) et entraînement des recrues (fiche du vestiaire). */
 import { BATIMENTS, CONSTRUCTIBLES, niveauMaxPourAge, pvAuNiveau } from '../donnees/batiments';
-import {
-  AGE_MAX,
-  COUTS_AGE,
-  ENTRAINEMENT,
-  NOMS_AGES,
-  RECHERCHES,
-  coutEntrainement,
-} from '../donnees/progression';
+import { AGE_MAX, ENTRAINEMENT, NOMS_AGES, RECHERCHES, coutEntrainement } from '../donnees/progression';
 import { coutDeRecherche, coutReel } from '../simulation/economie';
+import { PROGRESSION } from '../donnees/reglages';
 import type { Etat, Joueur } from '../simulation/types';
 import { assez, coutHtml } from './couts';
 import { icone } from './icones';
@@ -56,12 +50,10 @@ export function ongletRecherches(etat: Etat, j: Joueur): string {
   return `<div class="liste-paires">${RECHERCHES.map((_, i) => paire(etat, j, i)).join('')}</div>`;
 }
 
-export function blocAge(etat: Etat, j: Joueur): string {
+export function blocAge(j: Joueur): string {
   const actuel = `<div class="detail-titre">${icone('age')}<b>Âge ${j.age} : ${NOMS_AGES[j.age]}</b></div>`;
-  const cout = COUTS_AGE[j.age + 1];
-  if (j.age >= AGE_MAX || !cout)
+  if (j.age >= AGE_MAX)
     return `<div class="bloc">${actuel}<div class="raison">Âge maximum atteint</div></div>`;
-  const reel = coutReel(etat, j.siege, cout);
   const nouveaux = CONSTRUCTIBLES.filter((t) => BATIMENTS[t].age === j.age + 1).map((t) => BATIMENTS[t].nom);
   const gains = [
     `Niveau max des bâtiments : ${niveauMaxPourAge(j.age)} ${icone('ameliorer')} <b>${niveauMaxPourAge(j.age + 1)}</b>`,
@@ -69,12 +61,12 @@ export function blocAge(etat: Etat, j: Joueur): string {
     nouveaux.length ? `Nouveau : <b>${nouveaux.join(', ')}</b>` : '',
     RECHERCHES.some((p) => p.age === j.age + 1) ? 'De nouvelles recherches' : '',
   ].filter(Boolean);
+  const n = PROGRESSION.pointsParAge;
   return `<div class="bloc">${actuel}
-      <div class="sous-titre">Âge ${j.age + 1} : ${NOMS_AGES[j.age + 1]}</div>
-      <button class="btn principal${assez(reel, j.stock) ? '' : ' grise'}" data-action="age">
-        ${icone('age')}<span>Passer à l'âge ${j.age + 1}</span><span class="prix">${coutHtml(reel, j.stock)}</span>
-      </button>
+      <div class="sous-titre">Âge ${j.age + 1} : ${NOMS_AGES[j.age + 1]} · ${j.pointsQg} / ${n} points</div>
+      <div class="jauge xp"><i style="width:${Math.round((j.pointsQg / n) * 100)}%"></i></div>
       <ul>${gains.map((g) => `<li>${g}</li>`).join('')}</ul>
+      <small class="suivant">Chaque niveau du joueur donne un point : place-le sur le QG pour avancer.</small>
     </div>`;
 }
 
