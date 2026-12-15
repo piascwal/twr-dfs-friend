@@ -15,7 +15,7 @@ import {
   rayonBatiment,
   type Cible,
 } from './combat';
-import { annonce } from './etat';
+import { prochainPas } from './chemins';
 import { tireSur } from './tirs';
 import { statsHeros, type StatsHeros } from './progression';
 import { bloque, SOL, solEn } from './terrain';
@@ -31,19 +31,42 @@ const devantQg = (siege: Heros['siege']): Vec => {
   return { x: c.x + Math.sign(60 - c.x) * 4, y: c.y + Math.sign(60 - c.y) * 4 };
 };
 
-/** Retour au QG : le héros y est ramené tout de suite s'il n'a pas été touché depuis un moment. */
-export function retourAuQg(etat: Etat, h: Heros): void {
-  if (h.reapparition > 0 || h.rechargeRetour > 0) return;
-  if (h.depuisCoup < RETOUR.horsCombat) {
-    annonce(etat, 'Retour impossible en plein combat', h.siege);
+/** Bouton maison : le héros part au QG à pied (chemin automatique) ; un second appui l'arrête. */
+export function retourAuQg(h: Heros): void {
+  if (h.reapparition > 0) return;
+  h.rentre = !h.rentre;
+  if (!h.rentre) h.direction = { x: 0, y: 0 };
+}
+
+/** Angles essayés pour contourner un bâtiment ou une cabane que le chemin du terrain ne connaît pas. */
+const CONTOURNEMENTS = [0, Math.PI / 4, -Math.PI / 4, Math.PI / 2, -Math.PI / 2, (3 * Math.PI) / 4];
+
+const tourne = (v: Vec, a: number): Vec => ({
+  x: v.x * Math.cos(a) - v.y * Math.sin(a),
+  y: v.x * Math.sin(a) + v.y * Math.cos(a),
+});
+
+/** Pendant le retour : direction vers la prochaine case du chemin, arrêt une fois devant le QG. */
+function guideRetour(etat: Etat, h: Heros): void {
+  if (!h.rentre) return;
+  const but = devantQg(h.siege);
+  if (distance(h.pos, but) < RETOUR.arrivee) {
+    h.rentre = false;
+    h.direction = { x: 0, y: 0 };
     return;
   }
-  eclat(etat, 'apparition', h.pos, 1.6, '#ffffff', 0.8);
-  h.pos = devantQg(h.siege);
-  h.direction = { x: 0, y: 0 };
-  h.rechargeRetour = RETOUR.recharge;
-  eclat(etat, 'apparition', h.pos, 1.6, '#ffffff', 1);
-  etat.sons.push('capacite');
+  const pas = prochainPas(h.pos, but);
+  const l = Math.hypot(pas.x - h.pos.x, pas.y - h.pos.y) || 1;
+  const voulue = { x: (pas.x - h.pos.x) / l, y: (pas.y - h.pos.y) / l };
+  for (const a of CONTOURNEMENTS) {
+    const d = tourne(voulue, a);
+    const essai = avanceLibre(etat, h.pos, d.x * 0.3, d.y * 0.3);
+    if (distance(essai, h.pos) > 0.2) {
+      h.direction = d;
+      return;
+    }
+  }
+  h.direction = voulue;
 }
 
 function reapparait(etat: Etat, h: Heros): void {
@@ -146,8 +169,6 @@ function decompte(h: Heros, dt: number): void {
     Math.max(0, h.recharges[2] - dt),
   ];
   h.dureePose = Math.max(0, h.dureePose - dt);
-  h.depuisCoup = Math.min(99, h.depuisCoup + dt);
-  h.rechargeRetour = Math.max(0, h.rechargeRetour - dt);
   if (h.dureePose === 0) h.pose = null;
 }
 
@@ -162,6 +183,7 @@ function agitHeros(etat: Etat, h: Heros, dt: number): void {
   decompte(h, dt);
   soigne(h, s, dt);
   if (h.effets.etourdi > 0) return;
+  guideRetour(etat, h);
   deplace(etat, h, s, dt);
   frappeAuto(etat, h, s);
 }

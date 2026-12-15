@@ -25,7 +25,10 @@ export function appliqueCommande(etat: Etat, c: Commande): void {
   const h = herosDe(etat, c.siege);
   switch (c.type) {
     case 'deplace':
-      if (h) h.direction = normaliseDirection(c.x, c.y);
+      if (!h) break;
+      // diriger soi-même le héros interrompt le retour au QG (relâcher le joystick, non)
+      if (c.x !== 0 || c.y !== 0) h.rentre = false;
+      if (!h.rentre) h.direction = normaliseDirection(c.x, c.y);
       break;
     case 'capacite':
       if (h) lanceCapacite(etat, h, c.numero);
@@ -34,7 +37,7 @@ export function appliqueCommande(etat: Etat, c: Commande): void {
       if (h) h.cible = c.id;
       break;
     case 'retour':
-      if (h) retourAuQg(etat, h);
+      if (h) retourAuQg(h);
       break;
     case 'talent':
       if (h) choisitTalent(etat, h, c.palier, c.choix);

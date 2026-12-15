@@ -30,8 +30,10 @@ ou en multijoueur sur le même Wi-Fi grâce à [lan-kit](https://github.com/pias
 - **Solo** : 1 contre 1 ou à 4, en Facile, Normal ou Difficile (production, XP et réactivité des IA,
   `DIFFICULTES`). **Rattrapage** (`src/simulation/difficulte.ts`) : un joueur en retard de 2 niveaux gagne 30 %
   d'XP en plus ; en Normal et Difficile, les héros IA se liguent contre un meneur qui s'envole.
-- **Retour au QG** : bouton maison à droite du portrait (ou T), immédiat si le héros n'a pas été touché depuis
-  3 s, puis 20 s de recharge (`RETOUR`) ; l'IA s'en sert pour rentrer se soigner.
+- **Retour au QG** : bouton maison à droite du portrait (ou T) : le héros rentre à pied par le chemin le plus court
+  (`prochainPas`), le bouton reste allumé ; le diriger soi-même ou rappuyer arrête le retour.
+- **Préchargement** : avant la carte, les images de quartier des héros en jeu et les éléments communs sont chargés et
+  décodés (`rendu/prechargement.ts`, barre de chargement) ; les quartiers des héros absents ne le sont jamais.
 - **Cible** : toucher un ennemi (héros, recrue, bâtiment) le désigne ; le héros le vise en priorité (attaques et
   capacités) tant qu'il est à portée raisonnable. Le toucher à nouveau annule.
 - **Antennes** : une antenne capturée rapporte de l'argent, écrit à son pied.

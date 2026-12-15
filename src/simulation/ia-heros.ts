@@ -1,7 +1,7 @@
 /* Le héros d'une IA : il accompagne ses recrues sur son avenue, se bat, va libérer un camp neutre ou
    ramasser un colis quand c'est près, et rentre se soigner quand il faiblit. */
 import { familleDe } from '../donnees/heros';
-import { HEROS, RETOUR } from '../donnees/reglages';
+import { HEROS } from '../donnees/reglages';
 import { capaciteDe } from './capacites';
 import { cibleDeRoute, distance, NB_ROUTES, pointSurRoute, positionQg } from './carte';
 import { prochainPas } from './chemins';
@@ -92,8 +92,7 @@ function combat(etat: Etat, h: Heros): Commande[] | null {
 export function decisionHeros(etat: Etat, h: Heros): Commande[] {
   if (h.reapparition > 0) return [];
   if (h.pv < h.pvMax * REPLI) {
-    const peutRentrer = h.depuisCoup >= RETOUR.horsCombat && h.rechargeRetour === 0;
-    return [peutRentrer ? { type: 'retour', siege: h.siege } : marche(h, positionQg(h.siege))];
+    return [marche(h, positionQg(h.siege))];
   }
   const bagarre = combat(etat, h);
   if (bagarre) return bagarre;

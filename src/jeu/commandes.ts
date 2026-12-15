@@ -115,7 +115,7 @@ export const COMMANDES: readonly DescriptionCommande[] = [
   },
   {
     action: 'retour',
-    libelle: 'Retour au QG (hors combat)',
+    libelle: 'Rentrer au QG à pied',
     touches: ['KeyT'],
     clavier: 'T',
     tactile: 'Bouton maison, à droite du portrait',

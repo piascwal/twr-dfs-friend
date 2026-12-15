@@ -1,6 +1,6 @@
 /* Interface pendant la partie : ressources, héros, horloge, capacités, joystick, fiches (construire sur
    un emplacement, gérer un bâtiment, héros et talents) et annonces. Rien ne recouvre les ressources ni la minicarte. */
-import { HEROS, MONTEE, PROGRESSION, RETOUR } from '../donnees/reglages';
+import { HEROS, MONTEE, PROGRESSION } from '../donnees/reglages';
 import { Controle } from '../jeu/controle';
 import { largeurMinicarte, MARGE_MINICARTE } from '../rendu/minicarte';
 import { capaciteDe } from '../simulation/capacites';
@@ -56,12 +56,10 @@ function html(e: HTMLElement, contenu: string): void {
   }
 }
 
-/** Bouton de retour au QG : grisé avec le temps restant pendant sa recharge ou juste après un coup reçu. */
+/** Bouton de retour au QG : allumé pendant que le héros rentre à pied (un appui de plus l'arrête). */
 function boutonRetour(h: Heros): string {
   if (h.reapparition > 0) return '';
-  const attente = Math.max(h.rechargeRetour, RETOUR.horsCombat - h.depuisCoup);
-  const texte = attente > 0 ? `<b>${Math.ceil(attente)}</b>` : '';
-  return `<button class="rond bouton-retour${attente > 0 ? ' attente' : ''}" data-retour title="Retour au QG">${icone('qg')}${texte}</button>`;
+  return `<button class="rond bouton-retour${h.rentre ? ' actif' : ''}" data-retour title="Retour au QG">${icone('qg')}</button>`;
 }
 
 export class Hud {
@@ -177,7 +175,7 @@ export class Hud {
     this.fiche.bascule({ genre: 'heros' });
   }
 
-  /** Fin d'un appui : un toucher court sur un bâtiment ouvre sa fiche. */
+  /** Fin d'un appui : un toucher court sur un bâtiment ouvre sa fiche, à côté il la referme. */
   private toucher(e: PointerEvent): void {
     const a = this.appui;
     this.appui = null;
@@ -186,6 +184,8 @@ export class Hud {
     if (!court || Math.hypot(e.clientX - a.x, e.clientY - a.y) > TOUCHER.distance) return;
     if (a.cible?.genre === 'batiment') this.fiche.bascule(a.cible);
     if (a.cible?.genre === 'ennemi') this.designe(a.cible.id);
+    // toucher la carte à côté referme la fiche ouverte
+    if (!a.cible && !this.fiche.element.hidden) this.fiche.ferme();
   }
 
   /** Toucher un ennemi le désigne au héros ; le toucher de nouveau l'oublie. */

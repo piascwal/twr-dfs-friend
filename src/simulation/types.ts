@@ -151,10 +151,8 @@ export interface Heros {
   dernierCoup: Camp;
   /** Ennemi désigné par le joueur (toucher) : visé en priorité tant qu'il est debout et pas trop loin. */
   cible: number | null;
-  /** Secondes depuis le dernier coup reçu (le retour au QG n'est possible qu'hors combat). */
-  depuisCoup: number;
-  /** Recharge restante du retour au QG. */
-  rechargeRetour: number;
+  /** Rentre à pied au QG (bouton maison) : chemin automatique, interrompu dès que le joueur le dirige. */
+  rentre: boolean;
 }
 
 export interface Projectile {
