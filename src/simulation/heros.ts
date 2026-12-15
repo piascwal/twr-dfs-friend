@@ -1,7 +1,7 @@
 /* Le héros de chaque joueur : déplacement (le relief, les bâtiments et les cabanes des camps bloquent), frappe automatique,
    soins près du QG, chute et réapparition. Les capacités sont dans capacites.ts. */
 import { HEROS, MARAIS } from '../donnees/reglages';
-import { RAYON_SCENE, SCENE_MASCOTTE } from './lieux';
+import { RAYON_SCENE, SCENES_MASCOTTE } from './lieux';
 import { borneCarte, cabaneCamp, distance, positionQg, RAYON_CABANE } from './carte';
 import { COULEURS } from '../donnees/equipes';
 import { imageAttaque } from '../donnees/heros';
@@ -44,11 +44,8 @@ function libre(etat: Etat, depuis: Vec, p: Vec): boolean {
     const d = distance(p, b.pos);
     if (d < rayonBatiment(b.type) * 0.8 && d <= distance(depuis, b.pos)) return false;
   }
-  if (
-    distance(p, SCENE_MASCOTTE) < RAYON_SCENE &&
-    distance(p, SCENE_MASCOTTE) <= distance(depuis, SCENE_MASCOTTE)
-  )
-    return false;
+  for (const s of SCENES_MASCOTTE)
+    if (distance(p, s) < RAYON_SCENE && distance(p, s) <= distance(depuis, s)) return false;
   for (const c of etat.camps) {
     const cabane = cabaneCamp(c.pos);
     const d = distance(p, cabane);

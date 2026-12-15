@@ -13,7 +13,6 @@ import { el } from './dom';
 import { Fiche, type Sujet } from './fiche';
 import { iconeObjet } from './boutique';
 import { icone } from './icones';
-import { Gains } from './gains';
 import { Joystick } from './joystick';
 import { palierEnAttente } from './talents';
 
@@ -60,7 +59,6 @@ function html(e: HTMLElement, contenu: string): void {
 export class Hud {
   readonly element = el('div', { class: 'hud' });
   private readonly ressources = el('div', { class: 'ressources' });
-  private readonly gains = new Gains(this.ressources);
   private readonly herosCarte = el('div', { class: 'carte-joueur' });
   private readonly chrono = el('div', { class: 'chrono' });
   private readonly annonces = el('div', { class: 'annonces' });
@@ -197,11 +195,10 @@ export class Hud {
     this.messages = this.messages.slice(-3);
   }
 
-  private majRessources(etat: Etat, dt: number): void {
+  private majRessources(etat: Etat): void {
     const j = joueurDe(etat, this.o.siege);
     if (!j) return;
     const r = revenus(etat, j);
-    this.gains.suit(j, r, dt);
     html(
       this.ressources,
       RESSOURCES.map(
@@ -272,7 +269,7 @@ export class Hud {
     this.messages = this.messages.filter((m) => m.reste > 0);
     const l = largeurMinicarte(window.innerWidth, window.innerHeight);
     this.pauseBouton.style.right = `${l + MARGE_MINICARTE * 2}px`;
-    this.majRessources(etat, dt);
+    this.majRessources(etat);
     this.majHeros(etat);
     this.majChrono(etat);
     this.majCapacites(etat);

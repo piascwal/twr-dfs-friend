@@ -1,6 +1,6 @@
 {
   "name": "twr-dfs-friend",
-  "version": "0.20.0",
+  "version": "0.21.0",
   "private": true,
   "type": "module",
   "description": "Tower Defense Friends : village à faire grandir, soldats automatiques et héros Fighting Friends, en Wi-Fi.",

@@ -219,6 +219,8 @@ export interface CampNeutre {
 /** La mascotte géante du moment : sa sorte (0 flamant, 1 taureau, 2 cigale) et son retour. */
 export interface Mascotte {
   sorte: number;
+  /** Index de la scène (SCENES_MASCOTTE) où elle se tient ou arrivera. */
+  scene: number;
   /** Secondes avant son arrivée (0 = elle est là). */
   retour: number;
 }
@@ -277,6 +279,8 @@ export interface Etat {
   plantes: Plante[];
   reveles: Revele[];
   gagnant: Siege | null;
+  /** Index du lieu (LIEUX_BOSS) où le boss se tient ou apparaîtra. */
+  lieuBoss: number;
   /** Difficulté des IA (index dans DIFFICULTES). */
   difficulte: number;
   /** Événements depuis le dernier pas (vidés à chaque pas) : sons et annonces. */

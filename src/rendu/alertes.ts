@@ -2,8 +2,8 @@
    et un point qui pulse sur la minicarte ; les objectifs neutres montrent leur compte à rebours de retour. */
 import { MASCOTTES, NEUTRES } from '../donnees/reglages';
 import { BATIMENTS } from '../donnees/batiments';
-import { cabaneCamp, CENTRE } from '../simulation/carte';
-import { SCENE_MASCOTTE } from '../simulation/lieux';
+import { cabaneCamp, CENTRE, LIEUX_BOSS } from '../simulation/carte';
+import { sceneDe } from '../simulation/lieux';
 import type { Annonce, Batiment, Etat, Siege, Vec } from '../simulation/types';
 import { estExplore, type Brouillard } from './brouillard';
 import { cadran } from './emplacements';
@@ -64,7 +64,8 @@ export function dessineMinuteurs(
   };
   ctx.save();
   for (const c of etat.camps) montre(cabaneCamp(c.pos), 5, c.retour, NEUTRES.retourCamp);
-  montre(SCENE_MASCOTTE, 7, etat.mascotte.retour, Math.max(MASCOTTES.retour, etat.mascotte.retour));
-  if (!etat.unites.some((u) => u.genre === 'boss') && etat.boss < 60) montre(CENTRE, 3, etat.boss, 60);
+  montre(sceneDe(etat), 7, etat.mascotte.retour, Math.max(MASCOTTES.retour, etat.mascotte.retour));
+  if (!etat.unites.some((u) => u.genre === 'boss') && etat.boss < 60)
+    montre(LIEUX_BOSS[etat.lieuBoss] ?? CENTRE, 3, etat.boss, 60);
   ctx.restore();
 }

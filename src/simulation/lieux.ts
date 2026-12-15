@@ -7,8 +7,14 @@ import type { Etat, Heros, Siege, SortePlante, Vec } from './types';
 
 const T = TAILLE_CARTE;
 
-/** La scène où apparaissent les mascottes, au sud de la rivière, entre deux avenues. */
-export const SCENE_MASCOTTE: Vec = { x: 80, y: 71 };
+/** Les deux scènes où apparaissent les mascottes, symétriques par rapport au centre (au sud-est et au
+    nord-ouest de la rivière) : la mascotte change de scène à chaque fois, pour ne favoriser personne. */
+export const SCENES_MASCOTTE: readonly Vec[] = [
+  { x: 80, y: 71 },
+  { x: T - 80, y: T - 71 },
+];
+/** La scène où se tient (ou arrivera) la mascotte. */
+export const sceneDe = (etat: Etat): Vec => SCENES_MASCOTTE[etat.mascotte.scene] ?? SCENES_MASCOTTE[0]!;
 /** Rayon plein de la scène (on ne la traverse pas). */
 export const RAYON_SCENE = 2.4;
 
@@ -18,7 +24,7 @@ export const LIEUX_PLANTES: readonly { pos: Vec; sorte: SortePlante }[] = [
   { pos: { x: 72, y: 36 }, sorte: 'phare' },
   { pos: { x: 48, y: T - 36 }, sorte: 'phare' },
   { pos: { x: 72, y: T - 36 }, sorte: 'soin' },
-  { pos: { x: 38, y: 50 }, sorte: 'petard' },
+  { pos: { x: 46, y: 42 }, sorte: 'petard' },
   { pos: { x: 22, y: 84 }, sorte: 'soin' },
   { pos: { x: 100, y: 44 }, sorte: 'soin' },
   { pos: { x: 100, y: 68 }, sorte: 'petard' },

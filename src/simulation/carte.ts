@@ -126,6 +126,14 @@ export const CAMPS: readonly { pos: Vec; bonus: 'force' | 'vitesse'; chef?: bool
   { pos: { x: TAILLE_CARTE - 36, y: TAILLE_CARTE - 72 }, bonus: 'vitesse', chef: true },
 ];
 
+/** Où le boss peut apparaître : au centre, ou dans une des deux clairières symétriques ; tiré au sort
+    à chaque fois (et annoncé une minute avant sur la carte) pour ne pas favoriser le plus proche. */
+export const LIEUX_BOSS: readonly Vec[] = [
+  { ...CENTRE },
+  { x: 44, y: 30 },
+  { x: TAILLE_CARTE - 44, y: TAILLE_CARTE - 30 },
+];
+
 /** Antennes relais à capturer. */
 /** Recul de la cabane d'un camp derrière ses bestioles (vers l'extérieur de la carte) et son rayon plein. */
 const RECUL_CABANE = 4;

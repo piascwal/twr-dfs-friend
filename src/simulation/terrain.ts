@@ -7,6 +7,7 @@ import {
   ANTENNES,
   CAMPS,
   CENTRE,
+  LIEUX_BOSS,
   POINTS_COLIS,
   SIEGES,
   distance,
@@ -15,7 +16,7 @@ import {
   positionsEmplacements,
   troncons,
 } from './carte';
-import { HERBES, LIEUX_PLANTES, MARES, SCENE_MASCOTTE } from './lieux';
+import { HERBES, LIEUX_PLANTES, MARES, SCENES_MASCOTTE } from './lieux';
 import type { Vec } from './types';
 
 export const SOL = {
@@ -67,8 +68,9 @@ const LIBRES: readonly { pos: Vec; rayon: number }[] = [
   ...ANTENNES.map((pos) => ({ pos, rayon: 6 })),
   ...POINTS_COLIS.map((pos) => ({ pos, rayon: 3.5 })),
   { pos: CENTRE, rayon: 13 },
-  { pos: SCENE_MASCOTTE, rayon: 7 },
-  ...LIEUX_PLANTES.map((p) => ({ pos: p.pos, rayon: 3 })),
+  ...SCENES_MASCOTTE.map((pos) => ({ pos, rayon: 7 })),
+  ...LIEUX_BOSS.map((pos) => ({ pos, rayon: 7 })),
+  ...LIEUX_PLANTES.map((p) => ({ pos: p.pos, rayon: 5 })),
   ...HERBES.map((h) => ({ pos: h.pos, rayon: h.rayon + 2 })),
   ...MARES.map((m) => ({ pos: m.pos, rayon: m.marais + 2 })),
 ];
