@@ -38,6 +38,7 @@ export class Controle {
     if (action === 'quartier') this.reactions.quartier();
     if (action === 'pause') this.reactions.pause();
     if (action === 'recentre') this.reactions.recentre();
+    if (action === 'retour') this.reactions.envoie({ type: 'retour', siege: this.siege });
   };
 
   private readonly surRelache = (e: KeyboardEvent): void => {

@@ -136,6 +136,26 @@
   cursor: pointer;
 }
 
+.carte-joueur .bouton-retour {
+  pointer-events: auto;
+  position: relative;
+  width: 48px;
+  height: 48px;
+}
+
+.carte-joueur .bouton-retour.attente {
+  opacity: 0.55;
+}
+
+.carte-joueur .bouton-retour b {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  text-shadow: 0 2px 0 #14141e;
+}
+
 .carte-joueur .recentrer {
   pointer-events: auto;
   width: 40px;

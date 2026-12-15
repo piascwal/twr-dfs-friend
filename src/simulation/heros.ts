@@ -1,6 +1,6 @@
 /* Le héros de chaque joueur : déplacement (le relief, les bâtiments et les cabanes des camps bloquent), frappe automatique,
    soins près du QG, chute et réapparition. Les capacités sont dans capacites.ts. */
-import { HEROS, MARAIS } from '../donnees/reglages';
+import { HEROS, MARAIS, RETOUR } from '../donnees/reglages';
 import { RAYON_SCENE, SCENES_MASCOTTE } from './lieux';
 import { borneCarte, cabaneCamp, distance, positionQg, RAYON_CABANE } from './carte';
 import { COULEURS } from '../donnees/equipes';
@@ -15,6 +15,7 @@ import {
   rayonBatiment,
   type Cible,
 } from './combat';
+import { annonce } from './etat';
 import { tireSur } from './tirs';
 import { statsHeros, type StatsHeros } from './progression';
 import { bloque, SOL, solEn } from './terrain';
@@ -25,9 +26,28 @@ export function prendPose(h: Heros, pose: string, duree: number): void {
   h.dureePose = duree;
 }
 
+const devantQg = (siege: Heros['siege']): Vec => {
+  const c = positionQg(siege);
+  return { x: c.x + Math.sign(60 - c.x) * 4, y: c.y + Math.sign(60 - c.y) * 4 };
+};
+
+/** Retour au QG : le héros y est ramené tout de suite s'il n'a pas été touché depuis un moment. */
+export function retourAuQg(etat: Etat, h: Heros): void {
+  if (h.reapparition > 0 || h.rechargeRetour > 0) return;
+  if (h.depuisCoup < RETOUR.horsCombat) {
+    annonce(etat, 'Retour impossible en plein combat', h.siege);
+    return;
+  }
+  eclat(etat, 'apparition', h.pos, 1.6, '#ffffff', 0.8);
+  h.pos = devantQg(h.siege);
+  h.direction = { x: 0, y: 0 };
+  h.rechargeRetour = RETOUR.recharge;
+  eclat(etat, 'apparition', h.pos, 1.6, '#ffffff', 1);
+  etat.sons.push('capacite');
+}
+
 function reapparait(etat: Etat, h: Heros): void {
-  const c = positionQg(h.siege);
-  h.pos = { x: c.x + Math.sign(60 - c.x) * 4, y: c.y + Math.sign(60 - c.y) * 4 };
+  h.pos = devantQg(h.siege);
   h.pvMax = statsHeros(etat, h).pvMax;
   h.pv = h.pvMax;
   h.effets = { etourdi: 0, ralenti: 0 };
@@ -126,6 +146,8 @@ function decompte(h: Heros, dt: number): void {
     Math.max(0, h.recharges[2] - dt),
   ];
   h.dureePose = Math.max(0, h.dureePose - dt);
+  h.depuisCoup = Math.min(99, h.depuisCoup + dt);
+  h.rechargeRetour = Math.max(0, h.rechargeRetour - dt);
   if (h.dureePose === 0) h.pose = null;
 }
 

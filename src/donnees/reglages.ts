@@ -99,6 +99,9 @@ export const HEROS = {
   rayon: 0.6,
 };
 
+/** Retour au QG : immédiat, mais seulement après `horsCombat` secondes sans être touché, puis recharge. */
+export const RETOUR = { horsCombat: 3, recharge: 20 };
+
 /** Récompenses quand on abat quelque chose. */
 export const PRIMES = {
   recrue: { argent: 4, reputation: 0.5, xp: 26 },

@@ -1,13 +1,13 @@
 /* Interface pendant la partie : ressources, héros, horloge, capacités, joystick, fiches (construire sur
    un emplacement, gérer un bâtiment, héros et talents) et annonces. Rien ne recouvre les ressources ni la minicarte. */
-import { HEROS, MONTEE, PROGRESSION } from '../donnees/reglages';
+import { HEROS, MONTEE, PROGRESSION, RETOUR } from '../donnees/reglages';
 import { Controle } from '../jeu/controle';
 import { largeurMinicarte, MARGE_MINICARTE } from '../rendu/minicarte';
 import { capaciteDe } from '../simulation/capacites';
 import { revenus } from '../simulation/economie';
 import { herosDe, joueurDe } from '../simulation/etat';
 import { xpPourNiveau } from '../simulation/progression';
-import type { Annonce, Commande, Etat, Siege } from '../simulation/types';
+import type { Annonce, Commande, Etat, Heros, Siege } from '../simulation/types';
 import { court, RESSOURCES, NOMS_RESSOURCES } from './couts';
 import { el } from './dom';
 import { Fiche, type Sujet } from './fiche';
@@ -54,6 +54,14 @@ function html(e: HTMLElement, contenu: string): void {
     e.dataset.h = contenu;
     e.innerHTML = contenu;
   }
+}
+
+/** Bouton de retour au QG : grisé avec le temps restant pendant sa recharge ou juste après un coup reçu. */
+function boutonRetour(h: Heros): string {
+  if (h.reapparition > 0) return '';
+  const attente = Math.max(h.rechargeRetour, RETOUR.horsCombat - h.depuisCoup);
+  const texte = attente > 0 ? `<b>${Math.ceil(attente)}</b>` : '';
+  return `<button class="rond bouton-retour${attente > 0 ? ' attente' : ''}" data-retour title="Retour au QG">${icone('qg')}${texte}</button>`;
 }
 
 export class Hud {
@@ -160,6 +168,10 @@ export class Hud {
   /** Portrait : la vue revient sur le héros et sa fiche s'ouvre (ou se ferme). */
   private appuiHeros(cible: HTMLElement): void {
     if (cible.closest('[data-recentre]')) return this.o.recentre();
+    if (cible.closest('[data-retour]')) {
+      this.o.recentre();
+      return this.o.envoie({ type: 'retour', siege: this.o.siege });
+    }
     if (!cible.closest('.portrait')) return;
     this.o.recentre();
     this.fiche.bascule({ genre: 'heros' });
@@ -222,7 +234,7 @@ export class Hud {
     html(
       this.herosCarte,
       `<div class="portrait${talent ? ' a-choisir' : ''}"${portrait ? ` style="background-image:url('${portrait}')"` : ''}>${talent ? `<span class="pastille-talent" title="Point ou talent à choisir">${points > 0 ? `<b>${points}</b>` : icone('etoile')}</span>` : ''}</div>
-      <div class="jauges"><span class="niveau-heros">Niv. ${h.niveau}</span><i class="pv" style="width:${Math.round((h.pv / h.pvMax) * 100)}%"></i><i class="xp" style="width:${Math.round(xp * 100)}%"></i></div><div class="objets">${objets}</div>${this.o.vueLibre() ? `<button class="rond recentrer" data-recentre title="Revenir sur le héros">${icone('joueurs')}</button>` : ''}`,
+      <div class="jauges"><span class="niveau-heros">Niv. ${h.niveau}</span><i class="pv" style="width:${Math.round((h.pv / h.pvMax) * 100)}%"></i><i class="xp" style="width:${Math.round(xp * 100)}%"></i></div><div class="objets">${objets}</div>${boutonRetour(h)}${this.o.vueLibre() ? `<button class="rond recentrer" data-recentre title="Revenir sur le héros">${icone('joueurs')}</button>` : ''}`,
     );
     html(this.retour, h.reapparition > 0 ? `<span>Retour dans ${Math.ceil(h.reapparition)} s</span>` : '');
   }
