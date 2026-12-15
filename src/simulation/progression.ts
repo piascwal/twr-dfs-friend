@@ -1,6 +1,7 @@
 /* Progression : XP et niveau du joueur, points de niveau placés sur le héros (niveau de puissance,
    paliers de talents) ou sur le QG (âges), et caractéristiques du moment du héros
    (base × niveau × talents × objets × recherches). */
+import { familleDe } from '../donnees/heros';
 import { AGE_MAX, CHOIX_PAR_PALIER, PALIERS_TALENTS } from '../donnees/progression';
 import { EFFETS, HEROS, PROGRESSION } from '../donnees/reglages';
 import { bonusHeros } from './bonus';
@@ -11,7 +12,13 @@ import type { Etat, Heros, Siege, VoiePoint } from './types';
 
 export interface StatsHeros {
   pvMax: number;
+  /** Dégâts de l'attaque de base (famille comprise). */
   degats: number;
+  /** Mètres jusqu'où porte l'attaque de base, et secondes entre deux attaques. */
+  portee: number;
+  cadence: number;
+  /** Multiplicateur des capacités (niveau, talents, objets ; la famille n'y entre pas). */
+  puissance: number;
   vitesse: number;
   /** Multiplicateur des recharges (1 = normal). */
   recharge: number;
@@ -25,9 +32,14 @@ export interface StatsHeros {
 export function statsHeros(etat: Etat, h: Heros): StatsHeros {
   const b = bonusHeros(etat, h);
   const niveau = 1 + HEROS.parNiveau * (h.niveau - 1);
+  const f = familleDe(h.perso);
+  const puissance = niveau * (1 + b.herosDegats);
   return {
-    pvMax: Math.round(HEROS.pvMax * niveau * (1 + b.herosPv)),
-    degats: HEROS.degats * niveau * (1 + b.herosDegats),
+    pvMax: Math.round(HEROS.pvMax * f.pv * niveau * (1 + b.herosPv)),
+    degats: HEROS.degats * f.degats * puissance,
+    portee: f.portee,
+    cadence: f.cadence,
+    puissance,
     vitesse: HEROS.vitesse * (1 + b.herosVitesse),
     recharge: Math.max(0.4, 1 - b.herosRecharge),
     rechargeUltime: Math.max(0.3, 1 - b.herosRecharge - b.ultimeRecharge),

@@ -1,4 +1,5 @@
 /* Création d'une partie et petits accès à l'état partagés par les systèmes. */
+import { familleDe } from '../donnees/heros';
 import { pvAuNiveau } from '../donnees/batiments';
 import { RECHERCHES } from '../donnees/progression';
 import { HEROS, MASCOTTES, NEUTRES, RECRUES, STOCK_DEPART, TOURS, VAGUES } from '../donnees/reglages';
@@ -82,8 +83,8 @@ function creeHeros(etat: Etat, j: JoueurPartie): Heros {
     siege: j.siege,
     perso: j.heros,
     pos: { x: c.x + versCentre.x, y: c.y + versCentre.y },
-    pv: HEROS.pvMax,
-    pvMax: HEROS.pvMax,
+    pv: Math.round(HEROS.pvMax * familleDe(j.heros).pv),
+    pvMax: Math.round(HEROS.pvMax * familleDe(j.heros).pv),
     direction: { x: 0, y: 0 },
     regard: { x: 1, y: 1 },
     recharge: 0,

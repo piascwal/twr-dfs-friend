@@ -3,7 +3,18 @@
 import { HEROS, MARAIS } from '../donnees/reglages';
 import { RAYON_SCENE, SCENE_MASCOTTE } from './lieux';
 import { borneCarte, cabaneCamp, distance, positionQg, RAYON_CABANE } from './carte';
-import { decompteEffets, eclat, facteurVitesse, inflige, plusProche, rayonBatiment } from './combat';
+import { COULEURS } from '../donnees/equipes';
+import { imageAttaque } from '../donnees/heros';
+import {
+  decompteEffets,
+  eclat,
+  facteurVitesse,
+  inflige,
+  plusProche,
+  rayonBatiment,
+  type Cible,
+} from './combat';
+import { tireSur } from './tirs';
 import { statsHeros, type StatsHeros } from './progression';
 import { bloque, SOL, solEn } from './terrain';
 import type { Etat, Heros, Vec } from './types';
@@ -65,19 +76,38 @@ function deplace(etat: Etat, h: Heros, s: StatsHeros, dt: number): void {
   h.regard = { x, y };
 }
 
-/** Frappe automatique : d'abord les adversaires, les neutres seulement s'il n'y a qu'eux. */
-function frappeAuto(etat: Etat, h: Heros, s: StatsHeros): void {
-  if (h.recharge > 0) return;
-  const cible =
-    plusProche(etat, h.siege, h.pos, HEROS.portee, false) ?? plusProche(etat, h.siege, h.pos, HEROS.portee);
-  if (!cible) return;
+/** Au-delà de cette portée, l'attaque de base part en projectile. */
+const PORTEE_CONTACT = 3;
+
+/** Coup au contact (mêlée) : dégâts tout de suite et effet de la planche d'attaques sur la cible. */
+function coupAuContact(etat: Etat, h: Heros, s: StatsHeros, cible: Cible): void {
   const degats = s.degats * (cible.genre === 'batiment' ? s.contreBatiments : 1);
   const fait = inflige(etat, cible.id, { degats }, h.siege);
   h.pv = Math.min(h.pvMax, h.pv + fait * s.vol);
-  h.recharge = HEROS.cadence;
+  const e = eclat(etat, 'impact', cible.pos, 1.1, COULEURS[h.siege], 0.3);
+  e.attaque = { heros: h.perso, ligne: 0, de: 0 };
+  etat.sons.push('coup');
+}
+
+/** Frappe automatique : d'abord les adversaires, les neutres seulement s'il n'y a qu'eux. La mêlée frappe au
+    contact, la distance et le soutien envoient un projectile guidé (image de la planche d'attaques). */
+function frappeAuto(etat: Etat, h: Heros, s: StatsHeros): void {
+  if (h.recharge > 0) return;
+  const cible =
+    plusProche(etat, h.siege, h.pos, s.portee, false) ?? plusProche(etat, h.siege, h.pos, s.portee);
+  if (!cible) return;
+  if (s.portee <= PORTEE_CONTACT) coupAuContact(etat, h, s, cible);
+  else {
+    tireSur(etat, h.siege, { ...h.pos }, cible, s.degats, COULEURS[h.siege], s.contreBatiments);
+    const p = etat.projectiles[etat.projectiles.length - 1];
+    if (p) p.image = imageAttaque(h.perso, 0);
+    // le vol de vie compte au départ du tir (le projectile ne revient pas au héros)
+    h.pv = Math.min(h.pvMax, h.pv + s.degats * s.vol);
+    etat.sons.push('tir');
+  }
+  h.recharge = s.cadence;
   h.regard = { x: cible.pos.x - h.pos.x, y: cible.pos.y - h.pos.y };
   if (!h.pose || h.pose === 'attaque') prendPose(h, 'attaque', HEROS.dureeFrappe);
-  etat.sons.push('coup');
 }
 
 function soigne(h: Heros, s: StatsHeros, dt: number): void {

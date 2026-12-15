@@ -4,6 +4,7 @@ import { COULEURS } from '../donnees/equipes';
 import type { Antenne, CampNeutre, Coffre, Eclat, Projectile, Vec } from '../simulation/types';
 import { trace } from '../ui/icones';
 import { cabaneCamp } from '../simulation/carte';
+import { eclatPlanche, projectilePlanche } from './attaques';
 import { versEcran, type Camera } from './iso';
 import { imageQuartier, type Ressources } from './ressources';
 
@@ -40,6 +41,27 @@ const SECOURS: Record<Eclat['genre'], Eclat['genre']> = {
   plante: 'explosion',
 };
 
+/** Opacité de chaque effet (image de la banque) : la lumière, les ondes et la poussière sont translucides
+    pour qu'on voie le terrain et les personnages au travers ; les objets (pièces, éclaboussures) restent pleins. */
+const OPACITES: Record<Eclat['genre'], number> = {
+  impact: 0.9,
+  explosion: 0.9,
+  soin: 0.7,
+  niveau: 0.75,
+  onde: 0.6,
+  poussiere: 0.55,
+  chantier: 0.7,
+  effondrement: 0.8,
+  ko: 1,
+  thunes: 1,
+  apparition: 0.65,
+  mascotte: 0.7,
+  plante: 0.85,
+};
+
+/** Effets de lumière : ajoutés à ce qu'il y a dessous (ils éclairent au lieu de recouvrir). */
+const LUMINEUX: readonly Eclat['genre'][] = ['soin', 'niveau', 'apparition', 'mascotte'];
+
 /** Effets posés au sol (leur image monte depuis leur pied) ; les autres sont centrés. */
 const AU_SOL: readonly Eclat['genre'][] = [
   'poussiere',
@@ -50,7 +72,13 @@ const AU_SOL: readonly Eclat['genre'][] = [
   'mascotte',
 ];
 
-export function dessineProjectile(ctx: CanvasRenderingContext2D, cam: Camera, p: Projectile): void {
+export function dessineProjectile(
+  ctx: CanvasRenderingContext2D,
+  cam: Camera,
+  p: Projectile,
+  res: Ressources,
+): void {
+  if (projectilePlanche(ctx, cam, p, res)) return;
   const c = versEcran(cam, p.pos, 1.2);
   const l = Math.hypot(p.vitesse.x, p.vitesse.y) || 1;
   const queue = versEcran(
@@ -125,10 +153,19 @@ function imageEclat(r: Ressources, e: Eclat, t: number): HTMLImageElement | null
 }
 
 export function dessineEclat(ctx: CanvasRenderingContext2D, cam: Camera, e: Eclat, r: Ressources): void {
+  if (eclatPlanche(ctx, cam, e, r)) return;
   const t = 1 - e.duree / e.dureeMax;
   const img = imageEclat(r, e, t);
   if (!img) return dessin(ctx, cam, { ...e, genre: SECOURS[e.genre] }, t);
   if (e.genre === 'niveau') return aura(ctx, cam, e, img, t);
+  ctx.save();
+  ctx.globalAlpha = OPACITES[e.genre];
+  if (LUMINEUX.includes(e.genre)) ctx.globalCompositeOperation = 'lighter';
+  imageEclatPlacee(ctx, cam, e, img);
+  ctx.restore();
+}
+
+function imageEclatPlacee(ctx: CanvasRenderingContext2D, cam: Camera, e: Eclat, img: HTMLImageElement): void {
   const l = e.rayon * 2 * cam.echelle * 1.6;
   const h = (l * img.naturalHeight) / img.naturalWidth;
   if (AU_SOL.includes(e.genre)) {
@@ -229,7 +266,7 @@ function aura(ctx: CanvasRenderingContext2D, cam: Camera, e: Eclat, img: HTMLIma
   const pied = versEcran(cam, e.pos);
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
-  ctx.globalAlpha = 0.75 * Math.min(1, (1 - t) * 3);
+  ctx.globalAlpha = OPACITES.niveau * Math.min(1, (1 - t) * 3);
   ctx.drawImage(img, pied.x - l / 2, pied.y - h * 0.9, l, h);
   ctx.restore();
 }

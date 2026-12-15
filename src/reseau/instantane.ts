@@ -181,7 +181,7 @@ function projectile(v: unknown): Projectile {
 
 const eclat = (v: unknown): Eclat => {
   const x = o(v);
-  return {
+  const e: Eclat = {
     genre: parmi(x.genre, ECLATS),
     pos: vec(x.pos),
     rayon: n(x.rayon, 0, 20),
@@ -189,6 +189,11 @@ const eclat = (v: unknown): Eclat => {
     duree: n(x.duree, 0, 5),
     dureeMax: n(x.dureeMax, 0.01, 5),
   };
+  if (x.attaque !== undefined) {
+    const a = o(x.attaque);
+    e.attaque = { heros: s(a.heros, 20), ligne: Math.round(n(a.ligne, 0, 3)), de: Math.round(n(a.de, 0, 3)) };
+  }
+  return e;
 };
 
 const campNeutre = (v: unknown): CampNeutre => {
