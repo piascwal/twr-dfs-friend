@@ -62,6 +62,10 @@ export interface Joueur {
   /** Tours et héros abattus, pour le bilan. */
   tours: number;
   abattus: number;
+  /** Bilan de fin de partie : dégâts infligés par toute l'équipe, bâtiments détruits, ressources gagnées. */
+  degats: number;
+  detruits: number;
+  gagne: number;
 }
 
 export interface Batiment {

@@ -1,6 +1,8 @@
 /* Minicarte en losange, en haut à droite : terrain, brouillard, bâtiments, recrues et héros visibles,
    et le cadre de ce que montre l'écran. */
+import { cabaneCamp } from '../simulation/carte';
 import { cachePour } from '../simulation/lieux';
+import type { Ping } from './alertes';
 import { COULEURS } from '../donnees/equipes';
 import { TAILLE_CARTE } from '../donnees/reglages';
 import type { Etat, Siege, Vec } from '../simulation/types';
@@ -93,6 +95,8 @@ export function dessineMinicarte(
   siege: Siege,
   terrain: HTMLCanvasElement,
   b: Brouillard,
+  pings: readonly Ping[] = [],
+  temps = 0,
 ): void {
   const { mini, x, y } = cameraMinicarte(cam);
   ctx.save();
@@ -111,6 +115,13 @@ export function dessineMinicarte(
       point(ctx, mini, h.pos, 7, '#ffffff');
       point(ctx, mini, h.pos, 5, COULEURS[h.siege]);
     }
+  for (const c of etat.camps)
+    if (estExplore(b, c.pos)) point(ctx, mini, cabaneCamp(c.pos), 3, c.retour > 0 ? '#7d828c' : '#e9a23b');
+  for (const p of pings) {
+    const age = (temps - p.depuis) % 1;
+    point(ctx, mini, p.pos, 5 + age * 14, `rgba(255,60,60,${(1 - age).toFixed(2)})`);
+    point(ctx, mini, p.pos, 5, '#ff3c3c');
+  }
   cadreEcran(ctx, mini, cam);
   ctx.restore();
 }

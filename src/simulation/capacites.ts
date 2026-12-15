@@ -18,7 +18,7 @@ export function capaciteDe(h: Heros, numero: number): Capacite {
 }
 
 /** Direction de visée : l'ennemi le plus proche à portée, sinon le regard du héros. */
-function visee(etat: Etat, h: Heros, portee: number): Vec {
+export function visee(etat: Etat, h: Heros, portee: number): Vec {
   const cible = plusProche(etat, h.siege, h.pos, portee, false) ?? plusProche(etat, h.siege, h.pos, portee);
   return cible ? { x: cible.pos.x - h.pos.x, y: cible.pos.y - h.pos.y } : h.regard;
 }

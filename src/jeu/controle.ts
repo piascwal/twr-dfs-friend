@@ -12,6 +12,7 @@ export interface Reactions {
   quartier: () => void;
   pause: () => void;
   recentre: () => void;
+  apercu: (numero: 0 | 1 | 2 | null) => void;
 }
 
 const NUMEROS: Partial<Record<Action, 0 | 1 | 2>> = { capacite1: 0, capacite2: 1, ultime: 2 };
@@ -32,7 +33,8 @@ export class Controle {
     e.preventDefault();
     this.appuyees.add(action);
     const numero = NUMEROS[action];
-    if (numero !== undefined) this.reactions.envoie({ type: 'capacite', siege: this.siege, numero });
+    // la zone s'affiche tant que la touche est enfoncée, la capacité part quand on la relâche
+    if (numero !== undefined) this.reactions.apercu(numero);
     if (action === 'quartier') this.reactions.quartier();
     if (action === 'pause') this.reactions.pause();
     if (action === 'recentre') this.reactions.recentre();
@@ -40,10 +42,19 @@ export class Controle {
 
   private readonly surRelache = (e: KeyboardEvent): void => {
     const action = actionDeTouche(e.code);
-    if (action) this.appuyees.delete(action);
+    if (!action) return;
+    const numero = NUMEROS[action];
+    if (numero !== undefined && this.appuyees.has(action)) {
+      this.reactions.envoie({ type: 'capacite', siege: this.siege, numero });
+      this.reactions.apercu(null);
+    }
+    this.appuyees.delete(action);
   };
 
-  private readonly surPerteFocus = (): void => this.appuyees.clear();
+  private readonly surPerteFocus = (): void => {
+    this.appuyees.clear();
+    this.reactions.apercu(null);
+  };
 
   constructor(
     private readonly siege: Siege,

@@ -58,6 +58,7 @@ export function produit(etat: Etat, dt: number): void {
     if (!j.vivant) continue;
     const r = revenus(etat, j);
     for (const k of RESSOURCES) j.stock[k] += r[k] * dt;
+    j.gagne += (r.materiaux + r.argent + r.reputation) * dt;
     j.bonusCamp = Math.max(0, j.bonusCamp - dt);
     j.bonusBoss = Math.max(0, j.bonusBoss - dt);
     j.deblaiement = j.deblaiement.map((d) => Math.max(0, d - dt));

@@ -169,29 +169,37 @@ function etatVide(graine: number): Etat {
   };
 }
 
+/** Un joueur en début de partie. */
+function nouveauJoueur(j: JoueurPartie): Joueur {
+  return {
+    ...j,
+    stock: { ...STOCK_DEPART },
+    vivant: true,
+    age: 1,
+    recherches: RECHERCHES.map(() => -1),
+    bonusCamp: 0,
+    bonusBoss: 0,
+    mascottes: [0, 0, 0],
+    superRoutes: Array.from({ length: NB_ROUTES }, () => false),
+    entrainement: 0,
+    deblaiement: Array.from({ length: NB_EMPLACEMENTS }, () => 0),
+    niveau: 1,
+    xp: 0,
+    points: 0,
+    pointsQg: 0,
+    tours: 0,
+    abattus: 0,
+    degats: 0,
+    detruits: 0,
+    gagne: 0,
+  };
+}
+
 /** Nouvelle partie : un QG, six tours d'avenue et un héros par joueur ; camps et antennes neutres. */
 export function creePartie(joueurs: readonly JoueurPartie[], graine = 1): Etat {
   const etat = etatVide(graine);
   for (const j of joueurs) {
-    const joueur: Joueur = {
-      ...j,
-      stock: { ...STOCK_DEPART },
-      vivant: true,
-      age: 1,
-      recherches: RECHERCHES.map(() => -1),
-      bonusCamp: 0,
-      bonusBoss: 0,
-      mascottes: [0, 0, 0],
-      superRoutes: Array.from({ length: NB_ROUTES }, () => false),
-      entrainement: 0,
-      deblaiement: Array.from({ length: NB_EMPLACEMENTS }, () => 0),
-      niveau: 1,
-      xp: 0,
-      points: 0,
-      pointsQg: 0,
-      tours: 0,
-      abattus: 0,
-    };
+    const joueur = nouveauJoueur(j);
     etat.joueurs.push(joueur);
     creeBatiment(etat, j.siege, 'qg', -1, positionQg(j.siege));
     creeTours(etat, j.siege);

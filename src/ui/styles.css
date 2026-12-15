@@ -387,3 +387,102 @@ input[type='range'] {
     color: var(--accent);
   }
 }
+
+/* Bilan de fin de partie */
+.bilan {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: calc(var(--u) * 1.6) 0;
+  padding: 8px;
+  border-radius: 12px;
+  background: rgba(12, 16, 28, 0.85);
+  border: 2px solid rgba(0, 0, 0, 0.6);
+  max-width: 96vw;
+}
+.ligne-bilan {
+  display: grid;
+  grid-template-columns: minmax(150px, 1.8fr) repeat(7, minmax(42px, 1fr));
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  border-left: 5px solid var(--equipe, transparent);
+  font-size: clamp(13px, calc(var(--u) * 2.3), 20px);
+}
+.ligne-bilan.tete {
+  border-left-color: transparent;
+  opacity: 0.8;
+}
+.ligne-bilan.moi {
+  background: rgba(255, 255, 255, 0.09);
+}
+.ligne-bilan .qui {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.ligne-bilan .qui b {
+  white-space: nowrap;
+}
+.ligne-bilan .qui small {
+  opacity: 0.65;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ligne-bilan .qui .ico {
+  width: 18px;
+  height: 18px;
+  color: #ffd23d;
+  flex: none;
+}
+.ligne-bilan .val {
+  text-align: center;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.ligne-bilan.tete .ico {
+  width: 20px;
+  height: 20px;
+}
+.ligne-bilan .mini-portrait {
+  width: 30px;
+  height: 30px;
+  flex: none;
+  border-radius: 50%;
+  background: #223 center top / cover;
+  border: 2px solid var(--equipe);
+}
+.ligne-bilan.gagnant b {
+  color: #ffd23d;
+}
+.ligne-bilan.tete .val {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+}
+.ligne-bilan.tete .val small {
+  font-size: 0.7em;
+  font-weight: 700;
+  opacity: 0.85;
+}
+@media (max-height: 520px) {
+  .ecran:has(.bilan) .titre {
+    font-size: calc(var(--u) * 5);
+  }
+  .bilan {
+    margin: 4px 0;
+    padding: 4px 6px;
+    gap: 1px;
+  }
+  .ligne-bilan {
+    padding: 2px 6px;
+  }
+  .ligne-bilan .mini-portrait {
+    width: 24px;
+    height: 24px;
+  }
+}

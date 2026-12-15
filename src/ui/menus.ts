@@ -1,5 +1,6 @@
 /* Écrans de menu : titre, pause et fin de partie. */
 import { pleinEcran } from '../moteur/ecran';
+import { htmlBilan, type LigneBilan } from './bilan';
 import { bouton, boutonIcone, el } from './dom';
 
 export interface ActionsTitre {
@@ -62,8 +63,15 @@ export function ecranPause(
   );
 }
 
+function blocBilan(bilan: readonly LigneBilan[]): HTMLElement {
+  const bloc = el('div', {});
+  bloc.innerHTML = htmlBilan(bilan);
+  return bloc.firstElementChild instanceof HTMLElement ? bloc.firstElementChild : bloc;
+}
+
 export function ecranFin(
   victoire: boolean,
+  bilan: readonly LigneBilan[],
   rejouer: (() => void) | null,
   menu: () => void,
   maj: string | null,
@@ -72,6 +80,7 @@ export function ecranFin(
     'div',
     { class: 'ecran transparent' },
     el('div', { class: 'titre' }, victoire ? 'Victoire !' : 'QG détruit'),
+    blocBilan(bilan),
     el(
       'div',
       { class: 'rangee' },

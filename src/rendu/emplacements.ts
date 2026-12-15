@@ -145,9 +145,13 @@ function pastillePlus(ctx: CanvasRenderingContext2D, c: Vec, t: number, choisi: 
 }
 
 /** Gravats en cours de déblaiement : cadran sombre qui se remplit, secondes restantes au centre. */
-function pastilleDeblaiement(ctx: CanvasRenderingContext2D, c: Vec, t: number, reste: number): void {
+const pastilleDeblaiement = (ctx: CanvasRenderingContext2D, c: Vec, t: number, reste: number): void =>
+  cadran(ctx, c, t, reste, RUINES.deblaiement);
+
+/** Compte à rebours : cadran sombre qui se remplit, secondes restantes au centre (`t` : taille en pixels). */
+export function cadran(ctx: CanvasRenderingContext2D, c: Vec, t: number, reste: number, total: number): void {
   const r = t * 0.62;
-  const fait = 1 - reste / RUINES.deblaiement;
+  const fait = 1 - reste / total;
   ctx.beginPath();
   ctx.arc(c.x, c.y, r, 0, Math.PI * 2);
   ctx.fillStyle = 'rgba(20,12,38,0.78)';
@@ -164,5 +168,10 @@ function pastilleDeblaiement(ctx: CanvasRenderingContext2D, c: Vec, t: number, r
   ctx.font = `900 ${Math.round(t * 0.5)}px system-ui, sans-serif`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(String(Math.ceil(reste)), c.x, c.y + 1);
+  const texte =
+    reste >= 60
+      ? `${Math.floor(reste / 60)}:${String(Math.floor(reste % 60)).padStart(2, '0')}`
+      : String(Math.ceil(reste));
+  ctx.font = `900 ${Math.round(t * (reste >= 60 ? 0.36 : 0.5))}px system-ui, sans-serif`;
+  ctx.fillText(texte, c.x, c.y + 1);
 }
