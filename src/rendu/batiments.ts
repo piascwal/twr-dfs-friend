@@ -5,6 +5,7 @@ import { COULEURS } from '../donnees/equipes';
 import { TOURS } from '../donnees/reglages';
 import type { Batiment, Etat } from '../simulation/types';
 import { trace } from '../ui/icones';
+import { elementDe, estParDefaut, teinte } from './equipe';
 import { decale, versEcran, type Camera } from './iso';
 import { imageQuartier, quartierDe, type Ressources } from './ressources';
 
@@ -54,11 +55,10 @@ function coteDe(b: Batiment): number {
   return interieure(b) ? COTE_TOUR_INTERIEURE : COTE_TOUR;
 }
 
-/** Image de la banque : celle du quartier du héros, ou la tour d'avenue / intérieure. */
-function idImage(b: Batiment, heros: string): string | null {
+/** Image de la banque : celle du quartier du héros, sinon celle par défaut, ou la tour d'avenue / intérieure. */
+function idImage(b: Batiment, heros: string, r: Ressources): string | null {
   if (b.type === 'tour') return interieure(b) ? 'tour-interieure' : 'tour-avenue';
-  const quartier = quartierDe(heros);
-  return quartier ? `${quartier}-${b.type}` : null;
+  return elementDe(r, quartierDe(heros), b.type);
 }
 
 function boite(
@@ -137,12 +137,13 @@ function image(
   r: Ressources,
   variante = varianteImage(b),
 ): boolean {
-  const img = id ? imageQuartier(r, id, variante) : null;
-  if (!img) return false;
+  const brute = id ? imageQuartier(r, id, variante) : null;
+  if (!brute) return false;
+  const img = estParDefaut(id) ? teinte(brute, COULEURS[b.siege]) : brute;
   const cote = coteDe(b);
   // l'atelier recadre l'image sur le sujet : la dalle en occupe toute la largeur, sa pointe basse est en bas
   const largeur = 2 * cote * cam.echelle;
-  const hauteur = (largeur * img.naturalHeight) / img.naturalWidth;
+  const hauteur = (largeur * brute.naturalHeight) / brute.naturalWidth;
   const sud = versEcran(cam, decale(cam, b.pos, cote / 2, cote / 2));
   ctx.drawImage(img, sud.x - largeur / 2, sud.y - hauteur, largeur, hauteur);
   return true;
@@ -167,7 +168,8 @@ export function dessineBatiment(
   const heros = etat.joueurs.find((j) => j.siege === b.siege)?.heros ?? '';
   const cote = coteDe(b);
   const h = hauteurDe(b);
-  if (!image(ctx, cam, b, idImage(b, heros), r)) {
+  const id = idImage(b, heros, r);
+  if (!image(ctx, cam, b, id, r)) {
     if (b.type === 'tour') tour(ctx, cam, b, h);
     else {
       dalle(ctx, cam, b, cote);
@@ -177,7 +179,9 @@ export function dessineBatiment(
       enseigne(ctx, cam, b, b.type === 'qg' ? h + b.niveau * 0.8 : h, cote);
     }
   }
-  // le fanion porte la couleur de l'équipe, y compris sur les tours (images grises neutres)
+  // le fanion porte la couleur de l'équipe, y compris sur les tours (images grises neutres) ; les images par
+  // défaut ont déjà leur drapeau à la couleur de l'équipe
+  if (estParDefaut(id) && r.quartiers.has(id ?? '')) return;
   if (b.type === 'tour') fanion(ctx, cam, b, 0, h);
   else fanion(ctx, cam, b, cote, b.type === 'qg' ? h : h * 0.6);
 }
@@ -194,6 +198,6 @@ export function dessineRuine(ctx: CanvasRenderingContext2D, cam: Camera, b: Bati
     image(ctx, cam, b, 'ruines', r, RUINES[BATIMENTS[b.type].taille]);
     return;
   }
-  const id = idImage(b, '');
+  const id = idImage(b, '', r);
   if (id && (r.quartiers.get(id)?.length ?? 0) > TOUR_DETRUITE) image(ctx, cam, b, id, r, TOUR_DETRUITE);
 }

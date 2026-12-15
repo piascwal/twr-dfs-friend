@@ -9,6 +9,15 @@ import type { Etat, Heros, Unite, Vec } from '../simulation/types';
 import { tourneVec, versEcran, type Camera } from './iso';
 import { imageQuartier, quartierDe, type Ressources } from './ressources';
 import { elanDeFrappe, imageAnimee } from './sbires';
+import { DEFAUT, estParDefaut, premierDessine, teinte } from './equipe';
+
+/** Image d'une recrue : celle du quartier du héros (tireur, sinon recrue), sinon celle par défaut. */
+function idRecrue(r: Ressources, perso: string, tireur: boolean): string {
+  const q = quartierDe(perso);
+  const noms = tireur ? ['recrue-tireur', 'recrue'] : ['recrue'];
+  const ids = [...(q ? noms.map((n) => `${q}-${n}`) : []), ...noms.map((n) => `${DEFAUT}-${n}`)];
+  return premierDessine(r, ids) ?? `${q ?? ''}-recrue`;
+}
 
 /** Taille d'un héros debout, en mètres. */
 const TAILLE_HEROS = 3.2;
@@ -21,12 +30,23 @@ export function anneau(
   pos: Vec,
   rayon: number,
   couleur: string,
+  plein = false,
 ): void {
   const p = versEcran(cam, pos);
-  ctx.strokeStyle = couleur;
-  ctx.lineWidth = Math.max(2, cam.echelle * 0.12);
   ctx.beginPath();
   ctx.ellipse(p.x, p.y, rayon * cam.echelle, rayon * cam.echelle * 0.5, 0, 0, Math.PI * 2);
+  if (plein) {
+    // socle des héros : disque translucide et liseré sombre, l'équipe se lit de loin
+    ctx.globalAlpha = 0.4;
+    ctx.fillStyle = couleur;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = 'rgba(15,15,25,0.7)';
+    ctx.lineWidth = Math.max(4, cam.echelle * 0.26);
+    ctx.stroke();
+  }
+  ctx.strokeStyle = couleur;
+  ctx.lineWidth = Math.max(2, cam.echelle * (plein ? 0.18 : 0.12));
   ctx.stroke();
 }
 
@@ -175,7 +195,7 @@ export function dessineHeros(
 ): void {
   if (h.reapparition > 0) return;
   ombre(ctx, cam, h.pos, 0.7);
-  anneau(ctx, cam, h.pos, 0.85, COULEURS[h.siege]);
+  anneau(ctx, cam, h.pos, 1, COULEURS[h.siege], true);
   if (herosAnime(ctx, cam, h, r, temps)) return;
   const bouge = h.direction.x !== 0 || h.direction.y !== 0;
   const bond = bouge ? Math.abs(Math.sin(temps * 12)) * cam.echelle * 0.15 : 0;
@@ -230,6 +250,30 @@ function versLaGauche(cam: Camera, u: Unite): boolean {
   return gauche;
 }
 
+/** Image d'une unité et couleur d'équipe à peindre (recrues par défaut seulement). */
+function apparence(etat: Etat, u: Unite, r: Ressources): { id: string; couleur: string | null } {
+  // le chef d'une zone de boss reprend le dessin du boss, en plus petit
+  if (u.camp === -1) return { id: idNeutre(etat, u), couleur: null };
+  const perso = etat.joueurs.find((j) => j.siege === u.camp)?.heros ?? '';
+  const id = idRecrue(r, perso, u.genre === 'distance');
+  return { id, couleur: estParDefaut(id) ? COULEURS[u.camp] : null };
+}
+
+/** Image d'une planche d'animation : case non recadrée, le personnage en occupe 70 % de la hauteur, pieds à 90 %. */
+function poseAnimee(
+  ctx: CanvasRenderingContext2D,
+  image: HTMLImageElement,
+  couleur: string | null,
+  pied: Vec,
+  taille: number,
+  gauche: boolean,
+): void {
+  const h = taille / 0.7;
+  const l = (h * image.naturalWidth) / image.naturalHeight;
+  const vue = couleur ? teinte(image, couleur) : image;
+  pose(ctx, vue, 0, 0, image.naturalWidth, image.naturalHeight, pied, l, h, h * 0.9, gauche);
+}
+
 export function dessineUnite(
   ctx: CanvasRenderingContext2D,
   cam: Camera,
@@ -242,9 +286,7 @@ export function dessineUnite(
   const gauche = versLaGauche(cam, u);
   ombre(ctx, cam, u.pos, 0.45 * grand);
   if (u.camp !== -1) anneau(ctx, cam, u.pos, 0.5 * grand, COULEURS[u.camp]);
-  const perso = u.camp === -1 ? '' : (etat.joueurs.find((j) => j.siege === u.camp)?.heros ?? '');
-  // le chef d'une zone de boss reprend le dessin du boss, en plus petit
-  const id = u.camp === -1 ? idNeutre(etat, u) : `${quartierDe(perso) ?? ''}-recrue`;
+  const { id, couleur } = apparence(etat, u, r);
   const pied = versEcran(cam, u.pos);
   const taille = (u.camp === -1 ? TAILLE_NEUTRE : TAILLE_RECRUE) * grand * cam.echelle;
   const elan = elanDeFrappe(u.frappe);
@@ -254,13 +296,7 @@ export function dessineUnite(
     u.frappe > 0 ? 'Attaque' : 'Marche',
     u.frappe > 0 ? 1 - u.frappe / DUREE_FRAPPE : temps + u.id * 0.37,
   );
-  if (image) {
-    // case non recadrée : le personnage en occupe 70 % de la hauteur, pieds à 90 %
-    const h = taille / 0.7;
-    const l = (h * image.naturalWidth) / image.naturalHeight;
-    pose(ctx, image, 0, 0, image.naturalWidth, image.naturalHeight, pied, l, h, h * 0.9, gauche);
-    return;
-  }
+  if (image) return poseAnimee(ctx, image, couleur, pied, taille, gauche);
   const variante = u.frappe > 0 ? 2 : u.camp === -1 ? 0 : 1;
   const img =
     u.genre === 'mascotte'
@@ -269,10 +305,12 @@ export function dessineUnite(
   if (img) {
     const l = (taille * img.naturalWidth) / img.naturalHeight / 0.6;
     const h = taille / 0.6;
-    pose(ctx, img, 0, 0, img.naturalWidth, img.naturalHeight, pied, l, h, h * 0.9, gauche, elan);
+    const vue = couleur ? teinte(img, couleur) : img;
+    pose(ctx, vue, 0, 0, img.naturalWidth, img.naturalHeight, pied, l, h, h * 0.9, gauche, elan);
     return;
   }
   if (u.camp === -1) return neutre(ctx, cam, u, elan);
+  const perso = etat.joueurs.find((j) => j.siege === u.camp)?.heros ?? '';
   const bond = Math.abs(Math.sin(temps * 10 + u.id)) * cam.echelle * 0.1;
   profil(ctx, cam, perso, u.pos, TAILLE_RECRUE * grand, gauche, r, bond, elan);
 }

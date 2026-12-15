@@ -3,7 +3,7 @@
 import { COULEURS } from '../donnees/equipes';
 import { EFFETS, PRIMES, NEUTRES, HEROS, PROGRESSION, RUINES, TOURS } from '../donnees/reglages';
 import { bonusDe } from './bonus';
-import { cibleDeRoute, distance, NB_ROUTES } from './carte';
+import { cibleDeRoute, distance, NB_ROUTES, positionQg } from './carte';
 import { eclat } from './combat';
 import { annonce, joueurDe, siegesVivants } from './etat';
 import { mascotteTombee } from './mascottes';
@@ -90,6 +90,10 @@ function superRecrues(etat: Etat, siege: Siege, victime: Siege): void {
 function elimine(etat: Etat, siege: Siege, tueur: Camp): void {
   const joueur = joueurDe(etat, siege);
   if (joueur) joueur.vivant = false;
+  // le QG saute : grosse explosion que la caméra de fin de partie vient montrer
+  const qg = positionQg(siege);
+  eclat(etat, 'explosion', qg, 8, COULEURS[siege], 2.4);
+  eclat(etat, 'onde', qg, 14, COULEURS[siege], 1.6);
   for (const b of etat.batiments)
     if (b.siege === siege && b.pv > 0) eclat(etat, 'explosion', b.pos, 3, COULEURS[siege], 0.8);
   etat.batiments = etat.batiments.filter((b) => b.siege !== siege);

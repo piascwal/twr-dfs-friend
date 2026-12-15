@@ -33,14 +33,14 @@ describe('entre les avenues', () => {
       for (const e of emplacements) expect(distance(pos, e) - rayon).toBeGreaterThan(3);
   });
 
-  it('la boutique vend un objet au héros près de son QG, pas ailleurs', () => {
+  it('la boutique vend un objet (payé en réputation) au héros près de son QG, pas ailleurs', () => {
     const etat = creePartie(DEUX);
     const j = etat.joueurs[0]!;
     const h = etat.heros.find((x) => x.siege === 0)!;
-    j.stock.argent = 1000;
+    j.stock.reputation = 1000;
     pas(etat, [{ type: 'achete', siege: 0, objet: 'gants' }], 0.05);
     expect(h.objets).toContain('gants');
-    expect(j.stock.argent).toBeLessThan(1000);
+    expect(j.stock.reputation).toBeLessThan(1000);
     h.pos = { x: 60, y: 30 };
     pas(etat, [{ type: 'achete', siege: 0, objet: 'casque' }], 0.05);
     expect(h.objets).not.toContain('casque');

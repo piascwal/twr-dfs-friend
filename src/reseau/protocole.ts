@@ -8,7 +8,7 @@ import { CONSTRUCTIBLES } from '../donnees/batiments';
 import type { Commande, Siege, TypeBatiment } from '../simulation/types';
 
 /** Augmenter `version` à chaque changement de protocole : deux versions différentes ne se voient pas. */
-export const APP: AppLan = { id: 'twr-dfs-friend', version: 9 };
+export const APP: AppLan = { id: 'twr-dfs-friend', version: 10 };
 export const JOUEURS_MAX = 4;
 
 export interface ContenuAnnonce {

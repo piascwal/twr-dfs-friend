@@ -1,7 +1,7 @@
 /* Effets des attaques des héros tirés de leur planche `<perso>-attaques` dans la banque : une ligne par
    attaque (base, capacité 1, capacité 2, ultime) de 4 images (départ, en vol, impact, dissipation). Les
    projectiles y sont dessinés vers la droite : on les tourne vers leur direction à l'écran. */
-import { lisImageAttaque } from '../donnees/heros';
+import { herosParId, lisImageAttaque } from '../donnees/heros';
 import type { Eclat, Projectile } from '../simulation/types';
 import { versEcran, type Camera } from './iso';
 import { imageQuartier, type Ressources } from './ressources';
@@ -16,10 +16,28 @@ const TAILLE_PROJECTILE = 1.8;
 /** Les effets de la planche sont plus larges que leur rayon de jeu (les images ont des marges). */
 const MARGE_IMAGE = 1.6;
 
-const image = (r: Ressources, heros: string, ligne: number, n: number): HTMLImageElement | null =>
-  r.quartiers.get(`${heros}-attaques`)
-    ? imageQuartier(r, `${heros}-attaques`, ligne * IMAGES_PAR_LIGNE + n)
-    : null;
+/** Planche et ligne par défaut (defaut-attaques, defaut-attaques-2) selon le genre de l'attaque. */
+function parDefaut(heros: string, ligne: number): [string, number] {
+  const kit = herosParId(heros);
+  if (ligne === 0) return ['defaut-attaques', kit.famille === 'melee' ? 0 : 1];
+  const c = ligne === 3 ? kit.ultime : kit.capacites[ligne === 1 ? 0 : 1];
+  if (ligne === 3) return ['defaut-attaques-2', c.genre === 'projectile' ? 3 : 2];
+  const lignes: Record<typeof c.genre, [string, number]> = {
+    zone: ['defaut-attaques', 2],
+    ruee: ['defaut-attaques', 3],
+    projectile: ['defaut-attaques-2', 0],
+    soin: ['defaut-attaques-2', 1],
+  };
+  return lignes[c.genre];
+}
+
+/** Image n de la ligne d'attaque d'un héros : sa planche, sinon la planche par défaut. */
+function image(r: Ressources, heros: string, ligne: number, n: number): HTMLImageElement | null {
+  const [id, l] = r.quartiers.get(`${heros}-attaques`)
+    ? [`${heros}-attaques`, ligne]
+    : parDefaut(heros, ligne);
+  return r.quartiers.get(id) ? imageQuartier(r, id, l * IMAGES_PAR_LIGNE + n) : null;
+}
 
 /** Dessine un projectile avec l'image de sa planche ; renvoie false s'il n'en a pas (dessin de secours). */
 export function projectilePlanche(

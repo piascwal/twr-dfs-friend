@@ -154,8 +154,8 @@ export function htmlFicheHeros(etat: Etat, h: Heros, nom: string, portrait: stri
   const part = j && !max ? j.xp / xpPourNiveau(j.niveau) : 1;
   const xp =
     j && !max
-      ? `Joueur niveau ${j.niveau} · ${Math.floor(j.xp)} / ${xpPourNiveau(j.niveau)} XP`
-      : 'Joueur au niveau maximum';
+      ? `Prochain point : ${Math.floor(j.xp)} / ${xpPourNiveau(j.niveau)} XP`
+      : 'Plus de points à gagner';
   const fond = portrait ? ` style="background-image:url('${portrait}')"` : '';
   const palier = palierEnAttente(h);
   const def = herosParId(h.perso);

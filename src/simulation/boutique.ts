@@ -19,8 +19,8 @@ export function achete(etat: Etat, siege: Siege, id: string): void {
   const j = joueurDe(etat, siege);
   const o = objetParId(id);
   if (!h || !j || !o || h.objets.includes(id) || h.objets.length >= OBJETS_MAX) return;
-  if (j.stock.argent < o.prix) return;
-  j.stock.argent -= o.prix;
+  if (j.stock[BOUTIQUE.monnaie] < o.prix) return;
+  j.stock[BOUTIQUE.monnaie] -= o.prix;
   h.objets.push(id);
   ajustePv(etat, h);
   annonce(etat, `${o.nom} : ${o.texte}`, siege);
@@ -33,6 +33,6 @@ export function vend(etat: Etat, siege: Siege, id: string): void {
   const o = objetParId(id);
   if (!h || !j || !o || !h.objets.includes(id)) return;
   h.objets = h.objets.filter((x) => x !== id);
-  j.stock.argent += Math.round(o.prix * BOUTIQUE.revente);
+  j.stock[BOUTIQUE.monnaie] += Math.round(o.prix * BOUTIQUE.revente);
   ajustePv(etat, h);
 }
