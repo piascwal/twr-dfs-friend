@@ -105,6 +105,13 @@ function appliqueEffets(effets: Effets, impact: Impact): void {
 
 /** Inflige des dégâts (et effets) à une cible ; renvoie les dégâts faits (pour le vol de vie). */
 export function inflige(etat: Etat, id: number, impact: Impact, source: Camp): number {
+  const fait = subit(etat, id, impact, source);
+  const j = source === -1 ? undefined : etat.joueurs.find((x) => x.siege === source);
+  if (j) j.degats += fait;
+  return fait;
+}
+
+function subit(etat: Etat, id: number, impact: Impact, source: Camp): number {
   const unite = etat.unites.find((u) => u.id === id);
   if (unite) {
     unite.pv -= impact.degats;

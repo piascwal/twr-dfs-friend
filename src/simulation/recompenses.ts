@@ -22,6 +22,7 @@ export function recompense(etat: Etat, camp: Camp, prime: Prime, pos: Vec): void
   if ((prime.argent ?? 0) >= EFFETS.piecesMin) eclat(etat, 'thunes', pos, 1.2, '#ffd23d', 0.8);
   j.stock.materiaux += prime.materiaux ?? 0;
   j.stock.reputation += (prime.reputation ?? 0) * rep;
+  j.gagne += (prime.argent ?? 0) + (prime.materiaux ?? 0) + (prime.reputation ?? 0) * rep;
   // toute l'XP si le héros est tout près, une part sinon : le quartier progresse aussi sans lui
   const h = etat.heros.find((x) => x.siege === camp && x.reapparition <= 0);
   const pres = !!h && distance(h.pos, pos) < HEROS.rayonXp;
@@ -72,6 +73,8 @@ function batimentTombe(etat: Etat, b: Batiment): void {
     if (j) j.tours++;
     if (j && b.rang === TOURS.distances.length - 1) superRecrues(etat, j.siege, b.siege);
   } else recompense(etat, tueur, PRIMES.batiment, b.pos);
+  const casseur = tueur === -1 ? undefined : joueurDe(etat, tueur);
+  if (casseur) casseur.detruits++;
   const proprio = joueurDe(etat, b.siege);
   if (proprio && b.emplacement >= 0) proprio.deblaiement[b.emplacement] = RUINES.deblaiement;
   if (b.type === 'qg') elimine(etat, b.siege, tueur);

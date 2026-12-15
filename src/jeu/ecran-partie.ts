@@ -2,6 +2,7 @@
 import type { Audio } from '../moteur/audio';
 import { Boucle } from '../moteur/boucle';
 import type { Ecran } from '../moteur/ecran';
+import { suisAlertes } from '../rendu/alertes';
 import type { Camera } from '../rendu/iso';
 import { solSousMinicarte } from '../rendu/minicarte';
 import { dessineScene, type Vue } from '../rendu/scene';
@@ -9,9 +10,10 @@ import { positionQg } from '../simulation/carte';
 import { joueurDe } from '../simulation/etat';
 import type { Vec } from '../simulation/types';
 import type { Sujet } from '../ui/fiche';
+import { lignesBilan, retiensHeros, type LigneBilan, type MemoireHeros } from '../ui/bilan';
 import { Hud } from '../ui/hud';
 import type { Session } from './session';
-import { SON_CLIC, SONS } from './sons';
+import { SON_ALERTE, SON_CLIC, SONS } from './sons';
 import { cibleSous } from './visee';
 
 /** Fin de partie : secondes pour amener la caméra sur le QG qui tombe, et avant l'écran de fin. */
@@ -19,6 +21,7 @@ const FIN = { glisse: 0.9, duree: 3.6 };
 
 export interface FinDePartie {
   victoire: boolean;
+  bilan: LigneBilan[];
 }
 
 export class EcranPartie {
@@ -26,6 +29,7 @@ export class EcranPartie {
   private readonly boucle: Boucle;
   private camera: Camera | null = null;
   private finie = false;
+  private readonly memoire: MemoireHeros = new Map();
   /** Sièges encore en jeu à l'image précédente (pour savoir quel QG vient de tomber). */
   private vivants = new Set<number>();
   private fin: { depart: Vec; cible: Vec; ecoule: number; victoire: boolean } | null = null;
@@ -50,6 +54,7 @@ export class EcranPartie {
       regarde: (x, y) => this.regarde(x, y),
       vueLibre: () => vue.vueLibre !== null,
       recentre: () => (vue.vueLibre = null),
+      apercu: (n) => (vue.apercu = n),
     });
     this.boucle = new Boucle((dt) => this.image(dt));
     this.boucle.demarre();
@@ -83,6 +88,11 @@ export class EcranPartie {
     const etat = this.session.etat();
     this.camera = dessineScene(ctx, largeur, hauteur, etat, this.session.siege, this.vue, dt);
     this.hud.annonce(this.session.annonces());
+    const alertes = suisAlertes(this.vue.alertes, etat, this.session.siege, this.camera, this.vue.temps);
+    if (alertes.length) {
+      this.hud.annonce(alertes);
+      this.audio.joue('alerte', SON_ALERTE);
+    }
     this.hud.tour(dt);
     this.verifieFin(dt);
   }
@@ -90,6 +100,7 @@ export class EcranPartie {
   /** Partie finie : la caméra glisse jusqu'au QG qui saute, on regarde l'explosion, puis l'écran de fin. */
   private verifieFin(dt: number): void {
     const etat = this.session.etat();
+    retiensHeros(etat, this.memoire);
     if (this.fin) return this.montreFin(dt);
     const moi = joueurDe(etat, this.session.siege);
     const tombes = etat.joueurs.filter((j) => !j.vivant && this.vivants.has(j.siege)).map((j) => j.siege);
@@ -98,7 +109,7 @@ export class EcranPartie {
     this.finie = true;
     const victoire = etat.gagnant === this.session.siege;
     const tombe = moi?.vivant === false ? this.session.siege : (tombes[0] ?? null);
-    if (tombe === null) return this.surFin({ victoire });
+    if (tombe === null) return this.termine(victoire);
     const cible = positionQg(tombe);
     this.vue.devoile = cible;
     this.fin = { depart: this.camera?.centre ?? cible, cible, ecoule: 0, victoire };
@@ -116,7 +127,19 @@ export class EcranPartie {
     };
     if (f.ecoule < FIN.duree) return;
     this.fin = null;
-    this.surFin({ victoire: f.victoire });
+    this.termine(f.victoire);
+  }
+
+  private termine(victoire: boolean): void {
+    const r = this.vue.ressources;
+    const fiche = {
+      nom: (p: string) => r.personnages.get(p)?.fiche.name ?? p.toUpperCase(),
+      portrait: (p: string) => r.personnages.get(p)?.poses.get('portrait')?.src ?? null,
+    };
+    this.surFin({
+      victoire,
+      bilan: lignesBilan(this.session.etat(), this.session.siege, this.memoire, fiche),
+    });
   }
 
   arrete(): void {

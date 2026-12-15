@@ -28,6 +28,9 @@ import {
 } from './effets';
 import { echellePour, profondeur, tourPour, versEcran, visible, type Camera, type Tour } from './iso';
 import { dessineHerbe, dessinePlante, dessineSceneMascotte } from './jungle';
+import { creeAlertes, dessineMinuteurs, type Alertes } from './alertes';
+import { dessineApercu } from './apercu';
+import { avecFlash, creeCoups, dessineChiffres, secousse, suisCoups, type Coups } from './coups';
 import { dessineMinicarte, prepareMinicarte } from './minicarte';
 import { ruinesDe } from './ruines';
 import type { Ressources } from './ressources';
@@ -55,6 +58,12 @@ export interface Vue {
   vueLibre: Vec | null;
   /** Endroit dévoilé malgré le brouillard (le QG qui tombe en fin de partie). */
   devoile: Vec | null;
+  /** Chiffres de dégâts, éclairs et secousse. */
+  coups: Coups;
+  /** Capacité tenue par le joueur : on dessine sa zone. */
+  apercu: 0 | 1 | 2 | null;
+  /** Bâtiments attaqués hors de l'écran : messages et points sur la minicarte. */
+  alertes: Alertes;
   temps: number;
 }
 
@@ -71,6 +80,9 @@ export const creeVue = (ressources: Ressources): Vue => ({
   suivi: { x: TAILLE_CARTE / 2, y: TAILLE_CARTE / 2 },
   vueLibre: null,
   devoile: null,
+  coups: creeCoups(),
+  apercu: null,
+  alertes: creeAlertes(),
   temps: 0,
 });
 
@@ -97,7 +109,9 @@ function elements(
   for (const o of vue.objets) ajoute(o.pos, 4, () => dessineObjet(ctx, cam, o, r));
   for (const bat of etat.batiments)
     if (bat.siege === siege || estExplore(b, bat.pos))
-      ajoute(bat.pos, 10, () => dessineBatiment(ctx, cam, etat, bat, r));
+      ajoute(bat.pos, 10, () =>
+        avecFlash(ctx, vue.coups, bat.id, t, () => dessineBatiment(ctx, cam, etat, bat, r)),
+      );
   for (const ruine of ruinesDe(etat))
     if (estExplore(b, ruine.pos)) ajoute(ruine.pos, 10, () => dessineRuine(ctx, cam, ruine, r));
   for (const c of etat.camps)
@@ -114,10 +128,10 @@ function elements(
     if (estVisible(b, c.pos)) ajoute(c.pos, 4, () => dessineCoffre(ctx, cam, c, r, t));
   for (const u of etat.unites)
     if (u.camp === siege || estVisible(b, u.pos))
-      ajoute(u.pos, 4, () => dessineUnite(ctx, cam, etat, u, r, t));
+      ajoute(u.pos, 4, () => avecFlash(ctx, vue.coups, u.id, t, () => dessineUnite(ctx, cam, etat, u, r, t)));
   for (const h of etat.heros)
     if ((h.siege === siege || estVisible(b, h.pos)) && !cachePour(etat, h, siege))
-      ajoute(h.pos, 4, () => dessineHeros(ctx, cam, h, r, t));
+      ajoute(h.pos, 4, () => avecFlash(ctx, vue.coups, h.id, t, () => dessineHeros(ctx, cam, h, r, t)));
   for (const p of etat.projectiles)
     if (estVisible(b, p.pos)) ajoute(p.pos, 2, () => dessineProjectile(ctx, cam, p, r));
   return liste.sort((a, c) => a.p - c.p);
@@ -171,23 +185,29 @@ export function dessineScene(
     vue.tourSol = tour;
     vue.solTexture = vue.solTexture || !!textures;
   }
+  const centre = vue.vueLibre ?? vue.suivi;
+  const tremble = secousse(vue.coups, vue.temps);
   const cam: Camera = {
-    centre: vue.vueLibre ?? vue.suivi,
+    centre: { x: centre.x + tremble.x, y: centre.y + tremble.y },
     echelle: echellePour(largeur, hauteur),
     largeur,
     hauteur,
     tour,
   };
   metAJour(vue.brouillard, etat, siege, vue.devoile);
+  suisCoups(vue.coups, etat, siege, cam, vue.temps);
   dessineSol(ctx, cam, vue.sol);
   emplacementsAuSol(ctx, cam, etat, siege, vue.selection, vue.temps);
+  if (vue.apercu !== null) dessineApercu(ctx, cam, etat, siege, vue.apercu);
   for (const d of elements(ctx, cam, etat, siege, vue)) d.dessine();
   pastillesEmplacements(ctx, cam, etat, siege, vue.selection);
   for (const e of etat.eclats)
     if (visible(cam, e.pos, 6) && estVisible(vue.brouillard, e.pos))
       dessineEclat(ctx, cam, e, vue.ressources);
   dessineBrouillard(ctx, cam, vue.brouillard);
+  dessineChiffres(ctx, cam, vue.coups, vue.temps);
+  dessineMinuteurs(ctx, cam, etat, vue.brouillard);
   barres(ctx, cam, etat, siege, vue.brouillard);
-  dessineMinicarte(ctx, cam, etat, siege, vue.minicarte, vue.brouillard);
+  dessineMinicarte(ctx, cam, etat, siege, vue.minicarte, vue.brouillard, vue.alertes.pings, vue.temps);
   return cam;
 }

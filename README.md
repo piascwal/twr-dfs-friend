@@ -14,7 +14,10 @@ ou en multijoueur sur le même Wi-Fi grâce à [lan-kit](https://github.com/pias
 - **Ressources** : matériaux, argent et réputation. Le QG en produit un peu, l'atelier, le commerce et le
   monument davantage ; les recrues adverses abattues rapportent argent et réputation. La réputation (gagnée en combattant et avec la statue) paie la boutique du héros. Un héros qui n'a pas encore ses
   bâtiments, recrues ou attaques dans la banque prend les éléments `defaut-*` (blanc pur peint à la couleur de l'équipe,
-  `src/rendu/equipe.ts`). En fin de partie, la caméra montre le QG qui saute avant l'écran de victoire ou de défaite.
+  `src/rendu/equipe.ts`). En fin de partie, la caméra montre le QG qui saute avant l'écran de victoire ou de défaite. L'écran de fin montre le bilan de chaque joueur.
+- **Ressenti** : chiffres de dégâts, éclair sur ce qui est touché et secousse (`src/rendu/coups.ts`) ; une capacité
+  tenue montre sa zone et part quand on lâche (`src/rendu/apercu.ts`) ; un bâtiment attaqué hors de l'écran donne
+  une alerte et un point sur la minicarte, les objectifs neutres montrent leur compte à rebours (`src/rendu/alertes.ts`).
 - **Fiches** : toucher un bâtiment ouvre sa fiche (rôle, niveau, ce qu'il fait, PV), le portrait celle du
   héros (caractéristiques, capacités, talents, objets). La minicarte se touche pour regarder ailleurs ; le
   portrait (ou Espace, ou un déplacement) ramène la vue sur le héros.

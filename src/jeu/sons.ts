@@ -14,5 +14,8 @@ export const SONS: Record<Son, Note> = {
   coffre: { de: 700, a: 1400, duree: 0.2, forme: 'square', volume: 0.15 },
 };
 
+/** Alerte : un de ses bâtiments est attaqué hors de l'écran (deux notes graves). */
+export const SON_ALERTE: Note = { de: 620, a: 380, duree: 0.28, forme: 'square', volume: 0.18 };
+
 /** Petit clic quand on touche un emplacement ou un bâtiment (sa fiche s'ouvre). */
 export const SON_CLIC: Note = { de: 1400, a: 900, duree: 0.05, forme: 'square', volume: 0.12 };

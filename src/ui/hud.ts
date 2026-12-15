@@ -33,9 +33,13 @@ export interface OptionsHud {
   /** Prévient de ce qui est mis en avant (fiche ouverte) ; null quand elle se ferme. */
   surChoix: (sujet: Sujet | null) => void;
   portrait: (perso: string) => string | null;
+  /** Capacité tenue (bouton appuyé ou touche enfoncée) : sa zone s'affiche ; elle part quand on lâche. */
+  apercu: (numero: 0 | 1 | 2 | null) => void;
 }
 
 const DUREE_ANNONCE = 4;
+/** Pixels : un doigt qui a glissé plus loin en lâchant une capacité l'annule. */
+const GLISSE_ANNULE = 90;
 /** Ce qu'un toucher vise sur la carte. */
 export type Cible = { genre: 'emplacement'; ou: number } | { genre: 'batiment'; id: number };
 
@@ -73,6 +77,7 @@ export class Hud {
       quartier: () => this.ficheQg(),
       pause: o.pause,
       recentre: o.recentre,
+      apercu: o.apercu,
     });
     this.fiche = new Fiche({
       siege: o.siege,
@@ -85,10 +90,7 @@ export class Hud {
     this.pauseBouton.innerHTML = icone('pause');
     this.pauseBouton.addEventListener('click', () => o.pause());
     this.herosCarte.addEventListener('click', (e) => this.appuiHeros(e.target as HTMLElement));
-    this.capacites.addEventListener('pointerdown', (e) => {
-      const b = (e.target as HTMLElement).closest<HTMLElement>('[data-capa]');
-      if (b) o.envoie({ type: 'capacite', siege: o.siege, numero: Number(b.dataset.capa) as 0 | 1 | 2 });
-    });
+    this.boutonsCapacites();
     this.element.append(
       this.zoneTactile(),
       this.ressources,
@@ -101,6 +103,27 @@ export class Hud {
       this.retour,
       this.joystick.element,
     );
+  }
+
+  /** Bouton de capacité : appuyé, on voit sa zone ; lâché, elle part (sauf si le doigt a glissé loin). */
+  private boutonsCapacites(): void {
+    let tenue: { numero: 0 | 1 | 2; x: number; y: number } | null = null;
+    this.capacites.addEventListener('pointerdown', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('[data-capa]');
+      if (!b) return;
+      tenue = { numero: Number(b.dataset.capa) as 0 | 1 | 2, x: e.clientX, y: e.clientY };
+      this.capacites.setPointerCapture(e.pointerId);
+      this.o.apercu(tenue.numero);
+    });
+    const lache = (e: PointerEvent, annule: boolean): void => {
+      if (!tenue) return;
+      const loin = Math.hypot(e.clientX - tenue.x, e.clientY - tenue.y) > GLISSE_ANNULE;
+      if (!annule && !loin) this.o.envoie({ type: 'capacite', siege: this.o.siege, numero: tenue.numero });
+      tenue = null;
+      this.o.apercu(null);
+    };
+    this.capacites.addEventListener('pointerup', (e) => lache(e, false));
+    this.capacites.addEventListener('pointercancel', (e) => lache(e, true));
   }
 
   private zoneTactile(): HTMLElement {

@@ -10,6 +10,7 @@ import type { JoueurPartie } from '../simulation/etat';
 import type { Siege } from '../simulation/types';
 import { ecranChoixHeros } from '../ui/choix-heros';
 import { affiche, couche } from '../ui/dom';
+import type { LigneBilan } from '../ui/bilan';
 import { ecranFin, ecranPause, ecranTitre } from '../ui/menus';
 import { chargePreferences, ecranReglages } from '../ui/reglages';
 import { EcranPartie } from './ecran-partie';
@@ -142,7 +143,7 @@ export class App {
       vue,
       this.audio,
       () => this.pause(),
-      (f) => this.fin(f.victoire),
+      (f) => this.fin(f.victoire, f.bilan),
     );
     affiche(this.partie.hud.element);
   }
@@ -163,8 +164,8 @@ export class App {
     couche().append(ecran);
   }
 
-  private fin(victoire: boolean): void {
-    couche().append(ecranFin(victoire, this.relance, () => this.titre(), this.nouvelleVersion));
+  private fin(victoire: boolean, bilan: LigneBilan[]): void {
+    couche().append(ecranFin(victoire, bilan, this.relance, () => this.titre(), this.nouvelleVersion));
   }
 
   private arretePartie(): void {

@@ -88,6 +88,9 @@ function joueur(v: unknown): Joueur {
     deblaiement: liste(x.deblaiement, (y) => n(y, 0, RUINES.deblaiement), NB_EMPLACEMENTS),
     tours: n(x.tours, 0, 99),
     abattus: n(x.abattus, 0, 9999),
+    degats: n(x.degats, 0),
+    detruits: n(x.detruits, 0, 999),
+    gagne: n(x.gagne, 0),
   };
 }
 
