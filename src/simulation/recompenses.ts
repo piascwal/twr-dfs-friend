@@ -1,7 +1,7 @@
 /* Ce qui tombe : primes et XP pour celui qui a porté le dernier coup, bonus des camps et du boss,
    super-recrues après une tour intérieure, élimination d'un joueur dont le QG tombe. */
 import { COULEURS } from '../donnees/equipes';
-import { EFFETS, PRIMES, NEUTRES, HEROS, RUINES, TOURS } from '../donnees/reglages';
+import { EFFETS, PRIMES, NEUTRES, HEROS, PROGRESSION, RUINES, TOURS } from '../donnees/reglages';
 import { bonusDe } from './bonus';
 import { cibleDeRoute, distance, NB_ROUTES } from './carte';
 import { eclat } from './combat';
@@ -22,8 +22,10 @@ export function recompense(etat: Etat, camp: Camp, prime: Prime, pos: Vec): void
   if ((prime.argent ?? 0) >= EFFETS.piecesMin) eclat(etat, 'thunes', pos, 1.2, '#ffd23d', 0.8);
   j.stock.materiaux += prime.materiaux ?? 0;
   j.stock.reputation += (prime.reputation ?? 0) * rep;
+  // toute l'XP si le héros est tout près, une part sinon : le quartier progresse aussi sans lui
   const h = etat.heros.find((x) => x.siege === camp && x.reapparition <= 0);
-  if (h && prime.xp && distance(h.pos, pos) < HEROS.rayonXp) gagneXp(etat, h, prime.xp);
+  const pres = !!h && distance(h.pos, pos) < HEROS.rayonXp;
+  if (prime.xp) gagneXp(etat, camp, prime.xp * (pres ? 1 : PROGRESSION.partLoin));
 }
 
 function uniteTombee(etat: Etat, u: Unite): void {

@@ -1,6 +1,6 @@
 /* Interface pendant la partie : ressources, héros, horloge, capacités, joystick, fiches (construire sur
    un emplacement, gérer un bâtiment, héros et talents) et annonces. Rien ne recouvre les ressources ni la minicarte. */
-import { HEROS, MONTEE } from '../donnees/reglages';
+import { HEROS, MONTEE, PROGRESSION } from '../donnees/reglages';
 import { Controle } from '../jeu/controle';
 import { largeurMinicarte, MARGE_MINICARTE } from '../rendu/minicarte';
 import { capaciteDe } from '../simulation/capacites';
@@ -181,15 +181,17 @@ export class Hud {
     const h = herosDe(etat, this.o.siege);
     if (!h) return html(this.herosCarte, '');
     const portrait = this.o.portrait(h.perso);
-    const talent = palierEnAttente(h) >= 0;
-    const xp = h.niveau >= HEROS.niveauMax ? 1 : h.xp / xpPourNiveau(h.niveau);
+    const j = joueurDe(etat, this.o.siege);
+    const points = j?.points ?? 0;
+    const talent = palierEnAttente(h) >= 0 || points > 0;
+    const xp = !j || j.niveau >= PROGRESSION.niveauMax ? 1 : j.xp / xpPourNiveau(j.niveau);
     const objets = h.objets
       .map((id) => `<span class="objet" title="${id}">${iconeObjet(id)}</span>`)
       .join('');
     html(
       this.herosCarte,
-      `<div class="portrait${talent ? ' a-choisir' : ''}"${portrait ? ` style="background-image:url('${portrait}')"` : ''}>${talent ? `<span class="pastille-talent" title="Talent à choisir">${icone('etoile')}</span>` : ''}</div>
-      <div class="jauges"><span class="niveau-heros">Niv. ${h.niveau}</span><i class="pv" style="width:${Math.round((h.pv / h.pvMax) * 100)}%"></i><i class="xp" style="width:${Math.round(xp * 100)}%"></i></div><div class="objets">${objets}</div>${this.o.vueLibre() ? `<button class="rond recentrer" data-recentre title="Revenir sur le héros">${icone('joueurs')}</button>` : ''}`,
+      `<div class="portrait${talent ? ' a-choisir' : ''}"${portrait ? ` style="background-image:url('${portrait}')"` : ''}>${talent ? `<span class="pastille-talent" title="Point ou talent à choisir">${points > 0 ? `<b>${points}</b>` : icone('etoile')}</span>` : ''}</div>
+      <div class="jauges"><span class="niveau-heros">Niv. ${j?.niveau ?? 1}</span><i class="pv" style="width:${Math.round((h.pv / h.pvMax) * 100)}%"></i><i class="xp" style="width:${Math.round(xp * 100)}%"></i></div><div class="objets">${objets}</div>${this.o.vueLibre() ? `<button class="rond recentrer" data-recentre title="Revenir sur le héros">${icone('joueurs')}</button>` : ''}`,
     );
     html(this.retour, h.reapparition > 0 ? `<span>Retour dans ${Math.ceil(h.reapparition)} s</span>` : '');
   }

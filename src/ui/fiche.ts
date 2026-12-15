@@ -11,6 +11,9 @@ import { choisitOngletQg } from './onglets-qg';
 import { actionQuartier, htmlConstruction } from './quartier';
 import { palierEnAttente, talentChoisi } from './talents';
 
+/** Délai pendant lequel un clic sur une fiche qui vient de s'ouvrir est ignoré (ms). */
+const CLIC_FANTOME_MS = 350;
+
 export type Sujet =
   { genre: 'batiment'; id: number } | { genre: 'heros' } | { genre: 'emplacement'; ou: number };
 
@@ -28,10 +31,14 @@ export interface OptionsFiche {
 export class Fiche {
   readonly element = el('div', { class: 'fiche' });
   private sujet: Sujet | null = null;
+  /** Instant d'ouverture (pour ignorer le clic fantôme du toucher qui l'a ouverte). */
+  private ouverte = 0;
 
   constructor(private readonly o: OptionsFiche) {
     this.element.hidden = true;
     this.element.addEventListener('click', (e) => {
+      // le « clic » qui suit le toucher qui a ouvert la fiche tombe dessus : on l'ignore
+      if (performance.now() - this.ouverte < CLIC_FANTOME_MS) return;
       if (choisitOngletQg(e.target as HTMLElement)) return;
       const t = talentChoisi(e.target as HTMLElement);
       if (t) return o.choisitTalent(t.palier, t.choix);
@@ -45,6 +52,7 @@ export class Fiche {
   /** Ouvre la fiche de ce sujet ; un second clic sur le même la referme. */
   bascule(sujet: Sujet): void {
     if (JSON.stringify(this.sujet) === JSON.stringify(sujet)) return this.ferme();
+    if (this.sujet?.genre !== sujet.genre || this.element.hidden) this.ouverte = performance.now();
     this.sujet = sujet;
     this.o.surChoix(sujet);
     this.element.hidden = false;

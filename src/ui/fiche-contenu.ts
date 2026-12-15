@@ -3,12 +3,13 @@
 import { BATIMENTS, effet, niveauMaxPourAge, NIVEAU_MAX } from '../donnees/batiments';
 import { herosParId, NOMS_QUARTIERS, type Capacite } from '../donnees/heros';
 import { objetParId, PALIERS_TALENTS, TALENTS } from '../donnees/progression';
-import { HEROS, TOURS } from '../donnees/reglages';
+import { HEROS, PROGRESSION, TOURS } from '../donnees/reglages';
 import { capaciteDe } from '../simulation/capacites';
 import { joueurDe } from '../simulation/etat';
 import { statsHeros, xpPourNiveau } from '../simulation/progression';
 import type { Batiment, Etat, Heros, Siege, TypeBatiment } from '../simulation/types';
 import { iconeObjet } from './boutique';
+import { htmlPoints } from './points';
 import { icone } from './icones';
 import { htmlAmelioration } from './quartier';
 import { blocEntrainement, ongletRecherches } from './quartier-onglets';
@@ -148,14 +149,20 @@ function talentsEtObjets(h: Heros): string {
 /** La fiche du héros du joueur : niveau, caractéristiques du moment, capacités, talents et objets. */
 export function htmlFicheHeros(etat: Etat, h: Heros, nom: string, portrait: string | null): string {
   const s = statsHeros(etat, h);
-  const max = h.niveau >= HEROS.niveauMax;
-  const xp = max ? 'niveau maximum' : `${Math.floor(h.xp)} / ${xpPourNiveau(h.niveau)} XP`;
+  const j = joueurDe(etat, h.siege);
+  const max = !j || j.niveau >= PROGRESSION.niveauMax;
+  const part = j && !max ? j.xp / xpPourNiveau(j.niveau) : 1;
+  const xp =
+    j && !max
+      ? `Joueur niveau ${j.niveau} · ${Math.floor(j.xp)} / ${xpPourNiveau(j.niveau)} XP`
+      : 'Joueur au niveau maximum';
   const fond = portrait ? ` style="background-image:url('${portrait}')"` : '';
   const palier = palierEnAttente(h);
   return `<div class="fiche-titre"><i class="mini-portrait"${fond}></i><b>${nom}</b><span>Niveau ${h.niveau}</span></div>
+    ${j ? htmlPoints(etat, j, h) : ''}
     ${palier >= 0 ? `<div class="talents">${htmlTalents(palier)}</div>` : ''}
     <small class="qui">${herosParId(h.perso).style} · ${NOMS_QUARTIERS[h.perso] ?? ''}</small>
-    ${ligne('etoile', xp)}${jauge(max ? 1 : h.xp / xpPourNiveau(h.niveau), 'xp')}
+    ${ligne('etoile', xp)}${jauge(part, 'xp')}
     ${ligne('pv', `${Math.round(h.pv)} / ${s.pvMax} PV${s.regen > 0 ? `, +${arrondi(s.regen * 100)} %/s` : ''}`)}${jauge(h.pv / h.pvMax, 'pv')}
     <div class="stats">
       ${ligne('degats', `${Math.round(s.degats)} dégâts par coup`)}

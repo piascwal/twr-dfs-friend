@@ -1,6 +1,6 @@
 /* Instantané de la partie envoyé par l'hôte (une dizaine de fois par seconde) : compacté à l'envoi,
    entièrement revalidé à la réception, champ par champ, avec des bornes (voir champs.ts). */
-import { RUINES } from '../donnees/reglages';
+import { PROGRESSION, RUINES } from '../donnees/reglages';
 import { NB_EMPLACEMENTS } from '../simulation/carte';
 import { BATIMENTS } from '../donnees/batiments';
 import { RECHERCHES } from '../donnees/progression';
@@ -81,6 +81,10 @@ function joueur(v: unknown): Joueur {
     mascottes: liste(x.mascottes, (y) => n(y, 0, 99), 3),
     superRoutes: liste(x.superRoutes, b, 3),
     entrainement: n(x.entrainement, 0, 999),
+    niveau: n(x.niveau, 1, PROGRESSION.niveauMax),
+    xp: n(x.xp, 0),
+    points: n(x.points, 0, PROGRESSION.niveauMax),
+    pointsQg: n(x.pointsQg, 0, PROGRESSION.pointsParAge),
     deblaiement: liste(x.deblaiement, (y) => n(y, 0, RUINES.deblaiement), NB_EMPLACEMENTS),
     tours: n(x.tours, 0, 99),
     abattus: n(x.abattus, 0, 9999),
@@ -149,7 +153,6 @@ function heros(v: unknown): Heros {
     reapparition: n(x.reapparition, 0, 600),
     effets: effets(x.effets),
     niveau: n(x.niveau, 1, 12),
-    xp: n(x.xp, 0),
     talents: liste(x.talents, (y) => n(y, -1, 1), 5),
     objets: liste(x.objets, (y) => s(y, 20), 3),
     dernierCoup: -1,

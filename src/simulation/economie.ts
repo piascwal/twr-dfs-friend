@@ -7,7 +7,7 @@ import {
   pvAuNiveau,
   remiseLabo,
 } from '../donnees/batiments';
-import { AGE_MAX, COUTS_AGE, RECHERCHES, coutEntrainement, coutRecherche } from '../donnees/progression';
+import { AGE_MAX, RECHERCHES, coutEntrainement, coutRecherche } from '../donnees/progression';
 import { NEUTRES, REVENU_QG } from '../donnees/reglages';
 import { bonusDe, bonusJoueur } from './bonus';
 import { NB_EMPLACEMENTS } from './carte';
@@ -108,13 +108,12 @@ export function ameliore(etat: Etat, siege: Siege, emplacement: number): void {
   etat.sons.push('construction');
 }
 
-/** Passe à l'âge suivant : le QG grandit et de nouveaux bâtiments et niveaux se débloquent. */
+/** Passe à l'âge suivant (quand assez de points de niveau sont placés sur le QG) : le QG grandit et de
+    nouveaux bâtiments et niveaux se débloquent. */
 export function avanceAge(etat: Etat, siege: Siege): void {
   const j = joueurDe(etat, siege);
   const qg = qgDe(etat, siege);
   if (!j || !qg || j.age >= AGE_MAX) return;
-  const cout = COUTS_AGE[j.age + 1];
-  if (!cout || !paie(j, coutReel(etat, siege, cout))) return;
   j.age++;
   qg.niveau = j.age;
   const pvMax = pvMaxAvecBonus(etat, siege, 'qg', j.age);

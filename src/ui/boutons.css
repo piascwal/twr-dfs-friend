@@ -138,3 +138,20 @@
 .fiche .boutique .btn.btn span {
   font-size: 12px;
 }
+
+/* Points de niveau : deux boutons qui partagent la largeur, texte sur plusieurs lignes */
+.fiche .choix-points .btn.btn {
+  min-width: 0;
+  width: 100%;
+  margin: 0;
+  white-space: normal;
+  font-size: 15px;
+  line-height: 1.15;
+}
+.fiche .choix-points .btn.btn .ico {
+  width: 24px;
+  height: 24px;
+}
+.fiche .choix-points .btn.btn small {
+  font-size: 12px;
+}
