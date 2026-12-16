@@ -4,7 +4,7 @@ import { COULEURS } from '../donnees/equipes';
 import { EFFETS, PRIMES, NEUTRES, HEROS, PROGRESSION, RUINES, TOURS } from '../donnees/reglages';
 import { bonusDe } from './bonus';
 import { cibleDeRoute, distance, NB_ROUTES, positionQg } from './carte';
-import { eclat } from './combat';
+import { eclat, prendPose } from './combat';
 import { annonce, joueurDe, siegesVivants } from './etat';
 import { mascotteTombee } from './mascottes';
 import { gagneXp, statsHeros } from './progression';
@@ -116,7 +116,7 @@ export function retireLesMorts(etat: Etat): void {
   for (const h of etat.heros) {
     if (h.pv > 0 || h.reapparition > 0) continue;
     h.reapparition = statsHeros(etat, h).reapparition;
-    h.pose = null;
+    prendPose(h, 'ko', HEROS.dureeKo);
     eclat(etat, 'ko', h.pos, 1, '#ffd23d', 1.5);
     etat.sons.push('chute');
     recompense(etat, h.dernierCoup, { ...PRIMES.heros, xp: PRIMES.heros.xp + 20 * h.niveau }, h.pos);

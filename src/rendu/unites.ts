@@ -1,14 +1,15 @@
-/* Héros, recrues et créatures neutres. Un héros joue ses planches isométriques quand la banque les a
+/* Héros, recrues et créatures neutres. Un héros joue ses planches isométriques quand la banque les a (choix de la pose : poses-heros.ts)
    (sinon son sprite de profil) ; une recrue prend l'image de son quartier, sinon une version réduite
    du héros de son équipe. */
 import { COULEURS } from '../donnees/equipes';
 import { DUREE_FRAPPE } from '../donnees/reglages';
-import { prete, type AnimationPlanche } from '../moteur/sprites';
+import { prete } from '../moteur/sprites';
 import { MASCOTTES_SORTES } from '../simulation/mascottes';
 import type { Etat, Heros, Unite, Vec } from '../simulation/types';
 import { tourneVec, versEcran, type Camera } from './iso';
 import { imageQuartier, quartierDe, type Ressources } from './ressources';
 import { aUnePlanche, elanDeFrappe, imageAnimee } from './sbires';
+import { elanSansPlanche, poseDe } from './poses-heros';
 import { DEFAUT, estParDefaut, premierDessine, teinte } from './equipe';
 
 /** Image d'une recrue : celle du quartier du héros, sinon celle par défaut ; un tireur garde un tireur
@@ -92,27 +93,6 @@ function orientation(cam: Camera, sol: Vec): { haut: boolean; miroir: boolean } 
   return { haut: regard.x + regard.y < -0.05, miroir: regard.x - regard.y < 0 };
 }
 
-function animationDe(
-  anims: Map<string, AnimationPlanche>,
-  h: Heros,
-  haut: boolean,
-): AnimationPlanche | undefined {
-  const sens = haut ? 'ne' : 'se';
-  const bouge = h.direction.x !== 0 || h.direction.y !== 0;
-  const demandes = [
-    h.pose && h.pose !== 'attaque' ? `${h.pose}_se` : '',
-    h.pose ? `attaque_${sens}` : '',
-    h.pose ? 'attaque_se' : '',
-    bouge ? `marche_${sens}` : `repos_${sens}`,
-    bouge ? 'marche_se' : 'repos_se',
-  ];
-  for (const nom of demandes) {
-    const a = nom ? anims.get(nom) : undefined;
-    if (a && prete(a.image)) return a;
-  }
-  return undefined;
-}
-
 function herosAnime(
   ctx: CanvasRenderingContext2D,
   cam: Camera,
@@ -123,10 +103,11 @@ function herosAnime(
   const anims = r.animations.get(h.perso);
   if (!anims) return false;
   const o = orientation(cam, h.regard);
-  const a = animationDe(anims, h, o.haut);
-  if (!a) return false;
+  const p = poseDe(anims, h, o.haut, temps);
+  if (!p) return false;
+  const { anim: a, image } = p;
   const k = (TAILLE_HEROS * cam.echelle) / a.hauteurDebout;
-  const image = Math.floor(temps * a.fps) % a.images;
+  ctx.globalAlpha = p.opacite;
   const pied = versEcran(cam, h.pos);
   pose(
     ctx,
@@ -141,6 +122,7 @@ function herosAnime(
     a.sol * k,
     o.miroir,
   );
+  ctx.globalAlpha = 1;
   return true;
 }
 
@@ -194,14 +176,18 @@ export function dessineHeros(
   r: Ressources,
   temps: number,
 ): void {
-  if (h.reapparition > 0) return;
+  // à terre : la ligne KO de la planche, sans anneau ni ombre ; sans planche, il disparaît comme avant
+  if (h.reapparition > 0) {
+    herosAnime(ctx, cam, h, r, temps);
+    return;
+  }
   ombre(ctx, cam, h.pos, 0.7);
   anneau(ctx, cam, h.pos, 1, COULEURS[h.siege], true);
   if (herosAnime(ctx, cam, h, r, temps)) return;
   const bouge = h.direction.x !== 0 || h.direction.y !== 0;
   const bond = bouge ? Math.abs(Math.sin(temps * 12)) * cam.echelle * 0.15 : 0;
   // sans planche isométrique : enchaînement de coups pendant l'attaque ou la capacité
-  const elan = h.pose ? Math.max(0, Math.sin(temps * 16)) : 0;
+  const elan = elanSansPlanche(h, temps);
   profil(ctx, cam, h.perso, h.pos, TAILLE_HEROS, orientation(cam, h.regard).miroir, r, bond, elan);
 }
 

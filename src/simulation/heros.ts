@@ -14,6 +14,7 @@ import {
   plusProche,
   rayonBatiment,
   type Cible,
+  prendPose,
 } from './combat';
 import { prochainPas } from './chemins';
 import { tireSur } from './tirs';
@@ -21,10 +22,7 @@ import { statsHeros, type StatsHeros } from './progression';
 import { bloque, SOL, solEn } from './terrain';
 import type { Etat, Heros, Vec } from './types';
 
-export function prendPose(h: Heros, pose: string, duree: number): void {
-  h.pose = pose;
-  h.dureePose = duree;
-}
+export { prendPose };
 
 const devantQg = (siege: Heros['siege']): Vec => {
   const c = positionQg(siege);
@@ -175,6 +173,8 @@ function decompte(h: Heros, dt: number): void {
 function agitHeros(etat: Etat, h: Heros, dt: number): void {
   if (h.reapparition > 0) {
     h.reapparition = Math.max(0, h.reapparition - dt);
+    h.dureePose = Math.max(0, h.dureePose - dt);
+    if (h.dureePose === 0) h.pose = null;
     if (h.reapparition === 0) reapparait(etat, h);
     return;
   }
