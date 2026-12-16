@@ -34,6 +34,8 @@ ou en multijoueur sur le même Wi-Fi grâce à [lan-kit](https://github.com/pias
   (`prochainPas`), le bouton reste allumé ; le diriger soi-même ou rappuyer arrête le retour.
 - **Préchargement** : avant la carte, les images de quartier des héros en jeu et les éléments communs sont chargés et
   décodés (`rendu/prechargement.ts`, barre de chargement) ; les quartiers des héros absents ne le sont jamais.
+- **Poses du héros** (planches iso de la banque, `src/rendu/poses-heros.ts`) : repos, marche, attaque et capacités ;
+  touché quand il prend un coup à l'arrêt, KO joué une fois puis fondu quand il tombe, victoire pour le héros gagnant.
 - **Cible** : toucher un ennemi (héros, recrue, bâtiment) le désigne ; le héros le vise en priorité (attaques et
   capacités) tant qu'il est à portée raisonnable. Le toucher à nouveau annule.
 - **Antennes** : une antenne capturée rapporte de l'argent, écrit à son pied.

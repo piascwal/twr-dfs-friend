@@ -120,6 +120,12 @@ function appliqueEffets(effets: Effets, impact: Impact): void {
   effets.ralenti = Math.max(effets.ralenti, impact.ralentit ?? 0);
 }
 
+/** Met le héros dans une pose (attaque, capacité, touché, KO, victoire) pour `duree` secondes. */
+export function prendPose(h: Heros, pose: string, duree: number): void {
+  h.pose = pose;
+  h.dureePose = duree;
+}
+
 /** Inflige des dégâts (et effets) à une cible ; renvoie les dégâts faits (pour le vol de vie). */
 export function inflige(etat: Etat, id: number, impact: Impact, source: Camp): number {
   const fait = subit(etat, id, impact, source);
@@ -142,6 +148,7 @@ function subit(etat: Etat, id: number, impact: Impact, source: Camp): number {
     heros.pv -= impact.degats;
     heros.dernierCoup = source;
     appliqueEffets(heros.effets, impact);
+    if (!heros.pose) prendPose(heros, 'touche', HEROS.dureeTouche);
     return impact.degats;
   }
   const batiment = etat.batiments.find((b) => b.id === id);

@@ -1,11 +1,11 @@
 /* Un pas de simulation : applique les commandes des joueurs puis fait avancer tous les systèmes.
    C'est la seule fonction que l'hôte (ou le jeu solo) appelle pour faire vivre la partie. */
-import { PROGRESSION } from '../donnees/reglages';
+import { HEROS, PROGRESSION } from '../donnees/reglages';
 import { lanceCapacite } from './capacites';
 import { achete, vend } from './boutique';
 import { ameliore, construit, entraine, produit, recherche } from './economie';
 import { herosDe } from './etat';
-import { agitLesHeros, retourAuQg } from './heros';
+import { agitLesHeros, prendPose, retourAuQg } from './heros';
 import { agitMascotte } from './mascottes';
 import { agitNeutres } from './neutres';
 import { agitPlantes } from './plantes';
@@ -81,8 +81,11 @@ function xpPassive(etat: Etat, dt: number): void {
 
 function verifieVictoire(etat: Etat): void {
   const vivants = etat.joueurs.filter((j) => j.vivant);
-  if (etat.gagnant === null && vivants.length === 1 && etat.joueurs.length > 1)
-    etat.gagnant = vivants[0]?.siege ?? null;
+  if (etat.gagnant !== null || vivants.length !== 1 || etat.joueurs.length < 2) return;
+  etat.gagnant = vivants[0]?.siege ?? null;
+  // le héros gagnant fête la victoire (planche iso_course, ligne victoire)
+  for (const h of etat.heros)
+    if (h.siege === etat.gagnant && h.reapparition <= 0) prendPose(h, 'victoire', HEROS.dureeVictoire);
 }
 
 /** Avance la partie de `dt` secondes après avoir appliqué les commandes reçues. */
