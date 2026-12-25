@@ -3,10 +3,10 @@
 import type { Stock } from '../simulation/types';
 
 /** Côté de la carte carrée, et taille d'une case du terrain. */
-export const TAILLE_CARTE = 120;
+export const TAILLE_CARTE = 168;
 export const CASE = 2;
 /** Distance d'un QG au bord de la carte. */
-export const RECUL_QG = 14;
+export const RECUL_QG = 22;
 
 /** Pas fixe de la simulation (20 par seconde). */
 export const PAS = 1 / 20;
@@ -54,9 +54,9 @@ export const DIFFICULTE_NORMALE = 1;
 export const RATTRAPAGE = { ecartNiveaux: 2, bonusXp: 0.3, ecartMeneur: 4, poidsAge: 3 };
 
 export const RECRUES = {
-  melee: { pv: 140, degats: 13, portee: 1.3, vitesse: 3.4, cadence: 1 },
-  distance: { pv: 90, degats: 15, portee: 7, vitesse: 3.4, cadence: 1.3 },
-  super: { pv: 380, degats: 34, portee: 1.6, vitesse: 3.4, cadence: 1 },
+  melee: { pv: 140, degats: 13, portee: 1.3, vitesse: 4.4, cadence: 1 },
+  distance: { pv: 90, degats: 15, portee: 7, vitesse: 4.4, cadence: 1.3 },
+  super: { pv: 380, degats: 34, portee: 1.6, vitesse: 4.4, cadence: 1 },
   bestiole: { pv: 420, degats: 22, portee: 1.6, vitesse: 4, cadence: 1.1 },
   chef: { pv: 2000, degats: 50, portee: 2.2, vitesse: 3.5, cadence: 1.3 },
   boss: { pv: 6000, degats: 90, portee: 3.5, vitesse: 3, cadence: 1.6 },
@@ -69,7 +69,7 @@ export const LAISSE_NEUTRES = 9;
 
 export const TOURS = {
   /** Une tour par avenue : sa distance au QG, le long de l'avenue, et ses PV. */
-  distances: [24],
+  distances: [34],
   pv: [2600],
   degats: 55,
   portee: 11,
@@ -79,7 +79,7 @@ export const TOURS = {
 
 export const HEROS = {
   pvMax: 620,
-  vitesse: 6.5,
+  vitesse: 7.4,
   degats: 34,
   portee: 2.2,
   cadence: 0.7,
@@ -103,8 +103,12 @@ export const HEROS = {
   rayon: 0.6,
 };
 
-/** Retour au QG à pied : le héros s'arrête à `arrivee` mètres du point devant son QG. */
-export const RETOUR = { arrivee: 1.2 };
+/** Déplacement au clic : distance à laquelle un point du chemin est atteint, et secondes entre deux
+    recalculs du chemin quand le héros poursuit une cible ou se trouve bloqué. */
+export const DEPLACEMENT = { arrivee: 0.35, recalcul: 0.4 };
+
+/** On ne bâtit, n'améliore, ne recherche et n'entraîne que si le héros est à sa base (mètres autour du QG). */
+export const BASE = { rayon: 24 };
 
 /** Récompenses quand on abat quelque chose. */
 export const PRIMES = {

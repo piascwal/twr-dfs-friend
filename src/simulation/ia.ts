@@ -4,7 +4,7 @@
 import { BATIMENTS, coutAmelioration, niveauMaxPourAge } from '../donnees/batiments';
 import { CHOIX_PAR_PALIER, PALIERS_TALENTS, RECHERCHES, coutEntrainement } from '../donnees/progression';
 import { NB_EMPLACEMENTS } from './carte';
-import { coutDeRecherche, coutReel, emplacementDispo, peutPayer } from './economie';
+import { coutDeRecherche, coutReel, emplacementDispo, heroALaBase, peutPayer } from './economie';
 import { herosDe, joueurDe } from './etat';
 import { decisionHeros } from './ia-heros';
 import { voieOuverte } from './progression';
@@ -106,10 +106,13 @@ function amelioration(etat: Etat, j: Joueur): Commande | null {
   return { type: 'ameliore', siege: j.siege, emplacement: cible.emplacement };
 }
 
-function decisionQuartier(etat: Etat, j: Joueur): Commande | null {
-  const nb = etat.batiments.filter((b) => b.siege === j.siege && b.emplacement >= 0).length;
+const nbBatiments = (etat: Etat, j: Joueur): number =>
+  etat.batiments.filter((b) => b.siege === j.siege && b.emplacement >= 0).length;
+
+/** Ce que l'IA voudrait faire à sa base, si elle en a les moyens. */
+function travaux(etat: Etat, j: Joueur): Commande | null {
+  const nb = nbBatiments(etat, j);
   return (
-    point(etat, j, nb) ??
     construction(etat, j, nb) ??
     rechercheIA(etat, j) ??
     amelioration(etat, j) ??
@@ -135,14 +138,21 @@ function talent(etat: Etat, siege: Siege): Commande | null {
   };
 }
 
+/** Réserve à partir de laquelle un aller-retour à la base vaut le coup (elle monte avec l'âge). */
+const RESERVE_RETOUR = 260;
+const assezRiche = (j: Joueur): boolean => j.stock.materiaux + j.stock.argent >= RESERVE_RETOUR * j.age;
+
 /** Commandes de l'IA qui tient ce siège pour ce pas. */
 export function decideIA(etat: Etat, siege: Siege): Commande[] {
   const j = joueurDe(etat, siege);
   const h = herosDe(etat, siege);
   if (!j?.vivant) return [];
-  const commandes = h ? decisionHeros(etat, h) : [];
-  const quartier = decisionQuartier(etat, j);
-  if (quartier) commandes.push(quartier);
+  const travail = travaux(etat, j);
+  const base = heroALaBase(etat, siege);
+  const commandes = h ? decisionHeros(etat, h, !!travail && !base && assezRiche(j)) : [];
+  if (travail && base) commandes.push(travail);
+  const p = point(etat, j, nbBatiments(etat, j));
+  if (p) commandes.push(p);
   const t = talent(etat, siege);
   if (t) commandes.push(t);
   return commandes;

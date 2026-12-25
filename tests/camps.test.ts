@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { cabaneCamp, CAMPS, distance, RAYON_CABANE } from '../src/simulation/carte';
 import { creePartie } from '../src/simulation/etat';
-import { avanceLibre } from '../src/simulation/heros';
+import { avanceLibre } from '../src/simulation/marche';
 import { bloque } from '../src/simulation/terrain';
 
 describe('cabanes des camps', () => {

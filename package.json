@@ -21,6 +21,7 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@types/node": "^26.6.12",
+    "@types/three": "^0.188.0",
     "eslint": "^10.16.0",
     "eslint-config-prettier": "^10.2.0",
     "globals": "^17.15.0",
@@ -31,6 +32,7 @@
     "vitest": "^5.1.2"
   },
   "dependencies": {
-    "@piascwal/lan-kit": "github:piascwal/lan-kit#v0.2.1"
+    "@piascwal/lan-kit": "github:piascwal/lan-kit#v0.2.1",
+    "three": "^0.188.0"
   }
 }

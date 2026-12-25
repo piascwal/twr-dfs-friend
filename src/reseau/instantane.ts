@@ -61,7 +61,14 @@ const arrondi = (_cle: string, v: unknown): unknown =>
 
 /** Arrondit les nombres à 2 décimales et retire ce qui ne sert pas à l'écran (chemins des recrues). */
 export function compacte(etat: Etat, sons: Son[], annonces: Annonce[]): string {
-  const leger = { ...etat, sons, annonces, unites: etat.unites.map((u) => ({ ...u, chemin: [] })) };
+  const leger = {
+    ...etat,
+    sons,
+    annonces,
+    unites: etat.unites.map((u) => ({ ...u, chemin: [] })),
+    // la destination suffit à l'affichage
+    heros: etat.heros.map((h) => ({ ...h, chemin: h.chemin.slice(-1) })),
+  };
   return JSON.stringify({ t: 'etat', e: leger }, arrondi);
 }
 
@@ -162,6 +169,8 @@ function heros(v: unknown): Heros {
     dernierCoup: -1,
     cible: x.cible === null || x.cible === undefined ? null : n(x.cible, 0),
     rentre: x.rentre === true,
+    chemin: liste(x.chemin, vec, 1),
+    recalcul: 0,
   };
 }
 
@@ -195,6 +204,8 @@ const eclat = (v: unknown): Eclat => {
     duree: n(x.duree, 0, 5),
     dureeMax: n(x.dureeMax, 0.01, 5),
   };
+  if (x.depart !== undefined) e.depart = vec(x.depart);
+  if (x.suit !== undefined) e.suit = n(x.suit, 0);
   if (x.attaque !== undefined) {
     const a = o(x.attaque);
     e.attaque = { heros: s(a.heros, 20), ligne: Math.round(n(a.ligne, 0, 3)), de: Math.round(n(a.de, 0, 3)) };

@@ -22,6 +22,7 @@ import {
   positionsEmplacements,
 } from './carte';
 import { LIEUX_PLANTES } from './lieux';
+import { devantQg } from './marche';
 import type {
   Batiment,
   Camp,
@@ -85,13 +86,11 @@ function creeTours(etat: Etat, siege: Siege): void {
 }
 
 function creeHeros(etat: Etat, j: JoueurPartie): Heros {
-  const c = positionQg(j.siege);
-  const versCentre = { x: Math.sign(60 - c.x) * 4, y: Math.sign(60 - c.y) * 4 };
   return {
     id: nouvelId(etat),
     siege: j.siege,
     perso: j.heros,
-    pos: { x: c.x + versCentre.x, y: c.y + versCentre.y },
+    pos: devantQg(j.siege),
     pv: Math.round(HEROS.pvMax * familleDe(j.heros).pv),
     pvMax: Math.round(HEROS.pvMax * familleDe(j.heros).pv),
     direction: { x: 0, y: 0 },
@@ -108,6 +107,8 @@ function creeHeros(etat: Etat, j: JoueurPartie): Heros {
     dernierCoup: j.siege,
     cible: null,
     rentre: false,
+    chemin: [],
+    recalcul: 0,
   };
 }
 

@@ -7,6 +7,13 @@ import type { Siege, Vec } from './types';
 export const SIEGES: readonly Siege[] = [0, 1, 2, 3];
 export const NB_ROUTES = 3;
 
+/** Les lieux sont notés sur un plan de 120 m de côté, puis mis à l'échelle de la carte. */
+const PLAN = 120;
+export const surPlan = (x: number, y: number): Vec => ({
+  x: (x * TAILLE_CARTE) / PLAN,
+  y: (y * TAILLE_CARTE) / PLAN,
+});
+
 const loin = TAILLE_CARTE - RECUL_QG;
 const POSITIONS_QG: Record<Siege, Vec> = {
   0: { x: RECUL_QG, y: RECUL_QG },
@@ -114,24 +121,23 @@ export function distanceSegment(p: Vec, a: Vec, b: Vec): number {
   return Math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy);
 }
 
-const m = TAILLE_CARTE / 2;
 /** Camps neutres, entre les avenues ; bonus de force au nord et au sud, de vitesse à l'ouest et à l'est. */
 export const CAMPS: readonly { pos: Vec; bonus: 'force' | 'vitesse'; chef?: boolean }[] = [
-  { pos: { x: m, y: 34 }, bonus: 'force' },
-  { pos: { x: m, y: TAILLE_CARTE - 34 }, bonus: 'force' },
-  { pos: { x: 28, y: 46 }, bonus: 'vitesse' },
-  { pos: { x: TAILLE_CARTE - 28, y: TAILLE_CARTE - 46 }, bonus: 'vitesse' },
+  { pos: surPlan(60, 34), bonus: 'force' },
+  { pos: surPlan(60, 86), bonus: 'force' },
+  { pos: surPlan(28, 46), bonus: 'vitesse' },
+  { pos: surPlan(92, 74), bonus: 'vitesse' },
   // zones de boss : un chef et sa bande, entre le centre et les bords
-  { pos: { x: 36, y: 72 }, bonus: 'force', chef: true },
-  { pos: { x: TAILLE_CARTE - 36, y: TAILLE_CARTE - 72 }, bonus: 'vitesse', chef: true },
+  { pos: surPlan(36, 72), bonus: 'force', chef: true },
+  { pos: surPlan(84, 48), bonus: 'vitesse', chef: true },
 ];
 
 /** Où le boss peut apparaître : au centre, ou dans une des deux clairières symétriques ; tiré au sort
     à chaque fois (et annoncé une minute avant sur la carte) pour ne pas favoriser le plus proche. */
 export const LIEUX_BOSS: readonly Vec[] = [
   { ...CENTRE },
-  { x: 44, y: 30 },
-  { x: TAILLE_CARTE - 44, y: TAILLE_CARTE - 30 },
+  surPlan(44, 30),
+  surPlan(76, 90),
 ];
 
 /** Antennes relais à capturer. */
@@ -149,18 +155,18 @@ export function cabaneCamp(pos: Vec): Vec {
 }
 
 export const ANTENNES: readonly Vec[] = [
-  { x: 28, y: TAILLE_CARTE - 44 },
-  { x: TAILLE_CARTE - 28, y: 44 },
+  surPlan(28, 76),
+  surPlan(92, 44),
 ];
 
 /** Endroits où un colis peut tomber (dans les zones entre les avenues). */
 export const POINTS_COLIS: readonly Vec[] = [
-  { x: 46, y: 26 },
-  { x: 76, y: 26 },
-  { x: 26, y: 70 },
-  { x: 94, y: 50 },
-  { x: 46, y: 96 },
-  { x: 76, y: 96 },
-  { x: 26, y: 34 },
-  { x: 94, y: 86 },
+  surPlan(46, 26),
+  surPlan(76, 26),
+  surPlan(26, 70),
+  surPlan(94, 50),
+  surPlan(46, 96),
+  surPlan(76, 96),
+  surPlan(26, 34),
+  surPlan(94, 86),
 ];

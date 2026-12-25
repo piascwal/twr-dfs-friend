@@ -42,7 +42,7 @@ export function toutesCibles(etat: Etat): Cible[] {
 }
 
 /** Au-delà, l'ennemi désigné par le joueur est oublié. */
-const PERTE_CIBLE = 25;
+const PERTE_CIBLE = 45;
 
 /**
  * L'ennemi désigné par le joueur s'il est à portée (null sinon). Il est oublié s'il est tombé, s'il est trop

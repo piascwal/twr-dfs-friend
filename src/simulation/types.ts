@@ -129,7 +129,7 @@ export interface Heros {
   pos: Vec;
   pv: number;
   pvMax: number;
-  /** Direction demandée par le joueur (longueur 0 à 1). */
+  /** Direction de la marche (longueur 0 à 1). */
   direction: Vec;
   /** Dernière direction non nulle : sert à viser. */
   regard: Vec;
@@ -151,8 +151,12 @@ export interface Heros {
   dernierCoup: Camp;
   /** Ennemi désigné par le joueur (toucher) : visé en priorité tant qu'il est debout et pas trop loin. */
   cible: number | null;
-  /** Rentre à pied au QG (bouton maison) : chemin automatique, interrompu dès que le joueur le dirige. */
+  /** Rentre à pied au QG (bouton base), jusqu'à ce que le joueur lui donne un autre ordre. */
   rentre: boolean;
+  /** Points de passage restants vers l'endroit touché (vide : à l'arrêt, ou dirigé par une IA). */
+  chemin: Vec[];
+  /** Secondes avant de pouvoir recalculer ce chemin (poursuite d'une cible, passage bouché). */
+  recalcul: number;
 }
 
 export interface Projectile {
@@ -204,6 +208,8 @@ export interface Eclat {
   /** Effet tiré de la planche d'attaques d'un héros : sa ligne (0 base, 1 et 2 capacités, 3 ultime) et la
       première image jouée (2 pour l'impact d'un projectile). Sans planche, on dessine `genre`. */
   attaque?: { heros: string; ligne: number; de: number };
+  /** D'où part une ruée (l'effet laisse une traînée jusqu'à `pos`). */
+  depart?: Vec;
 }
 
 /** Camp neutre : ses bestioles réapparaissent un moment après avoir été vaincues. */
@@ -301,7 +307,11 @@ export interface Annonce {
 
 /** Ce qu'un joueur peut demander : seule porte d'entrée des joueurs dans la simulation. */
 export type Commande =
+  /** Direction (héros des IA). */
   | { type: 'deplace'; siege: Siege; x: number; y: number }
+  /** Point touché sur la carte : le héros y va en contournant les obstacles. */
+  | { type: 'va'; siege: Siege; x: number; y: number }
+  | { type: 'arrete'; siege: Siege }
   | { type: 'capacite'; siege: Siege; numero: 0 | 1 | 2 }
   | { type: 'cible'; siege: Siege; id: number | null }
   | { type: 'retour'; siege: Siege }
