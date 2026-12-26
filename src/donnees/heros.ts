@@ -1,5 +1,5 @@
 /* Les héros : un par personnage de Fighting Friends, avec le kit tiré de son thème (kits.ts) et les
-   statistiques de sa famille. Leur apparence est sculptée dans monde/sculpture, leurs effets dans monde/effets. */
+   statistiques de sa famille. Leurs images viennent de la banque, leurs effets dans monde/effets. */
 import { KITS, type Famille, type Kit } from './kits';
 
 export type { Capacite, IconeCapacite } from './capacites';

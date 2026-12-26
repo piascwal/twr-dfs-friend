@@ -12,7 +12,7 @@ import {
   PlaneGeometry,
   ShaderMaterial,
 } from 'three';
-import { GLSL_BRUME } from '../materiaux';
+import { GLSL_BRUME } from '../voile';
 import { UNIFORMES } from '../uniformes';
 
 export const SORTES = ['trainee', 'eclair', 'colonne', 'taillade'] as const;

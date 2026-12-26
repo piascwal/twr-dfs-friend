@@ -2,10 +2,11 @@
    (à la base seulement), un ennemi, un bâtiment, sinon le sol. */
 import { BATIMENTS, RAYON_TAILLE } from '../donnees/batiments';
 import { TOURS } from '../donnees/reglages';
-import { ALLURES } from '../monde/acteurs/figurants';
 import { RAYON_PASTILLE } from '../monde/dessus/pastilles';
 import type { Monde } from '../monde/monde';
+import { sommet, TAILLE_HEROS, tailleUnite } from '../monde/personnages/gabarits';
 import { hauteurSol } from '../monde/relief';
+import { ALLURES } from '../monde/vignettes';
 import { positionsEmplacements } from '../simulation/carte';
 import { emplacementDispo, heroALaBase } from '../simulation/economie';
 import type { Batiment, Etat, Vec } from '../simulation/types';
@@ -47,12 +48,12 @@ function ennemiSous(m: Monde, etat: Etat, x: number, y: number): Cible | null {
   const corps = [
     ...etat.heros
       .filter((h) => h.siege !== m.siege && h.reapparition <= 0 && m.seVoit(etat, h))
-      .map((h) => ({ id: h.id, pos: h.pos, z: 1.6, bonus: 0.4 })),
+      .map((h) => ({ id: h.id, pos: h.pos, z: sommet(TAILLE_HEROS) / 2, bonus: 0.4 })),
     ...etat.unites
       .filter((u) => u.camp !== m.siege && m.brume.estVisible(u.pos))
       .map((u) => {
         const gros = u.genre === 'boss' || u.genre === 'mascotte' || u.genre === 'chef';
-        return { id: u.id, pos: u.pos, z: gros ? 2.4 : 1, bonus: gros ? 1.6 : 0 };
+        return { id: u.id, pos: u.pos, z: sommet(tailleUnite(u.genre)) / 2, bonus: gros ? 1.6 : 0 };
       }),
   ];
   let meilleur: Cible | null = null;

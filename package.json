@@ -1,9 +1,9 @@
 {
   "name": "twr-dfs-friend",
-  "version": "0.27.0",
+  "version": "0.28.0",
   "private": true,
   "type": "module",
-  "description": "Tower Defense Friends : bataille de héros en 3D, trois avenues et une citadelle à défendre, en solo ou en Wi-Fi.",
+  "description": "Tower Defense Friends : bataille de héros en vue isométrique, trois avenues et une citadelle à défendre, en solo ou en Wi-Fi.",
   "scripts": {
     "sprites": "node scripts/sprites.mjs",
     "predev": "npm run sprites",
@@ -11,6 +11,8 @@
     "prebuild": "npm run sprites",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
+    "precuisson": "node scripts/sprites.mjs --cuisson",
+    "cuisson": "node cuisson/cuit.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "format": "prettier --write .",

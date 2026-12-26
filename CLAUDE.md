@@ -9,8 +9,10 @@
 - Les commandes (touches, gestes) sont décrites seulement dans `src/jeu/commandes.ts`.
 - Chaque livraison incrémente `version` dans `package.json` (correctif = patch, nouveauté = mineure).
 - Un changement du protocole réseau incrémente `APP.version` dans `src/reseau/protocole.ts`.
-- Direction artistique : épopée héroïque en « dessin animé 3D » (façon MOBA), jamais de pixel art ni de visage réaliste ; les 14
-  héros sont des figurines compactes au regard adulte, en aplats cernés d'encre : leurs vêtements d'origine (images de
-  Fighting Friends) et quelques pièces héroïques (`sculpture/figurine/`). Interface nuit et or (`src/ui/base.css`). Textes et commentaires en français.
-- Ce qui se voit dans le monde se sculpte en code (`src/monde/sculpture/`) ou s'écrit en recette d'effet
-  (`src/monde/effets/recettes.ts`) ; on ne construit qu'à la base et on se déplace au clic.
+- **La fluidité sur téléphone passe avant tout** : pas de personnage en 3D, pas de lumière ni d'ombre calculée pendant la partie.
+- Direction artistique : épopée héroïque et colorée. Le monde est sculpté en 3D puis **peint d'avance** (`cuisson/`, images dans
+  `sprite-bank/cartes/`) ; les personnages sont les images 2D de la banque. Interface nuit et or (`src/ui/base.css`). Textes et
+  commentaires en français.
+- Changer le terrain, le décor ou une sculpture oblige à relancer `npm run cuisson` et à publier la banque avant le jeu.
+- `src/` n'importe jamais `cuisson/`. Ce qui s'anime dans le monde s'écrit en recette d'effet (`src/monde/effets/recettes.ts`).
+- On ne construit qu'à la base et on se déplace au clic.

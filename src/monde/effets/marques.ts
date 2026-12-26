@@ -3,23 +3,19 @@
 import {
   Color,
   CustomBlending,
-  DataTexture,
-  DataUtils,
   DoubleSide,
   DynamicDrawUsage,
-  HalfFloatType,
   InstancedBufferAttribute,
   InstancedBufferGeometry,
-  LinearFilter,
   Mesh,
   OneFactor,
   OneMinusSrcAlphaFactor,
   PlaneGeometry,
-  RedFormat,
   ShaderMaterial,
 } from 'three';
-import { GLSL_BRUME } from '../materiaux';
-import { COTE, MARGE, POINTS, relief } from '../relief';
+import { GLSL_BRUME } from '../voile';
+import { COTE, MARGE } from '../relief';
+import { textureSol } from '../sol';
 import { UNIFORMES } from '../uniformes';
 
 export const FORMES = [
@@ -208,21 +204,12 @@ export class Marques {
       this.geometrie.setAttribute(nom, a);
       return a;
     });
-    const sol = new DataTexture(
-      Uint16Array.from(relief().hauteur, (h) => DataUtils.toHalfFloat(h)),
-      POINTS,
-      POINTS,
-      RedFormat,
-      HalfFloatType,
-    );
-    sol.minFilter = sol.magFilter = LinearFilter;
-    sol.needsUpdate = true;
     this.mesh = new Mesh(
       this.geometrie,
       new ShaderMaterial({
         vertexShader: SOMMETS,
         fragmentShader: FRAGMENTS,
-        uniforms: { ...UNIFORMES, uSol: { value: sol } },
+        uniforms: { ...UNIFORMES, uSol: { value: textureSol() } },
         transparent: true,
         side: DoubleSide,
         depthWrite: false,
@@ -235,7 +222,7 @@ export class Marques {
       }),
     );
     this.mesh.frustumCulled = false;
-    this.mesh.renderOrder = 4;
+    this.mesh.renderOrder = 1;
   }
 
   ajoute(m: Marque): void {

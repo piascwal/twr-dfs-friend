@@ -12,7 +12,7 @@ import {
   PlaneGeometry,
   ShaderMaterial,
 } from 'three';
-import { GLSL_BRUME } from '../materiaux';
+import { GLSL_BRUME } from '../voile';
 import { UNIFORMES } from '../uniformes';
 import { creeAtlas, MOTIFS, type Motif } from './atlas';
 

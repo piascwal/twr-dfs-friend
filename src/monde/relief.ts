@@ -10,6 +10,8 @@ import type { Vec } from '../simulation/types';
 /** Marge de décor autour de la carte, et mètres entre deux points de la grille. */
 export const MARGE = 26;
 export const MAILLE = 0.75;
+/** Hauteur de la surface de l'eau. */
+export const NIVEAU_EAU = -0.42;
 export const COTE = TAILLE_CARTE + 2 * MARGE;
 /** Points sur un côté de la grille. */
 export const POINTS = Math.round(COTE / MAILLE) + 1;

@@ -6,7 +6,7 @@ import { heroALaBase } from '../../simulation/economie';
 import { batimentSur, joueurDe } from '../../simulation/etat';
 import { sceneDe } from '../../simulation/lieux';
 import type { Etat, Siege, Vec } from '../../simulation/types';
-import { cibleDe } from '../acteurs/troupe';
+import { cibleDe } from '../personnages/troupe';
 import type { Monde } from '../monde';
 import { hauteurSol } from '../relief';
 

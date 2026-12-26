@@ -1,0 +1,78 @@
+/* La vitrine : décor peint, lueur du héros, et les héros en pied qui respirent doucement. */
+.vitrine {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #0a0f1c var(--decor) center 60% / cover;
+}
+
+.vitrine[hidden] {
+  display: none;
+}
+
+.vitrine .halo,
+.vitrine .figure {
+  position: absolute;
+  left: var(--place, 50%);
+  bottom: 9%;
+}
+
+.vitrine.cote {
+  --place: 68%;
+}
+
+.vitrine .halo {
+  width: 90vh;
+  height: 90vh;
+  margin: 0 0 -8vh -45vh;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--lueur) 34%, transparent),
+    color-mix(in srgb, var(--lueur) 10%, transparent) 55%,
+    transparent
+  );
+}
+
+.vitrine .figure {
+  height: 70%;
+  transform: translateX(-50%);
+}
+
+.vitrine .figure::before {
+  content: '';
+  position: absolute;
+  left: -12%;
+  right: -12%;
+  bottom: -5%;
+  height: 12%;
+  background: radial-gradient(closest-side, rgba(4, 7, 14, 0.75), transparent);
+}
+
+.vitrine .figure img {
+  position: relative;
+  display: block;
+  height: 100%;
+  transform-origin: 50% 100%;
+  animation: respire 2.6s ease-in-out infinite alternate;
+}
+
+.vitrine .rang-1,
+.vitrine .rang-2 {
+  height: 56%;
+  bottom: 15%;
+  margin-left: -33vh;
+}
+
+.vitrine .rang-2 {
+  margin-left: 33vh;
+}
+
+.vitrine .rang-2 img {
+  animation-delay: -1.3s;
+}
+
+@keyframes respire {
+  to {
+    transform: scaleY(1.018);
+  }
+}

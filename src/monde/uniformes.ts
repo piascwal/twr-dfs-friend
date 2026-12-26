@@ -1,5 +1,5 @@
 /* Valeurs partagées par tous les matériaux du monde : temps, brouillard de guerre, position du héros. */
-import { DataTexture, LinearFilter, RGFormat, Vector3, type IUniform } from 'three';
+import { DataTexture, LinearFilter, RGFormat, type IUniform } from 'three';
 import { CASES } from '../simulation/terrain';
 import { TAILLE_CARTE } from '../donnees/reglages';
 
@@ -18,7 +18,4 @@ export const UNIFORMES = {
   /** 0 : pas de brouillard (menus), 1 : brouillard de guerre. */
   uVoile: { value: 1 },
   uTaille: { value: TAILLE_CARTE },
-  /** Ce que les arbres ne doivent pas cacher : le héros suivi, et l'œil de la caméra. */
-  uHeros: { value: new Vector3() },
-  uOeil: { value: new Vector3() },
 } satisfies Record<string, IUniform>;

@@ -1,4 +1,4 @@
-/* Choix du héros : la galerie des portraits à gauche, le héros en 3D au centre, et à droite ce qu'il sait
+/* Choix du héros : la galerie des portraits à gauche, le héros en pied au centre, et à droite ce qu'il sait
    faire. */
 import { FAMILLES, LISTE_HEROS, herosParId } from '../donnees/heros';
 import { nomHeros } from '../donnees/noms';
@@ -6,6 +6,7 @@ import { bouton, boutonIcone, el } from './dom';
 import { icone } from './icones';
 import { iconeCapacite } from './icones-capacites';
 import { texteCapacite } from './texte-capacite';
+import { portraitDe } from './vitrine';
 
 export interface Bascule {
   libelles: readonly string[];
@@ -14,7 +15,6 @@ export interface Bascule {
 }
 
 export interface OptionsChoix {
-  portrait: (id: string) => string | null;
   initial: string;
   /** Le héros regardé change : la vitrine le montre. */
   montre: (id: string) => void;
@@ -22,12 +22,6 @@ export interface OptionsChoix {
   bascules?: Bascule[];
   valider: { libelle: string; action: (heros: string) => void };
   retour: () => void;
-}
-
-export interface EcranChoix {
-  element: HTMLElement;
-  /** Un portrait vient d'être tiré : la galerie le reprend. */
-  rafraichit: (id: string) => void;
 }
 
 /** Jauges de la famille : valeur de 0 à 1 de chaque trait. */
@@ -75,15 +69,10 @@ export function bascule(b: Bascule): HTMLElement {
   return zone;
 }
 
-export function ecranChoixHeros(o: OptionsChoix): EcranChoix {
+export function ecranChoixHeros(o: OptionsChoix): HTMLElement {
   let choisi = o.initial;
   const detail = el('div', { class: 'detail-heros' });
   const cartes = new Map<string, HTMLElement>();
-  const rafraichit = (id: string): void => {
-    const image = o.portrait(id);
-    const carte = cartes.get(id);
-    if (image && carte) carte.style.backgroundImage = `url("${image}")`;
-  };
   const choisit = (id: string): void => {
     choisi = id;
     for (const [k, c] of cartes) c.classList.toggle('choisi', k === id);
@@ -94,7 +83,7 @@ export function ecranChoixHeros(o: OptionsChoix): EcranChoix {
     const carte = bouton('', () => choisit(id), 'carte-heros', nomHeros(id));
     carte.append(el('span', {}, nomHeros(id)));
     cartes.set(id, carte);
-    rafraichit(id);
+    carte.style.backgroundImage = `url("${portraitDe(id)}")`;
   }
   choisit(choisi);
   const pied = el(
@@ -105,5 +94,5 @@ export function ecranChoixHeros(o: OptionsChoix): EcranChoix {
   );
   const galerie = el('div', { class: 'galerie' }, ...cartes.values());
   const retour = boutonIcone('retour', '', o.retour, 'action retour', 'Retour');
-  return { element: el('div', { class: 'ecran choix' }, retour, galerie, detail, pied), rafraichit };
+  return el('div', { class: 'ecran choix' }, retour, galerie, detail, pied);
 }
