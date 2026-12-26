@@ -96,7 +96,7 @@ function verifieVictoire(etat: Etat): void {
   const vivants = etat.joueurs.filter((j) => j.vivant);
   if (etat.gagnant !== null || vivants.length !== 1 || etat.joueurs.length < 2) return;
   etat.gagnant = vivants[0]?.siege ?? null;
-  // le héros gagnant fête la victoire (planche iso_course, ligne victoire)
+  // le héros gagnant fête la victoire
   for (const h of etat.heros)
     if (h.siege === etat.gagnant && h.reapparition <= 0) prendPose(h, 'victoire', HEROS.dureeVictoire);
 }

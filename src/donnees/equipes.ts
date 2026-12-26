@@ -8,13 +8,6 @@ export const COULEURS: Record<Siege, string> = {
   3: '#55d66b',
 };
 
-export const NOMS_EQUIPES: Record<Siege, string> = {
-  0: 'Bleu',
-  1: 'Rouge',
-  2: 'Jaune',
-  3: 'Vert',
-};
-
 /** Les mêmes, plus denses : étoffes et cristaux du monde 3D, que la lumière éclaircit. */
 export const COULEURS_3D: Record<Siege, number> = {
   0: 0x0f62e6,

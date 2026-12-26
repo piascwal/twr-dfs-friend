@@ -96,7 +96,7 @@ export const HEROS = {
   rayonSoinQg: 14,
   dureeFrappe: 0.3,
   dureeCapacite: 0.5,
-  /** Poses jouées une fois (planche iso_actions / iso_course) : touché, à terre, victoire. */
+  /** Poses jouées une fois : touché, à terre, victoire. */
   dureeTouche: 0.3,
   dureeKo: 1.8,
   dureeVictoire: 8,

@@ -1,4 +1,4 @@
-/* Récupère les images du jeu depuis sprite-bank (voir sprites.json) :
+/* Récupère les matières et modèles 3D du jeu depuis sprite-bank (voir sprites.json) :
    le tag le plus récent de la version majeure demandée, puis le script de copie de la banque.
    Les images arrivent dans public/sprites/ (non versionné, refait à chaque construction). */
 import { execFileSync } from 'node:child_process';
@@ -45,20 +45,15 @@ function recupere() {
       [
         join(dossier, 'scripts', 'copy-for-game.mjs'),
         config.game,
-        join(DEST, 'personnages'),
-        '',
-        '',
-        '',
-        '',
-        join(DEST, 'animations'),
-        join(DEST, 'quartiers'),
-        join(DEST, 'icones'),
+        ...Array(8).fill(''),
+        join(DEST, 'monde3d'),
       ],
       { stdio: 'inherit' },
     );
     console.log(`sprites : sprite-bank ${tag}`);
-    // anciens dossiers de la v1 (décor de festival, fêtards) : plus utilisés
-    for (const vieux of ['decor', 'pnj']) rmSync(join(DEST, vieux), { recursive: true, force: true });
+    // anciens dossiers des versions en 2D : plus utilisés
+    for (const vieux of ['decor', 'pnj', 'personnages', 'animations', 'quartiers', 'icones'])
+      rmSync(join(DEST, vieux), { recursive: true, force: true });
   } finally {
     rmSync(dossier, { recursive: true, force: true });
   }
@@ -68,6 +63,6 @@ try {
   recupere();
 } catch (erreur) {
   // hors ligne : on garde les images déjà copiées s'il y en a
-  if (!existsSync(join(DEST, 'personnages'))) throw erreur;
+  if (!existsSync(join(DEST, 'monde3d'))) throw erreur;
   console.warn(`sprites : banque injoignable, images existantes conservées (${erreur.message})`);
 }

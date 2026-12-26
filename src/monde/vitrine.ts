@@ -2,6 +2,7 @@
    rayons, avec des étincelles à ses couleurs. Sert aussi à tirer le portrait de chacun. */
 import { AmbientLight, Color, Fog, Group, PerspectiveCamera, PointLight, Scene, SpotLight } from 'three';
 import { COULEURS_3D } from '../donnees/equipes';
+import { ciel } from './ciel';
 import { modeleHeros } from './acteurs/modeles';
 import { Pose } from './acteurs/pose';
 import { attaque, invoque, repos, victoire } from './acteurs/gestes';
@@ -45,7 +46,8 @@ export class Vitrine {
   constructor(private readonly moteur: Moteur) {
     eclaire(this.scene, moteur, 4).suit({ x: 0, y: 0 });
     this.scene.background = new Color(0x070b16);
-    this.scene.fog = new Fog(0x070b16, 8, 20);
+    this.scene.fog = new Fog(0x1a1520, 7, 22);
+    this.scene.add(ciel());
     const contre = new SpotLight(0x6fa8ff, 160, 20, 0.7, 0.8);
     contre.position.set(-3.5, 4.5, -5);
     contre.target.position.set(0, 1.2, 0);
@@ -191,9 +193,9 @@ export class Vitrine {
     this.effets.tour(0, this.temps);
     this.halo.color.set(recetteDe(id).theme.forte);
     const tete = 1.5 * (m.taille / 1.45);
-    const c = new PerspectiveCamera(17, 1, 0.1, 30);
-    c.position.set(0, tete + 0.14, 3.1);
-    c.lookAt(0, tete - 0.04, 0);
+    const c = new PerspectiveCamera(19, 1, 0.1, 60);
+    c.position.set(0, tete + 0.2, 3.1);
+    c.lookAt(0, tete + 0.08, 0);
     return this.moteur.photo(this.scene, c, cote);
   }
 }

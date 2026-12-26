@@ -1,9 +1,9 @@
 {
   "name": "twr-dfs-friend",
-  "version": "0.24.0",
+  "version": "0.25.0",
   "private": true,
   "type": "module",
-  "description": "Tower Defense Friends : village à faire grandir, soldats automatiques et héros Fighting Friends, en Wi-Fi.",
+  "description": "Tower Defense Friends : bataille de héros en 3D, trois avenues et une citadelle à défendre, en solo ou en Wi-Fi.",
   "scripts": {
     "sprites": "node scripts/sprites.mjs",
     "predev": "npm run sprites",

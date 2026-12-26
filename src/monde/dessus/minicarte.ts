@@ -23,7 +23,7 @@ const TEINTES: Record<number, Rvb> = {
   [SOL.arbre]: [36, 58, 42],
 };
 /** Lumière sur la minicarte : jamais vu, déjà exploré, visible. */
-const JOUR = [0.16, 0.6, 1] as const;
+const JOUR = [0.36, 0.66, 1] as const;
 /** Images par seconde de la minicarte. */
 const CADENCE = 1 / 12;
 

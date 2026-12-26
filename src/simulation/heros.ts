@@ -24,7 +24,7 @@ function reapparait(etat: Etat, h: Heros): void {
 /** Au-delà de cette portée, l'attaque de base part en projectile. */
 const PORTEE_CONTACT = 3;
 
-/** Coup au contact (mêlée) : dégâts tout de suite et effet de la planche d'attaques sur la cible. */
+/** Coup au contact (mêlée) : dégâts tout de suite et effet de l'attaque sur la cible. */
 function coupAuContact(etat: Etat, h: Heros, s: StatsHeros, cible: Cible): void {
   const degats = s.degats * (cible.genre === 'batiment' ? s.contreBatiments : 1);
   const fait = inflige(etat, cible.id, { degats }, h.siege);
@@ -35,7 +35,7 @@ function coupAuContact(etat: Etat, h: Heros, s: StatsHeros, cible: Cible): void 
 }
 
 /** Frappe automatique : d'abord les adversaires, les neutres seulement s'il n'y a qu'eux. La mêlée frappe au
-    contact, la distance et le soutien envoient un projectile guidé (image de la planche d'attaques). */
+    contact, la distance et le soutien envoient un projectile guidé. */
 function frappeAuto(etat: Etat, h: Heros, s: StatsHeros): void {
   const designee = cibleDesignee(etat, h, s.portee); // l'oublie aussi s'il est tombé ou trop loin
   if (h.recharge > 0) return;

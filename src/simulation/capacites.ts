@@ -27,7 +27,7 @@ export function visee(etat: Etat, h: Heros, portee: number): Vec {
   return cible ? { x: cible.pos.x - h.pos.x, y: cible.pos.y - h.pos.y } : h.regard;
 }
 
-/** Effet de la capacité : sa ligne de la planche d'attaques du héros (1 et 2 capacités, 3 ultime). */
+/** Effet de la capacité : son rang dans la recette du héros (1 et 2 capacités, 3 ultime). */
 function effet(etat: Etat, h: Heros, ligne: number, genre: 'onde' | 'soin', rayon: number): Eclat {
   const couleur = genre === 'soin' ? '#7dffa0' : COULEURS[h.siege];
   const e = eclat(etat, genre, h.pos, rayon, couleur, DUREE_EFFET);

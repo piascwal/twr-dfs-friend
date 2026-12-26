@@ -1,5 +1,5 @@
 /* Blocs de gestion des fiches : recherches (deux choix exclusifs par paire, fiche du laboratoire), âge
-   suivant (fiche du QG) et entraînement des recrues (fiche du vestiaire). */
+   suivant (fiche de la citadelle) et entraînement des gardes (fiche de la salle d'armes). */
 import { BATIMENTS, CONSTRUCTIBLES, niveauMaxPourAge, pvAuNiveau } from '../donnees/batiments';
 import { AGE_MAX, ENTRAINEMENT, NOMS_AGES, RECHERCHES, coutEntrainement } from '../donnees/progression';
 import { coutDeRecherche, coutReel } from '../simulation/economie';

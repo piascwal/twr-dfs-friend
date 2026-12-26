@@ -1,6 +1,6 @@
 /* Les kits des héros, tirés du thème de chacun : sa famille (mêlée, distance, soutien), son attaque de base,
-   ses deux capacités et son ultime (niveau 6). Leurs effets sont sur la planche `<perso>-attaques` de la
-   banque, une ligne par attaque dans cet ordre : base, capacité 1, capacité 2, ultime. */
+   ses deux capacités et son ultime (niveau 6). Leurs effets sont décrits
+   dans monde/effets/recettes.ts, dans cet ordre : base, capacité 1, capacité 2, ultime. */
 import { ruee, soin, tir, zone, type Capacite } from './capacites';
 
 /** Mêlée : solide, frappe au contact. Distance : tire de loin, fragile. Soutien : soigne et ralentit. */
@@ -20,7 +20,7 @@ export interface Kit {
 export const KITS: readonly Kit[] = [
   {
     id: 'mat',
-    style: 'Rider du festival',
+    style: 'Chevalier de la glisse',
     famille: 'melee',
     base: 'Coup de planche',
     capacites: [
@@ -53,7 +53,7 @@ export const KITS: readonly Kit[] = [
   },
   {
     id: 'lolo',
-    style: 'Fêtard du Lez',
+    style: 'Tavernier du Lez',
     famille: 'distance',
     base: 'Bouchon tiré',
     capacites: [
@@ -64,7 +64,7 @@ export const KITS: readonly Kit[] = [
   },
   {
     id: 'jbg',
-    style: 'Expert-comptable',
+    style: 'Maître des comptes',
     famille: 'soutien',
     base: 'Agrafe lancée',
     capacites: [
@@ -75,7 +75,7 @@ export const KITS: readonly Kit[] = [
   },
   {
     id: 'jbm',
-    style: 'Cycliste breton',
+    style: 'Champion de Bretagne',
     famille: 'melee',
     base: 'Coup de pompe',
     capacites: [
@@ -86,7 +86,7 @@ export const KITS: readonly Kit[] = [
   },
   {
     id: 'mar-1',
-    style: 'Hockeyeur',
+    style: 'Gardien des glaces',
     famille: 'distance',
     base: 'Palet frappé',
     capacites: [
@@ -97,7 +97,7 @@ export const KITS: readonly Kit[] = [
   },
   {
     id: 'roro',
-    style: 'Joueur de padel',
+    style: 'Maître du padel',
     famille: 'distance',
     base: 'Balle tendue',
     capacites: [
@@ -108,7 +108,7 @@ export const KITS: readonly Kit[] = [
   },
   {
     id: 'roulian',
-    style: "Amoureux de l'Estérel",
+    style: "Gardien de l'Estérel",
     famille: 'soutien',
     base: 'Pomme de pin',
     capacites: [
@@ -119,7 +119,7 @@ export const KITS: readonly Kit[] = [
   },
   {
     id: 'soso',
-    style: 'Reine du shopping',
+    style: 'Reine des parures',
     famille: 'distance',
     base: 'Cintre boomerang',
     capacites: [
@@ -130,7 +130,7 @@ export const KITS: readonly Kit[] = [
   },
   {
     id: 'tom',
-    style: 'Fêtard des festivals',
+    style: 'Tonnerre des festivals',
     famille: 'distance',
     base: 'Gobelet lancé',
     capacites: [
@@ -141,7 +141,7 @@ export const KITS: readonly Kit[] = [
   },
   {
     id: 'clem',
-    style: 'Randonneuse et ses chiens',
+    style: 'Maîtresse de la meute',
     famille: 'melee',
     base: 'Morsure du chien',
     capacites: [
@@ -152,7 +152,7 @@ export const KITS: readonly Kit[] = [
   },
   {
     id: 'elo',
-    style: 'Reine du dance floor',
+    style: 'Étoile de minuit',
     famille: 'melee',
     base: 'Coup de talon',
     capacites: [
@@ -163,7 +163,7 @@ export const KITS: readonly Kit[] = [
   },
   {
     id: 'indianne',
-    style: 'Yogi sereine',
+    style: 'Sage aux mille souffles',
     famille: 'soutien',
     base: 'Orbe de lotus',
     capacites: [

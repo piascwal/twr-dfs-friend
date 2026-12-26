@@ -18,6 +18,17 @@
   animation: glisse 0.18s ease-out;
 }
 
+.fiche > * {
+  flex: none;
+}
+
+/* À la souris, la fiche s'arrête au-dessus du panneau du héros. */
+@media (pointer: fine) and (min-height: 600px) {
+  .fiche {
+    max-height: calc(100dvh - max(60px, var(--u) * 6) - max(128px, var(--u) * 13));
+  }
+}
+
 .fiche.avec-talents {
   width: min(520px, 62vw);
 }
@@ -63,6 +74,10 @@
 
 .fiche .qui.ennemi {
   color: #ff8a7a;
+}
+
+.rappel .ico {
+  margin-right: 0.5em;
 }
 
 .rappel,

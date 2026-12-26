@@ -34,7 +34,7 @@ export type Capacite = CapaciteCommune &
         rayon: number;
         perforant: boolean;
         etourdit: number;
-        /** Image du projectile dans la banque, ou null pour un éclat de couleur. */
+        /** Attaque de héros que montre le projectile, ou null pour un éclat de couleur. */
         image: string | null;
       }
     | { genre: 'zone'; degats: number; rayon: number; etourdit: number; ralentit: number }

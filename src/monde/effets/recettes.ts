@@ -1,24 +1,8 @@
 /* Les effets de chaque héros : ses couleurs, ses motifs, et pour chacune de ses quatre attaques les briques
    assemblées. Quatorze héros, cinquante-six effets différents. */
-import {
-  arcs,
-  choc,
-  colonne,
-  fantomes,
-  foudre,
-  fumees,
-  gerbe,
-  marque,
-  montee,
-  pluie,
-  sillage,
-  surgit,
-  taillades,
-  tourbillon,
-  trace,
-  type Brique,
-  type Theme,
-} from './palette';
+import { arcs, colonne, foudre, fumees, montee, pluie, tourbillon } from './briques-ciel';
+import { fantomes, sillage, surgit, taillades } from './briques-elan';
+import { choc, gerbe, marque, trace, type Brique, type Theme } from './palette';
 
 export interface Recette {
   theme: Theme;

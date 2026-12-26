@@ -231,7 +231,7 @@ export interface Objet {
   bonus: Partial<Bonus>;
 }
 
-/** Objets du héros, dans l'ordre des images de la banque (quartiers/objets-boutique). */
+/** Objets du héros, vendus à la boutique de la citadelle. */
 export const OBJETS: readonly Objet[] = [
   { id: 'baskets', nom: 'Bottes ailées', texte: 'Vitesse +20 %', prix: 50, bonus: { herosVitesse: 0.2 } },
   { id: 'gants', nom: 'Gantelets', texte: 'Dégâts +20 %', prix: 65, bonus: { herosDegats: 0.2 } },

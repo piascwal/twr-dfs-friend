@@ -5,7 +5,6 @@ import { O, REPERES } from './os';
 import type { Sculpture, Teinte } from './sculpture';
 
 export const BRONZE = 0xc99a4b;
-export const ACIER = 0x8d98ab;
 export const NUIT = 0x2b3142;
 
 export interface Alliage {
@@ -14,29 +13,12 @@ export interface Alliage {
   cristal: number;
 }
 
-const { COUDE, POIGNET, GENOU, CHEVILLE } = REPERES;
+const { COUDE, POIGNET } = REPERES;
 const entre = (a: V3, b: V3, t: number): V3 => [
   a[0] + (b[0] - a[0]) * t,
   a[1] + (b[1] - a[1]) * t,
   a[2] + (b[2] - a[2]) * t,
 ];
-
-/** Épaulières à étages ; `taille` 1 : normale, 1.4 : massives. */
-export function epaulieres(s: Sculpture, a: Alliage, taille = 1, cotes: 'deux' | 'gauche' = 'deux'): void {
-  const o = { miroir: cotes === 'deux', matiere: 'metal' as const, rigide: true };
-  const os = O.brasG;
-  const r = 0.125 * taille;
-  s.boule(os, [0.29, 1.47, 0], [r * 1.08, r * 0.82, r * 1.12], a.plaque, {
-    ...o,
-    rot: [0, 0, -0.5],
-  });
-  s.anneau(os, [0.315, 1.425, 0], r * 0.98, 0.019 * taille, a.bord, { ...o, rot: [0, 0, -0.62] });
-  s.boule(os, [0.355, 1.385, 0], [r * 0.82, r * 0.55, r * 0.9], a.plaque, { ...o, rot: [0, 0, -0.8] });
-  s.cristal(os, [0.33, 1.535, 0.035], [0.034 * taille, 0.062 * taille, 0.034 * taille], a.cristal, {
-    miroir: o.miroir,
-    rot: [0, 0, -0.5],
-  });
-}
 
 export function brassards(s: Sculpture, a: Alliage, taille = 1, cotes: 'deux' | 'gauche' = 'deux'): void {
   const o = { miroir: cotes === 'deux', matiere: 'metal' as const, rigide: true };
@@ -45,21 +27,6 @@ export function brassards(s: Sculpture, a: Alliage, taille = 1, cotes: 'deux' | 
   s.membre(O.avantG, haut, bas, 0.09 * taille, 0.066 * taille, a.plaque, o);
   s.membre(O.avantG, haut, entre(haut, bas, 0.05), 0.101 * taille, 0.1 * taille, a.bord, o);
   s.membre(O.avantG, bas, entre(bas, haut, 0.06), 0.076 * taille, 0.076 * taille, a.bord, o);
-}
-
-export function jambieres(s: Sculpture, a: Alliage, taille = 1): void {
-  const o = { miroir: true, matiere: 'metal' as const, rigide: true };
-  s.membre(
-    O.molletG,
-    entre(GENOU, CHEVILLE, 0.22),
-    entre(GENOU, CHEVILLE, 0.95),
-    0.097 * taille,
-    0.078 * taille,
-    a.plaque,
-    o,
-  );
-  s.boule(O.molletG, [GENOU[0], GENOU[1] - 0.005, 0.062], [0.066 * taille, 0.082 * taille, 0.046], a.bord, o);
-  s.boule(O.molletG, [0.168, 0.095, 0.115], [0.082, 0.06, 0.1], a.plaque, o);
 }
 
 export function ceinture(s: Sculpture, a: Alliage, cuir = 0x4a3022): void {
@@ -88,12 +55,6 @@ export function cape(s: Sculpture, teinte: Teinte, bas = 0.45, largeur = 0.26): 
       o,
     );
   }
-}
-
-/** Écharpe autour du cou, avec un pan qui flotte dans le dos. */
-export function echarpe(s: Sculpture, teinte: Teinte, pan = true): void {
-  s.anneau(O.torse, [0, 1.52, 0.005], 0.105, 0.05, teinte, { rot: [0.18, 0, 0], fond: 0.02 });
-  if (pan) s.ruban(O.traine, [[0.09, 1.5, -0.1], [0.13, 1.25, -0.24], [0.12, 0.98, -0.36]], 0.045, 0.06, teinte, { fond: 0.03 }); // prettier-ignore
 }
 
 /** Jupe ou pans de manteau : un évasement autour du bassin. */

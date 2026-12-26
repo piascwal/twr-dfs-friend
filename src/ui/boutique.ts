@@ -1,5 +1,5 @@
-/* Boutique du QG, dans la fiche du QG : les objets à acheter pour le héros (3 au plus), et la revente
-   de ceux qu'il porte pour faire de la place. On n'achète que lorsque le héros est près de son QG. */
+/* Boutique, dans la fiche de la citadelle : les objets à acheter pour le héros (3 au plus), et la revente
+   de ceux qu'il porte pour faire de la place. On n'achète que lorsque le héros est près de sa citadelle. */
 import { OBJETS, OBJETS_MAX } from '../donnees/progression';
 import { BOUTIQUE } from '../donnees/reglages';
 import { herosALaBoutique } from '../simulation/boutique';

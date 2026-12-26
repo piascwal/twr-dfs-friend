@@ -2,19 +2,9 @@
    seule fois, aux couleurs du héros qui l'a déclenché. */
 import type { Eclat, Etat, Vec } from '../../simulation/types';
 import type { Brume } from '../brume';
-import {
-  choc,
-  colonne,
-  fumees,
-  gerbe,
-  marque,
-  montee,
-  surgit,
-  trace,
-  type Brique,
-  type Effets,
-  type Theme,
-} from './palette';
+import { colonne, fumees, montee } from './briques-ciel';
+import { surgit } from './briques-elan';
+import { choc, gerbe, marque, trace, type Brique, type Effets, type Theme } from './palette';
 import { recetteDe } from './recettes';
 
 const cle = (e: Eclat): string =>

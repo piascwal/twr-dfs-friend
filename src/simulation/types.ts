@@ -171,7 +171,7 @@ export interface Projectile {
   /** Traverse les ennemis au lieu de s'arrêter au premier. */
   perforant: boolean;
   etourdit: number;
-  /** Apparence : effet de la banque, ou null pour une boule de couleur. */
+  /** Apparence : attaque d'un héros, ou null pour une boule de couleur. */
   image: string | null;
   couleur: string;
   /** Identifiants déjà touchés (projectiles perforants). */
@@ -205,8 +205,8 @@ export interface Eclat {
   dureeMax: number;
   /** Id du héros que l'effet accompagne (montée de niveau) : il suit ses pas. */
   suit?: number;
-  /** Effet tiré de la planche d'attaques d'un héros : sa ligne (0 base, 1 et 2 capacités, 3 ultime) et la
-      première image jouée (2 pour l'impact d'un projectile). Sans planche, on dessine `genre`. */
+  /** Effet d'une attaque de héros : son rang (0 base, 1 et 2 capacités, 3 ultime) et la
+      première image jouée (2 pour l'impact d'un projectile). Sans attaque, on dessine `genre`. */
   attaque?: { heros: string; ligne: number; de: number };
   /** D'où part une ruée (l'effet laisse une traînée jusqu'à `pos`). */
   depart?: Vec;

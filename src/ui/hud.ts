@@ -74,7 +74,7 @@ export class Hud {
     });
     this.base.addEventListener('click', () => this.agit('retour'));
     this.oeil = boutonIcone('oeil', '', () => o.regarde(null), 'action oeil', 'Revenir sur le héros');
-    const pause = boutonIcone('pause', '', () => this.agit('pause'), 'action pause', 'Pause');
+    const pause = boutonIcone('pause', '', () => this.pause(), 'action pause', 'Pause');
     this.element.append(
       this.ordres.element,
       this.infos.ressources,
@@ -123,8 +123,8 @@ export class Hud {
     const siege = this.o.siege;
     switch (a) {
       case 'pause':
-        this.fiche.ferme();
-        return this.o.pause();
+        // Échap ferme d'abord la fiche ouverte
+        return !this.fiche.element.hidden ? this.fiche.ferme() : this.pause();
       case 'recentre':
         return this.o.regarde(null);
       case 'arrete':
@@ -139,6 +139,11 @@ export class Hud {
         if (qg) this.fiche.bascule({ genre: 'batiment', id: qg.id });
       }
     }
+  }
+
+  private pause(): void {
+    this.fiche.ferme();
+    this.o.pause();
   }
 
   private ouvreHeros(): void {

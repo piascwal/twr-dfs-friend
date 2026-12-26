@@ -1,4 +1,4 @@
-/* Fiche du QG en deux onglets, en tête de fiche : « Âge » (le passage à l'âge suivant, essentiel)
+/* Fiche de la citadelle en deux onglets, en tête de fiche : « Âge » (le passage à l'âge suivant, essentiel)
    et « Boutique » (objets du héros). Une pastille signale un point de niveau à placer. */
 import { herosDe } from '../simulation/etat';
 import type { Etat, Joueur } from '../simulation/types';

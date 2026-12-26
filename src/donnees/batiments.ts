@@ -1,5 +1,5 @@
 /* Les bâtiments d'un quartier : même fonction pour tous les héros, look propre à chacun (images des
-   quartiers dans la banque). Coûts, PV et effets par niveau, et le texte qui décrit l'effet. */
+   modèles 3D). Coûts, PV et effets par niveau, et le texte qui décrit l'effet. */
 import type { Stock, TypeBatiment } from '../simulation/types';
 
 export type TailleBatiment = 'grand' | 'moyen' | 'petit';

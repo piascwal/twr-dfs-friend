@@ -76,7 +76,7 @@ const COLOSSE = debout('colosse', 'colosse', 1.4, 0.042, 30);
 const RODEUR = bete('rodeur', 1.15, 0.036, 30);
 const BRUTE = debout('brute', 'lourd', 1.95, 0.032, 6);
 const TITAN = bete('titan', 2.7, 0.028, 1);
-/** Les trois gardiens géants, dans l'ordre de la simulation (flamant, taureau, cigale). */
+/** Les trois gardiens géants, dans l'ordre de la simulation (phénix, taureau, cigale). */
 const GARDIENS = [aile('phenix', 2.7), bete('taureau', 2.3, 0.028, 1), aile('cigale', 2.4)];
 
 export function modeleUnite(genre: GenreUnite, sorte: number): Modele {

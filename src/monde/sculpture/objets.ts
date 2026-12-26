@@ -1,7 +1,7 @@
 /* Les objets de la carte, sculptés : obélisques à capturer, tanières, coffres, plantes de pouvoir, autel des
    gardiens, emplacements à bâtir, gravats et dalles des ponts. */
 import { BRONZE } from './armures';
-import { CLAIR, OMBRE, PIERRE } from './batiments';
+import { CLAIR, OMBRE, PIERRE } from './maconnerie';
 import type { V3 } from './formes';
 import { O } from './os';
 import { Sculpture } from './sculpture';

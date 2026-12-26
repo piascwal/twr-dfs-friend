@@ -103,16 +103,6 @@ export const ouverture = (front = 1.852, large = 0.118): { c: V3; r: V3; bloc: b
   bloc: true,
 });
 
-/** Calotte de cheveux qui laisse le visage dégagé ; `volume` ajoute de l'épaisseur. */
-export function calotte(s: Sculpture, couleur: number, volume = 0, front = 1.852, large = 0.118): void {
-  const e = 0.013 + volume;
-  s.boule(T, [0, 1.79, -0.022], [0.139 + e, 0.152 + e, 0.158 + e], couleur, {
-    ...poil,
-    fond: 0.008,
-    sans: ouverture(front, large),
-  });
-}
-
 export interface Meche {
   points: readonly V3[];
   /** Épaisseur à la racine et à la pointe. */
