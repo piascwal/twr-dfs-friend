@@ -92,7 +92,7 @@
 }
 
 .enseigne b {
-  font: 900 max(52px, calc(var(--u) * 10)) / 0.95 var(--titres);
+  font: 900 max(48px, calc(var(--u) * 8.4)) / 0.95 var(--titres);
   background: linear-gradient(180deg, #fff6d8, #e3b45c 55%, #a8702a);
   background-clip: text;
   -webkit-text-fill-color: transparent;

@@ -87,3 +87,10 @@ input[type='range'] {
   background: #18233b center / cover;
   border: 1px solid var(--filet);
 }
+
+/* Le bouton Retour reste sous la main pendant qu'on fait défiler les commandes. */
+.ecran .panneau > .btn:last-child {
+  position: sticky;
+  bottom: 0;
+  flex: none;
+}
