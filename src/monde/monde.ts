@@ -136,7 +136,7 @@ export class Monde {
     this.statues(etat);
     this.troupe.tour(etat, this.temps, dt, (id, pos, camp) => this.voit(etat, id, pos, camp));
     this.suitHeros(moi, dt);
-    this.base.tour(etat, this.siege, this.brume, this.temps);
+    this.base.tour(etat, this.siege, this.brume, this.camera, this.temps);
     this.tirs.tour(etat, this.brume, this.effets, dt);
     this.secoue(etat, moi, this.eclats.tour(etat, this.brume, this.effets, this.camera.centre));
     const cible = moi?.cible == null ? undefined : (this.troupe.posDe(moi.cible) ?? cibleDe(etat, moi.cible));

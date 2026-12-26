@@ -17,6 +17,7 @@ import { CASE, TAILLE_CARTE } from '../donnees/reglages';
 import { bruit } from '../simulation/alea';
 import { HERBES } from '../simulation/lieux';
 import { CASES, SOL, solEn, TERRAIN } from '../simulation/terrain';
+import { sansArbre } from './decor';
 import { habille } from './materiaux';
 import { hauteurSol, MARGE, onde } from './relief';
 import type { PieceModele, RessourcesMonde } from './ressources';
@@ -88,6 +89,31 @@ function plante(
   });
 }
 
+/** Roseaux et grandes feuilles au bord de l'eau. */
+function rive(cx: number, cy: number, plants: Plant[], densite: number): void {
+  const i = cy * CASES + cx;
+  const mouille = [-1, 1, -CASES, CASES].some(
+    (d) => TERRAIN[i + d] === SOL.eau || TERRAIN[i + d] === SOL.mare,
+  );
+  if (!mouille) return;
+  const place = (k: number): [number, number] => [
+    (cx + bruit(i, k, 78)) * CASE,
+    (cy + bruit(i, k, 79)) * CASE,
+  ];
+  for (let k = 0; k < Math.round(5 * densite); k++)
+    plante(plants, 'Grass_Wispy_Tall', ...place(k), i * 3 + k, 1.05, 0x8fa860);
+  if (bruit(cx, cy, 80) > 0.6) plante(plants, 'Plant_1_Big', ...place(9), i, 0.5, 0xb4dca0);
+}
+
+/** Tapis de fleurs dans les prés, d'une seule espèce par endroit. */
+function tapis(cx: number, cy: number, plants: Plant[], densite: number): void {
+  const i = cy * CASES + cx;
+  if (onde(cx * CASE, cy * CASE, 8, 81) < 0.7) return;
+  const modele = onde(cx * CASE, cy * CASE, 20, 82) > 0.5 ? 'Flower_3_Group' : 'Flower_4_Group';
+  for (let k = 0; k < Math.round(3 * densite); k++)
+    plante(plants, modele, (cx + bruit(i, k, 83)) * CASE, (cy + bruit(i, k, 84)) * CASE, i * 5 + k, 0.4);
+}
+
 /** Une case d'herbe : touffes, fleurs, fougères et petits rochers, selon l'endroit. */
 function garnit(cx: number, cy: number, plants: Plant[], densite: number): void {
   const i = cy * CASES + cx;
@@ -125,11 +151,15 @@ export function placePlants(densite: number): Plant[] {
       const x = (cx + 0.5) * CASE;
       const y = (cy + 0.5) * CASE;
       const i = cy * CASES + cx;
-      if (s === SOL.arbre) arbre(x, y, i, plants);
+      if (s === SOL.arbre && !sansArbre(i)) arbre(x, y, i, plants);
       if (s === SOL.roche && bruit(cx, cy, 64) > 0.62)
         plante(plants, un(ROCHERS, bruit(cx, cy, 65)), x, y, i, 0.95, 0xa9b0bf);
       if (s === SOL.roche && bruit(cx, cy, 66) > 0.72) arbre(x, y, i + 20000, plants);
-      if (s === SOL.herbe || s === SOL.fleurs) garnit(cx, cy, plants, densite);
+      if (s !== SOL.herbe && s !== SOL.fleurs && s !== SOL.marais) continue;
+      rive(cx, cy, plants, densite);
+      if (s === SOL.marais) continue;
+      garnit(cx, cy, plants, densite);
+      tapis(cx, cy, plants, densite);
     }
   // hautes herbes où les héros se cachent
   for (const [n, h] of HERBES.entries())

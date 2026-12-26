@@ -47,7 +47,7 @@
   translate: -50% 0;
   min-width: 1.9em;
   padding: 0 0.4em;
-  font: 900 max(15px, calc(var(--u) * 1.7)) / 1.45 var(--titres);
+  font: 700 max(15px, calc(var(--u) * 1.7)) / 1.45 var(--titres);
   color: var(--or-clair);
   background: #0f172a;
   border: 1.5px solid var(--or);
@@ -58,7 +58,7 @@
   inset: 0;
   display: grid;
   place-items: center;
-  font: 900 calc(var(--cote) * 0.42) var(--titres);
+  font: 700 calc(var(--cote) * 0.42) var(--titres);
   text-shadow: 0 2px 8px #000;
 }
 

@@ -1,8 +1,7 @@
 /* Point d'entrée : prépare le moteur 3D et les polices, puis ouvre l'écran titre. */
 import '@fontsource/barlow-condensed/latin-500.css';
 import '@fontsource/barlow-condensed/latin-700.css';
-import '@fontsource/cinzel/latin-700.css';
-import '@fontsource/cinzel/latin-900.css';
+import '@fontsource/skranji/latin-700.css';
 import { App } from './jeu/app';
 import { Moteur } from './monde/moteur';
 import { affiche, el } from './ui/dom';

@@ -1,14 +1,14 @@
 /* Le décor vivant de la partie : bâtiments qui sortent de terre, s'effondrent et clignotent quand on les
-   frappe, emplacements libres, tanières, obélisques, coffres, plantes et autels, ponts de pierre. */
+   frappe, emplacements libres, tanières, obélisques, coffres, plantes et autels, petit patrimoine. */
 import { cabaneCamp, positionsEmplacements } from '../simulation/carte';
 import { batimentSur } from '../simulation/etat';
 import { SCENES_MASCOTTE } from '../simulation/lieux';
-import { CASES, SOL, TERRAIN } from '../simulation/terrain';
-import { CASE } from '../donnees/reglages';
 import type { Batiment, Etat, Siege, Vec } from '../simulation/types';
 import { ALLURES, Figurants, sculptureDe } from './acteurs/figurants';
 import type { Coup } from './acteurs/troupe';
 import type { Brume } from './brume';
+import type { CameraJeu } from './camera';
+import { ornements } from './decor';
 import { hauteurSol } from './relief';
 
 /** Secondes pour qu'un bâtiment neuf sorte de terre, et durée de l'éclair d'un coup. */
@@ -24,11 +24,6 @@ interface Suivi {
   touche: number;
 }
 
-const ponts: Vec[] = [];
-for (let i = 0; i < CASES * CASES; i++)
-  if (TERRAIN[i] === SOL.pont)
-    ponts.push({ x: ((i % CASES) + 0.5) * CASE, y: (Math.floor(i / CASES) + 0.5) * CASE });
-
 const PLANTES = { soin: 'floraison', phare: 'phare', petard: 'epineux' } as const;
 
 export class Base {
@@ -40,7 +35,7 @@ export class Base {
   /** `cap` : direction qui fait face au joueur local, pour que portes et foyers se voient. */
   constructor(private readonly cap: number) {}
 
-  tour(etat: Etat, siege: Siege, brume: Brume, temps: number): void {
+  tour(etat: Etat, siege: Siege, brume: Brume, camera: CameraJeu, temps: number): void {
     const f = this.figurants;
     this.coups.length = 0;
     f.commence();
@@ -48,7 +43,7 @@ export class Base {
     this.tombes(etat, brume, temps);
     this.emplacements(etat, brume, temps);
     this.lieux(etat, brume, temps);
-    for (const p of ponts) f.montre('dalle', p, 0, 0, { camp: null });
+    for (const o of ornements()) if (camera.visible(o.pos, 5)) f.montre(o.id, o.pos, o.hauteur, temps, o);
     f.finit();
   }
 

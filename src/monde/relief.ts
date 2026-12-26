@@ -58,14 +58,16 @@ function floute(g: Float32Array, r: number): Float32Array {
 /** Abscisse (ou ordonnée) sur la carte d'un point de la grille. */
 export const coord = (i: number): number => i * MAILLE - MARGE;
 
-function masque(test: (sol: number) => boolean, dehors: number): Float32Array {
+function masque(test: (sol: number, p: Vec) => boolean, dehors: number): Float32Array {
   const g = new Float32Array(POINTS * POINTS);
   for (let j = 0; j < POINTS; j++)
     for (let i = 0; i < POINTS; i++) {
       const cx = Math.floor(coord(i) / CASE);
       const cy = Math.floor(coord(j) / CASE);
       const dans = cx >= 0 && cy >= 0 && cx < CASES && cy < CASES;
-      g[j * POINTS + i] = dans ? Number(test(TERRAIN[cy * CASES + cx] ?? 0)) : dehors;
+      g[j * POINTS + i] = dans
+        ? Number(test(TERRAIN[cy * CASES + cx] ?? 0, { x: coord(i), y: coord(j) }))
+        : dehors;
     }
   return g;
 }
@@ -109,7 +111,7 @@ export function calculeRelief(): Relief {
     2,
   );
   const eau = floute(
-    masque((s) => s === SOL.eau || s === SOL.mare || s === SOL.pont, 0),
+    masque((s, p) => s === SOL.eau || s === SOL.mare || (s === SOL.pont && distance(p, CENTRE) > 16), 0),
     2,
   );
   const bois = floute(

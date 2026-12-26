@@ -225,7 +225,7 @@
 
 .exploit b {
   display: block;
-  font: 900 max(32px, calc(var(--u) * 5)) / 1.05 var(--titres);
+  font: 700 max(32px, calc(var(--u) * 5)) / 1.05 var(--titres);
   background: linear-gradient(180deg, #fff6d8, #e3b45c 55%, #a8702a);
   background-clip: text;
   -webkit-text-fill-color: transparent;

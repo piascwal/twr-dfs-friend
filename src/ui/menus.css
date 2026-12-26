@@ -17,7 +17,7 @@
 }
 
 .titre {
-  font: 900 max(34px, calc(var(--u) * 6)) / 1 var(--titres);
+  font: 700 max(34px, calc(var(--u) * 6)) / 1 var(--titres);
   letter-spacing: 0.04em;
   color: var(--or-clair);
   background: linear-gradient(180deg, #fff6d8, #e3b45c 55%, #a8702a);
@@ -92,7 +92,7 @@
 }
 
 .enseigne b {
-  font: 900 max(48px, calc(var(--u) * 8.4)) / 0.95 var(--titres);
+  font: 700 max(48px, calc(var(--u) * 8.4)) / 0.95 var(--titres);
   background: linear-gradient(180deg, #fff6d8, #e3b45c 55%, #a8702a);
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -157,7 +157,7 @@
 }
 
 .detail-heros h2 {
-  font: 900 max(26px, calc(var(--u) * 4)) / 1 var(--titres);
+  font: 700 max(26px, calc(var(--u) * 4)) / 1 var(--titres);
   color: var(--or-clair);
 }
 
@@ -275,7 +275,7 @@
 
 .affiche-heros b {
   margin-top: 0.4em;
-  font: 900 max(18px, calc(var(--u) * 2.4)) var(--titres);
+  font: 700 max(18px, calc(var(--u) * 2.4)) var(--titres);
 }
 
 .affiche-heros small,

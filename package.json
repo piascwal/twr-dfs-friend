@@ -1,6 +1,6 @@
 {
   "name": "twr-dfs-friend",
-  "version": "0.25.0",
+  "version": "0.26.0",
   "private": true,
   "type": "module",
   "description": "Tower Defense Friends : bataille de héros en 3D, trois avenues et une citadelle à défendre, en solo ou en Wi-Fi.",
@@ -33,7 +33,7 @@
   },
   "dependencies": {
     "@fontsource/barlow-condensed": "^6.0.0",
-    "@fontsource/cinzel": "^6.0.0",
+    "@fontsource/skranji": "^6.0.0",
     "@piascwal/lan-kit": "github:piascwal/lan-kit#v0.2.1",
     "three": "^0.188.0"
   }
