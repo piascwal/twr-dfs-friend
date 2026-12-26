@@ -12,12 +12,12 @@ import {
 } from './batiments';
 import { lolo, marin, roro, roulie, soso, tom } from './heros-distance';
 import { bubu, clem, elo, jbm, mat } from './heros-melee';
+import * as decor from './decor';
 import { indianne, jbg, roulian } from './heros-soutien';
 import { brute, cigale, phenix, rodeur, taureau, titan } from './monstres';
 import {
   autel,
   coffre,
-  dalle,
   emplacement,
   epineux,
   floraison,
@@ -78,7 +78,7 @@ export const SCULPTURES: Record<string, () => Sculpture> = {
   autel,
   emplacement,
   gravats,
-  dalle,
+  ...decor,
   pic,
   roc,
 };

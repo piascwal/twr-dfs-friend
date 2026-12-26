@@ -1,4 +1,4 @@
-/* Les fondations de l'interface : nuit et or, titres gravés (Cinzel), texte serré (Barlow Condensed),
+/* Les fondations de l'interface : nuit et or, titres taillés à la hache (Skranji), texte serré (Barlow Condensed),
    boutons aux coins coupés. Plein écran sans défilement, gestes du navigateur bloqués. */
 :root {
   --nuit: #0a0f1c;
@@ -13,7 +13,7 @@
   --panneau: linear-gradient(180deg, rgba(26, 38, 64, 0.94), rgba(10, 15, 28, 0.95));
   --filet: rgba(210, 168, 90, 0.55);
   --u: min(1vw, 1.8vh);
-  --titres: 'Cinzel', 'Trajan Pro', Georgia, serif;
+  --titres: 'Skranji', 'Trebuchet MS', sans-serif;
   --coin: 10px;
   --biseau: polygon(
     var(--coin) 0,
@@ -254,7 +254,7 @@ button:focus-visible {
   justify-content: center;
   gap: 16px;
   background: var(--nuit);
-  font: 900 24px var(--titres);
+  font: 700 24px var(--titres);
 }
 
 #tourne svg {

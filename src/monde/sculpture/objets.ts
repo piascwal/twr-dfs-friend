@@ -1,5 +1,5 @@
 /* Les objets de la carte, sculptés : obélisques à capturer, tanières, coffres, plantes de pouvoir, autel des
-   gardiens, emplacements à bâtir, gravats et dalles des ponts. */
+   gardiens, emplacements à bâtir et gravats. */
 import { BRONZE } from './armures';
 import { CLAIR, OMBRE, PIERRE } from './maconnerie';
 import type { V3 } from './formes';
@@ -186,14 +186,6 @@ export function gravats(): Sculpture {
     });
   }
   s.membre(C, [-0.5, 0.3, 0.2], [0.75, 1.15, -0.2], 0.09, 0.08, 0x4a3022, ROC);
-  return s;
-}
-
-/** Une dalle de pont, large comme une case. */
-export function dalle(): Sculpture {
-  const s = new Sculpture();
-  s.bloc(C, [0, -0.16, 0], [1.12, 0.14, 1.12], 0.07, CLAIR, ROC);
-  s.bloc(C, [0, -0.8, 0], [0.5, 0.7, 0.5], 0.1, OMBRE, ROC);
   return s;
 }
 

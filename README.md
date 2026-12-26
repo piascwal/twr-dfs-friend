@@ -79,4 +79,4 @@ La version (`package.json`) et le commit sont affichés sur l'écran titre et da
 ## Crédits
 
 Icônes : [game-icons.net](https://game-icons.net) (Lorc, Delapouite et contributeurs, CC BY 3.0), dans
-`src/ui/icones-jeu.ts`. Matières : Poly Haven (CC0). Végétation : Quaternius (CC0). Polices : Cinzel et Barlow Condensed (OFL).
+`src/ui/icones-jeu.ts`. Matières : Poly Haven (CC0). Végétation : Quaternius (CC0). Polices : Skranji et Barlow Condensed (OFL).

@@ -7,6 +7,7 @@ import type { Motif } from './effets/atlas';
 import type { Effets } from './effets/palette';
 import type { Brume } from './brume';
 import type { CameraJeu } from './camera';
+import { feux } from './decor';
 import { hauteurMarche } from './relief';
 
 const PLANTES: Record<SortePlante, { motif: Motif; couleur: number }> = {
@@ -50,6 +51,12 @@ export function ambiance(etat: Etat, brume: Brume, e: Effets, cam: CameraJeu, dt
       0.4 + random() * 2.5,
       0.12,
     );
+  for (const f of feux()) {
+    if (!vu(f.pos)) continue;
+    const z = f.id === 'vasque' ? 1.9 : 0.5;
+    if (parfois(7)) monte(f.pos, 'flamme', 0xff9a35, 0.22, z, 0.55);
+    if (parfois(3)) monte(f.pos, 'etincelle', 0xffc46a, 0.3, z + 0.3, 0.14);
+  }
   for (const c of etat.coffres) if (vu(c.pos) && parfois(9)) monte(c.pos, 'etoile', 0xffd257, 0.9, 0.4, 0.3);
   for (const p of etat.plantes)
     if (p.repousse <= 0 && vu(p.pos) && parfois(5))

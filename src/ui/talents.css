@@ -5,7 +5,7 @@
 
 .titre-talent .ruban {
   display: block;
-  font: 900 1.2em var(--titres);
+  font: 700 1.2em var(--titres);
   color: var(--or-clair);
 }
 
