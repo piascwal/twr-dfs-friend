@@ -159,14 +159,37 @@ function ligneLibre(liste: readonly Obstacle[], de: Vec, a: Vec): boolean {
   return libre(liste, de, a);
 }
 
+/** Jusqu'où (en cases) on cherche la sortie d'un obstacle : plus que le rayon de la citadelle. */
+const RAYON_SORTIE = 4;
+
+/** Case libre la plus proche d'un point pris dans un obstacle, en s'éloignant de son centre. */
+function sortie(liste: readonly Obstacle[], de: Vec, passe: Passage): number | null {
+  const depart = caseDe(de);
+  let mieux: number | null = null;
+  let ecart = Infinity;
+  for (let dy = -RAYON_SORTIE; dy <= RAYON_SORTIE; dy++)
+    for (let dx = -RAYON_SORTIE; dx <= RAYON_SORTIE; dx++) {
+      const x = (depart % CASES) + dx;
+      const y = Math.floor(depart / CASES) + dy;
+      if (x < 0 || y < 0 || x >= CASES || y >= CASES || !passe(y * CASES + x)) continue;
+      const c = centreDe(y * CASES + x);
+      const d = distance(c, de);
+      if (d >= ecart || !libre(liste, de, c)) continue;
+      [mieux, ecart] = [y * CASES + x, d];
+    }
+  return mieux;
+}
+
 /** Points de passage de `de` jusqu'à `vers` (ou au plus près), en lignes droites entre les obstacles. */
 export function trouveChemin(liste: readonly Obstacle[], de: Vec, vers: Vec): Vec[] {
   if (ligneLibre(liste, de, vers)) return [{ ...vers }];
   const occupees = casesOccupees(liste);
-  const depart = caseDe(de);
   const arrivee = caseDe(vers);
   const passe: Passage = (i) => marchable(i) && !occupees[i];
-  const cases = casesDuChemin(depart, arrivee, passe);
+  // au pied d'un mur ou sous un bâtiment qui vient de sortir de terre : on commence par s'en dégager
+  const dehors = passe(caseDe(de)) ? null : sortie(liste, de, passe);
+  const cases = casesDuChemin(dehors ?? caseDe(de), arrivee, passe);
+  if (dehors !== null) cases.unshift(dehors);
   const points = cases.map(centreDe);
   if (cases.at(-1) === arrivee && libre(liste, points.at(-1) ?? de, vers)) points[points.length - 1] = vers;
   const lignes: Vec[] = [];

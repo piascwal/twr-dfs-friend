@@ -65,6 +65,24 @@ describe('déplacement au clic', () => {
   });
 });
 
+describe('au pied des bâtiments', () => {
+  it('un héros collé à un mur, ou pris sous un chantier, repart toujours', () => {
+    const etat = partie();
+    const h = etat.heros[0]!;
+    const siens = etat.batiments.filter((b) => b.siege === 0 && (b.type === 'qg' || b.pos.y < 30));
+    for (const b of siens)
+      for (let a = 0; a < 6; a += 0.75)
+        for (const r of [0.6, 1.4, 2.6]) {
+          const de = { x: b.pos.x + Math.cos(a) * r, y: b.pos.y + Math.sin(a) * r };
+          h.pos = { ...de };
+          h.chemin = [];
+          h.direction = { x: 0, y: 0 };
+          attends(etat, 0.8, [{ type: 'va', siege: 0, x: b.pos.x + 9, y: b.pos.y + 4 }]);
+          expect(Math.hypot(h.pos.x - de.x, h.pos.y - de.y), `${b.type} ${a} ${r}`).toBeGreaterThan(1);
+        }
+  });
+});
+
 describe('construire à la base', () => {
   it('refusé loin de la base ou à terre, accepté une fois rentré', () => {
     const etat = partie();

@@ -120,19 +120,19 @@
   padding-top: 6px;
 }
 
-.equipe {
+.equipes .equipe {
   position: relative;
   width: max(36px, calc(var(--u) * 3.5));
 }
 
-.equipe .visage {
+.equipes .equipe .visage {
   display: grid;
   place-items: center;
   aspect-ratio: 1;
   border: 2px solid var(--camp);
 }
 
-.equipe b {
+.equipes .equipe b {
   position: absolute;
   left: -3px;
   top: -3px;
@@ -142,25 +142,25 @@
   color: var(--or-clair);
 }
 
-.equipe u {
+.equipes .equipe u {
   display: block;
   height: 5px;
   margin-top: 2px;
   background: rgba(5, 8, 16, 0.85);
 }
 
-.equipe u i {
+.equipes .equipe u i {
   display: block;
   height: 100%;
   background: var(--camp);
 }
 
-.equipe.tombe .visage,
-.equipe.eliminee {
+.equipes .equipe.tombe .visage,
+.equipes .equipe.eliminee {
   filter: grayscale(1) brightness(0.55);
 }
 
-.equipe em {
+.equipes .equipe em {
   font-style: normal;
   font-weight: 700;
   font-size: 1.3em;
