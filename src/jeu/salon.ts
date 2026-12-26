@@ -7,6 +7,7 @@ import { LienHote, Recherche } from '../reseau/invite';
 import { JOUEURS_MAX, type PlaceSalon } from '../reseau/protocole';
 import { affiche, bouton, boutonIcone, el } from '../ui/dom';
 import { icone } from '../ui/icones';
+import { portraitDe } from '../ui/vitrine';
 import type { App } from './app';
 
 /** Ce qu'il faut fermer si le joueur revient au titre (recherche ou partie hébergée en cours). */
@@ -35,14 +36,13 @@ function cadreSalon(app: App, titre: string, ...contenu: HTMLElement[]): HTMLEle
   );
 }
 
-function listePlaces(app: App, places: PlaceSalon[]): HTMLElement {
+function listePlaces(places: PlaceSalon[]): HTMLElement {
   return el(
     'div',
     { class: 'rangee' },
     ...places.map((p) => {
-      const portrait = app.portraits.de(p.heros);
       const carte = el('div', { class: 'carte-heros' }, el('span', {}, p.ia ? `${p.nom} (IA)` : p.nom));
-      if (portrait) carte.style.backgroundImage = `url("${portrait}")`;
+      carte.style.backgroundImage = `url("${portraitDe(p.heros)}")`;
       carte.title = `v${p.version}`;
       return carte;
     }),
@@ -94,7 +94,7 @@ async function heberge(app: App, heros: string): Promise<void> {
       cadreSalon(
         app,
         `${places.length} / ${JOUEURS_MAX}`,
-        listePlaces(app, places),
+        listePlaces(places),
         boutonsHote(app, hote, iaSuivante),
       ),
     );
@@ -123,7 +123,7 @@ async function rejoins(app: App, recherche: Recherche, id: string, heros: string
         cadreSalon(
           app,
           annonce.nom,
-          listePlaces(app, places),
+          listePlaces(places),
           el('div', { class: 'attente' }, 'En attente de l’hôte…'),
         ),
       );

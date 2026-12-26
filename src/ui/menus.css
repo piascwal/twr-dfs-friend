@@ -1,4 +1,4 @@
-/* Accueil, choix du héros, chargement, pause, fin et réglages, par-dessus la vitrine en 3D. */
+/* Accueil, choix du héros, chargement, pause, fin et réglages, par-dessus la vitrine. */
 .ecran {
   position: absolute;
   z-index: 10;

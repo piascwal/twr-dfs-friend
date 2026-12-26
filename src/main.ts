@@ -1,4 +1,4 @@
-/* Point d'entrée : prépare le moteur 3D et les polices, puis ouvre l'écran titre. */
+/* Point d'entrée : prépare le moteur d'image et les polices, puis ouvre l'écran titre. */
 import '@fontsource/barlow-condensed/latin-500.css';
 import '@fontsource/barlow-condensed/latin-700.css';
 import '@fontsource/skranji/latin-700.css';
@@ -20,7 +20,7 @@ function demarre(): void {
     moteur = new Moteur(toile('jeu'));
   } catch {
     affiche(
-      el('div', { class: 'ecran' }, el('p', {}, 'Ce navigateur n’a pas la 3D (WebGL 2) qu’il faut au jeu.')),
+      el('div', { class: 'ecran' }, el('p', {}, 'Ce navigateur n’a pas le WebGL 2 qu’il faut au jeu.')),
     );
     return;
   }

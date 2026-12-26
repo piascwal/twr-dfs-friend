@@ -2,10 +2,10 @@
    héros (un trait tous les 100 PV, niveau à gauche), avec une traînée claire quand la vie baisse. */
 import { COULEURS } from '../../donnees/equipes';
 import type { Batiment, Etat, Heros, Siege, Unite, Vec } from '../../simulation/types';
-import { ALLURES } from '../acteurs/figurants';
-import { sommetModele, modeleHeros, modeleUnite } from '../acteurs/modeles';
 import type { Monde } from '../monde';
+import { sommet, TAILLE_HEROS, tailleUnite } from '../personnages/gabarits';
 import { hauteurMarche, hauteurSol } from '../relief';
+import { ALLURES } from '../vignettes';
 
 type C = CanvasRenderingContext2D;
 const NEUTRE = '#d9a24a';
@@ -28,8 +28,7 @@ export class Barres {
     if (this.trainees.size > 300) this.trainees.clear();
     for (const b of etat.batiments)
       if (b.siege === this.siege || m.brume.estVisible(b.pos)) this.batiment(c, b, dt);
-    for (const u of etat.unites)
-      if (u.camp === this.siege || m.brume.estVisible(u.pos)) this.unite(c, u, etat, dt);
+    for (const u of etat.unites) if (u.camp === this.siege || m.brume.estVisible(u.pos)) this.unite(c, u, dt);
     for (const h of etat.heros) if (h.reapparition <= 0 && m.seVoit(etat, h)) this.heros(c, h, dt);
   }
 
@@ -74,11 +73,11 @@ export class Barres {
     this.jauge(c, e.x - l / 2, e.y, l, b.type === 'qg' ? 8 : 6, b.id, b.pv / b.pvMax, COULEURS[b.siege], dt);
   }
 
-  private unite(c: C, u: Unite, etat: Etat, dt: number): void {
+  private unite(c: C, u: Unite, dt: number): void {
     const p = this.monde.troupe.posDe(u.id) ?? u.pos;
     const grand = u.genre === 'boss' || u.genre === 'mascotte' || u.genre === 'chef';
     if ((u.pv >= u.pvMax && u.camp < 0 && !grand) || !this.monde.camera.visible(p, 2)) return;
-    const e = this.ecran(p, sommetModele(modeleUnite(u.genre, etat.mascotte.sorte)), hauteurMarche(p.x, p.y));
+    const e = this.ecran(p, sommet(tailleUnite(u.genre)), hauteurMarche(p.x, p.y));
     const l = this.monde.camera.echelle * (grand ? 2.8 : 1);
     this.jauge(
       c,
@@ -96,7 +95,7 @@ export class Barres {
   private heros(c: C, h: Heros, dt: number): void {
     const p = this.monde.troupe.posDe(h.id) ?? h.pos;
     if (!this.monde.camera.visible(p, 3)) return;
-    const e = this.ecran(p, sommetModele(modeleHeros(h.perso)) + 0.35, hauteurMarche(p.x, p.y));
+    const e = this.ecran(p, sommet(TAILLE_HEROS) + 0.2, hauteurMarche(p.x, p.y));
     const l = Math.max(74, Math.min(128, this.monde.camera.echelle * 3));
     const haut = Math.max(8, l * 0.1);
     const x = e.x - l / 2 + haut;

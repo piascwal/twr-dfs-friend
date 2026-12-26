@@ -1,20 +1,15 @@
-/* Ce que les capacités font surgir en vrai volume : cristaux, rochers et créatures fantômes. */
-import { Color, Group } from 'three';
-import { quadrupede } from '../acteurs/betes';
-import { Pose } from '../acteurs/pose';
-import { Foule } from '../foule';
+/* Ce que les capacités font surgir : cristaux et rochers peints d'avance, et créatures fantômes prises aux
+   planches des monstres. */
+import { Color, SRGBColorSpace } from 'three';
+import type { Vec } from '../../simulation/types';
+import { PEINTURES, type Figures } from '../personnages/figures';
+import type { Animation } from '../personnages/planches';
 import { hauteurMarche } from '../relief';
-import { sculpte } from '../sculpture/atelier';
-import { DEBOUT, QUADRUPEDE } from '../sculpture/os';
 
-const MODELES = {
-  pic: { pas: 0.045, max: 60 },
-  roc: { pas: 0.06, max: 40 },
-  rodeur: { pas: 0.036, max: 10 },
-  taureau: { pas: 0.028, max: 4 },
-  titan: { pas: 0.028, max: 4 },
-} as const;
-export type ModeleSolide = keyof typeof MODELES;
+export type ModeleSolide = 'pic' | 'roc' | 'rodeur' | 'taureau' | 'titan';
+
+/** Taille debout de chaque créature (mètres d'écran, pour une taille de 1). */
+const CREATURES: Partial<Record<ModeleSolide, number>> = { rodeur: 1.5, taureau: 1.7, titan: 1.7 };
 
 export interface Solide {
   modele: ModeleSolide;
@@ -30,74 +25,51 @@ export interface Solide {
 }
 
 export class Solides {
-  readonly groupe = new Group();
-  private readonly foules = new Map<ModeleSolide, Foule>();
-  private readonly demandes = new Set<ModeleSolide>();
+  private figures: Figures | null = null;
+  private images: Partial<Record<ModeleSolide, Animation>> = {};
+  private droite: Vec = { x: 1, y: 0 };
   private liste: (Solide & { age: number })[] = [];
-  private readonly pose = new Pose();
-  private readonly couleur = new Color();
 
-  /** Prépare les modèles d'avance, pour que la première capacité soit déjà belle. */
-  prepare(noms: readonly ModeleSolide[]): Promise<void[]> {
-    return Promise.all(noms.map((n) => this.charge(n)));
-  }
-
-  private async charge(nom: ModeleSolide): Promise<void> {
-    if (this.demandes.has(nom)) return;
-    this.demandes.add(nom);
-    const { pas, max } = MODELES[nom];
-    const f = new Foule(await sculpte(nom, pas), max);
-    this.foules.set(nom, f);
-    this.groupe.add(f.mesh);
+  /** Donne de quoi dessiner ; sans cela, les effets se passent de volumes (menus). */
+  branche(figures: Figures, images: Partial<Record<ModeleSolide, Animation>>, droite: Vec): void {
+    this.figures = figures;
+    this.images = images;
+    this.droite = droite;
   }
 
   ajoute(s: Solide): void {
-    void this.charge(s.modele);
-    this.liste.push({ ...s, age: -s.delai });
+    if (this.figures) this.liste.push({ ...s, age: -s.delai });
   }
 
   tour(dt: number): void {
-    for (const f of this.foules.values()) f.commence();
     for (const s of this.liste) {
       s.age += dt;
-      const f = this.foules.get(s.modele);
-      if (f && s.age > 0) this.dessine(f, s, s.age / s.duree);
+      if (s.age > 0 && s.age < s.duree) this.dessine(s, s.age / s.duree);
     }
     this.liste = this.liste.filter((s) => s.age < s.duree);
-    for (const f of this.foules.values()) f.finit();
   }
 
-  private dessine(f: Foule, s: Solide & { age: number }, t: number): void {
-    const p = this.pose;
-    p.efface();
-    const vivant = s.modele !== 'pic' && s.modele !== 'roc';
-    const pousse = Math.min(1, t * 7);
+  private dessine(s: Solide & { age: number }, t: number): void {
+    const anim = this.images[s.modele];
+    if (!anim) return;
+    const debout = CREATURES[s.modele];
+    const c = new Color(s.couleur).getRGB(new Color(), SRGBColorSpace);
+    const [vx, vy] = [Math.sin(s.cap), Math.cos(s.cap)];
+    const loin = debout ? (s.avance ?? 0) * t : 0;
+    const [x, y] = [s.x + vx * loin, s.y + vy * loin];
     const rebond = 1 + Math.sin(Math.min(1, t * 5) * Math.PI) * 0.16;
-    let [x, y] = [s.x, s.y];
-    let z = 0;
-    if (vivant) {
-      quadrupede(p, {
-        marche: s.avance ? 1 : 0,
-        phase: s.age * 15,
-        temps: s.age,
-        attaque: s.avance ? -1 : t,
-        chute: -1,
-      });
-      x += Math.sin(s.cap) * (s.avance ?? 0) * t;
-      y += Math.cos(s.cap) * (s.avance ?? 0) * t;
-    } else z = (pousse - 1) * 1.6 * s.taille - Math.max(0, t - 0.75) * 5 * s.taille;
-    p.calcule(
-      vivant ? QUADRUPEDE : DEBOUT,
+    const surgi = (Math.min(1, t * 7) - 1) * 1.6 * s.taille - Math.max(0, t - 0.75) * 5 * s.taille;
+    this.figures?.montre(anim, {
       x,
-      hauteurMarche(x, y) + z,
       y,
-      s.cap,
-      s.taille * (vivant ? 1 : rebond),
-    );
-    f.ajoute(p.matrices, {
-      couleur: this.couleur.set(s.couleur),
-      eclair: vivant ? 0.08 : Math.max(0, 0.5 - t * 2),
-      opacite: vivant ? Math.min(0.75, (1 - t) * 1.5) : 1,
+      z: hauteurMarche(x, y) + (debout ? 0 : surgi),
+      taille: s.taille * (debout ?? rebond),
+      image: Math.floor(s.age * anim.fps) % anim.images,
+      gauche: vx * this.droite.x + vy * this.droite.y < 0,
+      teinte: [0.25 + c.r * 0.75, 0.25 + c.g * 0.75, 0.25 + c.b * 0.75],
+      peinture: PEINTURES.tout,
+      eclair: debout ? 0.15 : Math.max(0, 0.5 - t * 2),
+      opacite: debout ? Math.min(0.75, (1 - t) * 1.5) : 1,
     });
   }
 }

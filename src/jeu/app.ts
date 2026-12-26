@@ -2,15 +2,11 @@
 import { LISTE_HEROS } from '../donnees/heros';
 import { DIFFICULTES, DIFFICULTE_NORMALE } from '../donnees/reglages';
 import { Audio } from '../moteur/audio';
-import { Boucle } from '../moteur/boucle';
 import { passePaysage } from '../moteur/ecran';
 import { surveilleMiseAJour } from '../moteur/maj';
 import { ecris, lis } from '../moteur/stockage';
-import { Monde } from '../monde/monde';
+import { chargeCarte, Monde } from '../monde/monde';
 import type { Moteur } from '../monde/moteur';
-import { Portraits } from '../monde/portraits';
-import { chargeMonde, type RessourcesMonde } from '../monde/ressources';
-import { Vitrine } from '../monde/vitrine';
 import type { JoueurPartie } from '../simulation/etat';
 import type { Siege } from '../simulation/types';
 import { ecranChoixHeros, type Bascule } from '../ui/choix-heros';
@@ -19,6 +15,7 @@ import { affiche, couche } from '../ui/dom';
 import type { LigneBilan } from '../ui/bilan';
 import { ecranFin, ecranPause, ecranTitre } from '../ui/menus';
 import { chargePreferences, ecranReglages } from '../ui/reglages';
+import { portraitDe, Vitrine } from '../ui/vitrine';
 import { EcranPartie } from './ecran-partie';
 import { SessionLocale, type Session } from './session';
 import { ouvreSalon } from './salon';
@@ -36,21 +33,14 @@ export class App {
   private partie: EcranPartie | null = null;
   private session: Session | null = null;
   private relance: (() => void) | null = null;
-  private readonly vitrine: Vitrine;
-  readonly portraits: Portraits;
-  /** Anime la vitrine derrière les menus. */
-  private readonly fond: Boucle;
-  private readonly ressources: Promise<RessourcesMonde>;
+  private readonly vitrine = new Vitrine();
   heros = lis(CLE_HEROS, 'mat');
 
   constructor(
     private readonly moteur: Moteur,
     private readonly dessus: HTMLCanvasElement,
   ) {
-    this.vitrine = new Vitrine(moteur);
-    this.portraits = new Portraits(this.vitrine);
-    this.fond = new Boucle((dt) => this.vitrine.image(dt));
-    this.ressources = chargeMonde();
+    void chargeCarte();
     this.audio.reglages(!this.prefs.son, this.prefs.volume, this.prefs.musique);
     window.addEventListener('pointerdown', () => this.audio.reveille(), { capture: true });
     surveilleMiseAJour(__VERSION__, (v) => {
@@ -71,10 +61,7 @@ export class App {
 
   titre(): void {
     this.arretePartie();
-    this.vitrine.cadre = { decalage: 0.17, recul: 6.4 };
-    this.vitrine.montre(this.heros, ...COMPAGNONS.filter((h) => h !== this.heros).slice(0, 2));
-    this.fond.demarre();
-    void this.portraits.tous();
+    this.vitrine.montre([this.heros, ...COMPAGNONS.filter((h) => h !== this.heros).slice(0, 2)], true);
     affiche(
       ecranTitre(
         {
@@ -108,10 +95,8 @@ export class App {
 
   /** Choix du héros ; `valider` reçoit le héros choisi (mémorisé pour la prochaine fois). */
   choixHeros(libelle: string, valider: (heros: string) => void, bascules?: Bascule[]): void {
-    this.vitrine.cadre = { decalage: 0.01, recul: 5.9 };
     const ecran = ecranChoixHeros({
-      portrait: (id) => this.portraits.de(id),
-      montre: (id) => this.vitrine.montre(id),
+      montre: (id) => this.vitrine.montre([id]),
       initial: this.heros,
       ...(bascules ? { bascules } : {}),
       valider: {
@@ -124,8 +109,7 @@ export class App {
       },
       retour: () => this.titre(),
     });
-    this.portraits.surNouveau = ecran.rafraichit;
-    affiche(ecran.element);
+    affiche(ecran);
   }
 
   private choixSolo(): void {
@@ -171,7 +155,7 @@ export class App {
     this.relance = rejouer;
     const heros = session.etat().joueurs.map((j) => j.heros);
     session.pause(true);
-    const attente = ecranChargement(heros, session.etat().joueurs, (id) => this.portraits.de(id));
+    const attente = ecranChargement(heros, session.etat().joueurs, portraitDe);
     affiche(attente.element);
     void this.prepare(session, heros, attente.avance).then((monde) => {
       if (this.session !== session) return;
@@ -180,12 +164,10 @@ export class App {
     });
   }
 
-  /** Bâtit le monde de la partie : décor, héros et bâtiments sculptés. */
+  /** Prépare le monde de la partie : carte, personnages et bâtiments. */
   private async prepare(session: Session, heros: string[], avance: (part: number) => void): Promise<Monde> {
-    const ressources = await this.ressources;
-    await Promise.all(heros.map((h) => this.portraits.tire(h)));
-    this.fond.arrete();
-    const monde = new Monde(this.moteur, ressources, session.siege);
+    const carte = (await chargeCarte()) ?? { cuisson: '', vignettes: {} };
+    const monde = new Monde(this.moteur, carte, session.siege);
     await monde.prepare(heros, avance);
     // première image avant de lever le rideau : les programmes de la carte graphique sont prêts
     monde.image(session.etat(), 0);
@@ -193,13 +175,13 @@ export class App {
   }
 
   private ouvrePartie(session: Session, monde: Monde): void {
-    this.fond.arrete();
+    this.vitrine.cache();
     this.partie = new EcranPartie({
       session,
       monde,
       dessus: this.dessus,
       audio: this.audio,
-      portrait: (id) => this.portraits.de(id),
+      portrait: portraitDe,
       surPause: () => this.pause(),
       surFin: (f) => this.fin(f.victoire, f.bilan),
     });

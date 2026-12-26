@@ -67,7 +67,7 @@
 }
 
 .heros-corps {
-  width: max(270px, calc(var(--u) * 35));
+  width: max(290px, calc(var(--u) * 35));
   padding: 6px 12px 8px calc(var(--cote) * 0.16 + 14px);
   background: var(--panneau);
   border: 1px solid var(--filet);
@@ -82,7 +82,7 @@
 
 .heros-stats {
   display: flex;
-  gap: 0.8em;
+  gap: 0.6em;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -93,6 +93,8 @@
 }
 
 .heros-objets {
+  flex: none;
+  margin-left: 0.5em;
   display: flex;
   gap: 4px;
 }

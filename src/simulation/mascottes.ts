@@ -1,4 +1,4 @@
-/* Gardiens géants : un à la fois sur son autel, tour à tour phénix, taureau de Camargue et cigale d'or.
+/* Gardiens géants : un à la fois sur son autel, tour à tour flamant rose, taureau de Camargue et cigale d'or.
    L'équipe qui l'abat gagne pour toute la partie un bonus cumulable (dégâts, PV ou vitesse). */
 import { MASCOTTES, PRIMES, TAILLE_CARTE } from '../donnees/reglages';
 import { eclat, oublieCibles } from './combat';
@@ -7,9 +7,9 @@ import { SCENES_MASCOTTE, sceneDe } from './lieux';
 import { recompense } from './recompenses';
 import type { Etat, Unite, Vec } from './types';
 
-/** Les trois sortes, dans l'ordre des modèles (monde/acteurs/modeles.ts). */
+/** Les trois sortes, dans l'ordre des images (monde/personnages/gabarits.ts). */
 export const MASCOTTES_SORTES = [
-  { id: 'phenix', nom: 'Le phénix de l’aube', bonus: 'dégâts' },
+  { id: 'flamant', nom: 'Le flamant rose géant', bonus: 'dégâts' },
   { id: 'taureau', nom: 'Le taureau de Camargue', bonus: 'PV' },
   { id: 'cigale', nom: 'La cigale d’or', bonus: 'vitesse' },
 ] as const;

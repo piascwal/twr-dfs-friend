@@ -5,6 +5,9 @@ import { Barres } from './barres';
 import { Chiffres } from './chiffres';
 import { Pastilles } from './pastilles';
 
+/** Pixels de la toile par pixel de page : au-delà, un téléphone passe son temps à la recopier. */
+const FINESSE = matchMedia('(pointer: coarse)').matches ? 1.5 : 2;
+
 export class Dessus {
   private readonly c: CanvasRenderingContext2D;
   private readonly barres: Barres;
@@ -27,7 +30,7 @@ export class Dessus {
 
   image(etat: Etat, dt: number): void {
     const { largeur, hauteur } = this.monde.camera;
-    const d = Math.min(2, window.devicePixelRatio || 1);
+    const d = Math.min(FINESSE, window.devicePixelRatio || 1);
     const [l, h] = [Math.round(largeur * d), Math.round(hauteur * d)];
     if (this.toile.width !== l || this.toile.height !== h) [this.toile.width, this.toile.height] = [l, h];
     this.c.setTransform(d, 0, 0, d, 0, 0);

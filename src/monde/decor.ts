@@ -7,8 +7,8 @@ import { cabaneCamp, CAMPS, CENTRE, distance, positionQg, positionsEmplacements,
 import { HERBES, LIEUX_PLANTES, SCENES_MASCOTTE } from '../simulation/lieux';
 import { CASES, DEMI_ROUTE, milieuRiviere, SOL, solEn, TERRAIN } from '../simulation/terrain';
 import type { Siege, Vec } from '../simulation/types';
-import { NIVEAU_EAU } from './eau';
-import { hauteurSol, onde } from './relief';
+
+import { hauteurSol, NIVEAU_EAU, onde } from './relief';
 
 export interface Ornement {
   id: string;

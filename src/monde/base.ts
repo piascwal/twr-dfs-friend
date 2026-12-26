@@ -1,15 +1,14 @@
 /* Le décor vivant de la partie : bâtiments qui sortent de terre, s'effondrent et clignotent quand on les
-   frappe, emplacements libres, tanières, obélisques, coffres, plantes et autels, petit patrimoine. */
+   frappe, emplacements libres, tanières, obélisques, coffres, plantes et autels. */
 import { cabaneCamp, positionsEmplacements } from '../simulation/carte';
 import { batimentSur } from '../simulation/etat';
 import { SCENES_MASCOTTE } from '../simulation/lieux';
 import type { Batiment, Etat, Siege, Vec } from '../simulation/types';
-import { ALLURES, Figurants, sculptureDe } from './acteurs/figurants';
-import type { Coup } from './acteurs/troupe';
 import type { Brume } from './brume';
-import type { CameraJeu } from './camera';
-import { ornements } from './decor';
+import type { Vignettes } from './peint/vignettes';
+import type { Coup } from './personnages/troupe';
 import { hauteurSol } from './relief';
+import { ALLURES, vignetteDe } from './vignettes';
 
 /** Secondes pour qu'un bâtiment neuf sorte de terre, et durée de l'éclair d'un coup. */
 const CHANTIER = 0.9;
@@ -27,23 +26,20 @@ interface Suivi {
 const PLANTES = { soin: 'floraison', phare: 'phare', petard: 'epineux' } as const;
 
 export class Base {
-  readonly figurants = new Figurants();
   readonly coups: Coup[] = [];
   private readonly suivis = new Map<number, Suivi>();
   private ruines: Batiment[] = [];
 
-  /** `cap` : direction qui fait face au joueur local, pour que portes et foyers se voient. */
-  constructor(private readonly cap: number) {}
+  constructor(private readonly vignettes: Vignettes) {}
 
-  tour(etat: Etat, siege: Siege, brume: Brume, camera: CameraJeu, temps: number): void {
-    const f = this.figurants;
+  tour(etat: Etat, siege: Siege, brume: Brume, temps: number): void {
+    const f = this.vignettes;
     this.coups.length = 0;
     f.commence();
     for (const b of etat.batiments) this.batiment(b, siege, brume, temps);
-    this.tombes(etat, brume, temps);
-    this.emplacements(etat, brume, temps);
-    this.lieux(etat, brume, temps);
-    for (const o of ornements()) if (camera.visible(o.pos, 5)) f.montre(o.id, o.pos, o.hauteur, temps, o);
+    this.tombes(etat, brume);
+    this.emplacements(etat, brume);
+    this.lieux(etat, brume);
     f.finit();
   }
 
@@ -64,16 +60,16 @@ export class Base {
     if (b.siege !== siege && !brume.estExplore(b.pos)) return;
     const k = Math.min(1, (temps - s.depuis) / CHANTIER);
     const sorti = 1 - (1 - k) ** 3;
-    this.figurants.montre(sculptureDe(b.type, b.niveau), b.pos, hauteurSol(b.pos.x, b.pos.y), temps, {
+    this.vignettes.montre(vignetteDe(b.type, b.niveau), b.pos, hauteurSol(b.pos.x, b.pos.y), {
       camp: b.siege,
-      cap: this.cap,
+     
       enfonce: (1 - sorti) * ALLURES[b.type].haut,
       eclair: Math.max(0, 1 - (temps - s.touche) / ECLAIR) * 0.3,
     }, b.type === 'qg' ? 'citadelle-0' : 'gravats'); // prettier-ignore
   }
 
   /** Les bâtiments disparus de l'état laissent leurs gravats jusqu'à ce qu'on rebâtisse par-dessus. */
-  private tombes(etat: Etat, brume: Brume, temps: number): void {
+  private tombes(etat: Etat, brume: Brume): void {
     const debout = new Set(etat.batiments.map((b) => b.id));
     for (const [id, s] of this.suivis)
       if (!debout.has(id)) {
@@ -86,28 +82,26 @@ export class Base {
       );
     for (const r of this.ruines)
       if (brume.estExplore(r.pos))
-        this.figurants.montre('gravats', r.pos, hauteurSol(r.pos.x, r.pos.y), temps, {
+        this.vignettes.montre('gravats', r.pos, hauteurSol(r.pos.x, r.pos.y), {
           camp: r.siege,
-          cap: r.id,
           taille: r.type === 'qg' ? 1.9 : 1,
         });
   }
 
-  private emplacements(etat: Etat, brume: Brume, temps: number): void {
+  private emplacements(etat: Etat, brume: Brume): void {
     for (const j of etat.joueurs)
       positionsEmplacements(j.siege).forEach((p, i) => {
         if (!brume.estExplore(p) || batimentSur(etat, j.siege, i) || (j.deblaiement[i] ?? 0) > 0) return;
-        this.figurants.montre('emplacement', p, hauteurSol(p.x, p.y), temps, {
+        this.vignettes.montre('emplacement', p, hauteurSol(p.x, p.y), {
           camp: j.siege,
-          cap: this.cap,
         });
       });
   }
 
-  private lieux(etat: Etat, brume: Brume, temps: number): void {
-    const f = this.figurants;
+  private lieux(etat: Etat, brume: Brume): void {
+    const f = this.vignettes;
     const montre = (id: string, p: Vec, camp: number | null, taille = 1): void => {
-      if (brume.estExplore(p)) f.montre(id, p, hauteurSol(p.x, p.y), temps, { camp, cap: this.cap, taille });
+      if (brume.estExplore(p)) f.montre(id, p, hauteurSol(p.x, p.y), { camp, taille });
     };
     for (const c of etat.camps) montre('taniere', cabaneCamp(c.pos), null, c.chef ? 1.25 : 1);
     for (const a of etat.antennes) montre('obelisque', a.pos, a.proprio);

@@ -1,6 +1,6 @@
 /* Chiffres de dégâts qui s'envolent autour du héros du joueur. */
 import type { Etat, Siege } from '../../simulation/types';
-import type { Coup } from '../acteurs/troupe';
+import type { Coup } from '../personnages/troupe';
 import type { Monde } from '../monde';
 import { hauteurMarche } from '../relief';
 
