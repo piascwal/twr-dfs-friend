@@ -24,7 +24,7 @@ function tableCommandes(): HTMLElement {
   const table = el(
     'table',
     { class: 'table-commandes' },
-    el('tr', {}, el('th', {}, ''), el('th', {}, 'Clavier'), el('th', {}, 'Tactile')),
+    el('tr', {}, el('th', {}, ''), el('th', {}, 'Souris et clavier'), el('th', {}, 'Tactile')),
   );
   for (const c of COMMANDES)
     table.append(el('tr', {}, el('td', {}, c.libelle), el('td', {}, c.clavier), el('td', {}, c.tactile)));
@@ -71,7 +71,7 @@ export function ecranReglages(
     { class: 'ecran transparent' },
     el(
       'div',
-      { class: 'panneau', style: 'display:flex;flex-direction:column;gap:1.2em;align-items:center' },
+      { class: 'panneau colonne' },
       el(
         'div',
         { class: 'reglage' },
@@ -81,7 +81,11 @@ export function ecranReglages(
         boutonIcone('plein-ecran', 'Plein écran', pleinEcran),
       ),
       tableCommandes(),
-      el('div', { style: 'opacity:.6;font-size:13px' }, `v${__VERSION__} · ${__COMMIT__}`),
+      el(
+        'div',
+        { class: 'credits' },
+        `v${__VERSION__} · ${__COMMIT__} · Icônes : game-icons.net (CC BY 3.0) · Matières : Poly Haven · Végétation : Quaternius (CC0)`,
+      ),
       bouton('Retour', retour, 'btn principal'),
     ),
   );

@@ -14,7 +14,12 @@ export function mat(): Sculpture {
   const peau = 0xb97650;
   const s = corps({ peau, carrure: 1.12, haut: 0x1a1b1f, manches: 1, ample: true, bas: 0x2f5a86, motifBas: JEAN, jambes: 2, chaussures: 0xc4c8cc, semelle: 0xaeb3b8 }); // prettier-ignore
   s.boule(O.molletG, [0.165, 0.12, -0.075], [0.036, 0.034, 0.03], 0x1c7a45, { mode: 'peint', miroir: true });
-  tete(s, { peau, yeux: 0x2c1a12, sourcils: 0x231a18, barbe: { couleur: 0x3a3c3f, mele: 0x8d9093, moustache: 0x2a2b2d, longueur: 0.4 } });
+  tete(s, {
+    peau,
+    yeux: 0x2c1a12,
+    sourcils: 0x231a18,
+    barbe: { couleur: 0x3a3c3f, mele: 0x8d9093, moustache: 0x2a2b2d, longueur: 0.4 },
+  });
   tempes(s, 0x4a4c50, 0x7f8285);
   boucles(s, 0x141518, 0x4a4d52);
   planche(s);
@@ -25,7 +30,15 @@ export function mat(): Sculpture {
 export function bubu(): Sculpture {
   const peau = 0xd08c62;
   const s = corps({ peau, carrure: 1.24, haut: 0xd9cfb4, manches: 1, ample: true, bas: 0x2f5a86, motifBas: JEAN, jambes: 1, chaussures: 0x15161a, semelle: 0x1b1c20, pieds: 'tongs' }); // prettier-ignore
-  tete(s, { peau, yeux: 0x3a2416, sourcils: 0x24170f, epais: 1.15, fronce: 0.4, sourire: 0.8, barbe: { couleur: 0x20140d, mele: 0x4a3020, longueur: 0.75 } });
+  tete(s, {
+    peau,
+    yeux: 0x3a2416,
+    sourcils: 0x24170f,
+    epais: 1.15,
+    fronce: 0.4,
+    sourire: 0.8,
+    barbe: { couleur: 0x20140d, mele: 0x4a3020, longueur: 0.75 },
+  });
   courts(s, { sombre: 0x20140d, clair: 0x55382a, long: 0.045, fou: 0.4 });
   const corpsSerpent: V3[] = [[0.07, 1.4, 0.18], [-0.02, 1.43, 0.19], [-0.08, 1.37, 0.19], [-0.02, 1.31, 0.19], [0.08, 1.27, 0.17], [0.07, 1.19, 0.16], [-0.03, 1.17, 0.16], [-0.09, 1.11, 0.15], [-0.02, 1.04, 0.17], [0.09, 1.05, 0.15]]; // prettier-ignore
   s.ruban(O.torse, corpsSerpent, 0.021, 0.012, 0x17181b, { mode: 'peint', imprime: true });
@@ -39,15 +52,28 @@ export function jbm(): Sculpture {
   const peau = 0xb87c55;
   const gris = 0x54566a;
   const s = corps({ peau, carrure: 1.08, haut: gris, manches: 2, ample: true, bas: 0x2f5878, motifBas: JEAN, jambes: 2, chaussures: 0x1b1c21, semelle: 0xc4c8cc }); // prettier-ignore
-  tete(s, { peau, yeux: 0x3a2a1a, sourcils: 0x2c1f14, barbe: { couleur: 0x33241a, mele: 0x6a4e38, longueur: 0.3 } });
+  tete(s, {
+    peau,
+    yeux: 0x3a2a1a,
+    sourcils: 0x2c1f14,
+    barbe: { couleur: 0x33241a, mele: 0x6a4e38, longueur: 0.3 },
+  });
   courts(s, { sombre: 0x33231a, clair: 0x6b4c34, long: 0.062, sens: 0.3, fou: 1.5 });
   capuche(s, gris);
   s.bloc(O.torse, [0, 1.06, 0.13], [0.11, 0.062, 0.05], 0.02, gris, { fond: 0.012 });
   for (const x of [0.03]) s.ruban(O.torse, [[x, 1.44, 0.16], [x + 0.008, 1.3, 0.175]], 0.0065, 0.0065, 0xb9bcc8, { miroir: true }); // prettier-ignore
   // casque audio
   s.anneau(O.torse, [0, 1.5, 0.01], 0.125, 0.016, 0x15161a, { rot: [0.35, 0, 0], matiere: 'laque' });
-  s.disque(O.torse, [0.105, 1.465, 0.12], 0.055, 0.055, 0.026, 0x15161a, { miroir: true, rot: [1.3, 0, -0.5], matiere: 'laque' });
-  s.anneau(O.torse, [0.112, 1.468, 0.142], 0.036, 0.007, 0x4cc8ff, { miroir: true, rot: [1.3, 0, -0.5], matiere: 'lueur' });
+  s.disque(O.torse, [0.105, 1.465, 0.12], 0.055, 0.055, 0.026, 0x15161a, {
+    miroir: true,
+    rot: [1.3, 0, -0.5],
+    matiere: 'laque',
+  });
+  s.anneau(O.torse, [0.112, 1.468, 0.142], 0.036, 0.007, 0x4cc8ff, {
+    miroir: true,
+    rot: [1.3, 0, -0.5],
+    matiere: 'lueur',
+  });
   lance(s);
   return s;
 }
@@ -66,7 +92,10 @@ export function clem(): Sculpture {
   // épaules nues sous l'encolure, manches ballon
   s.boule(O.torse, [0, 1.53, 0], [0.34, 0.098, 0.3], peau, { mode: 'peint', matiere: 'peau' });
   for (const [x, y, r] of [[0.305, 1.34, 0.085], [0.345, 1.28, 0.08]] as const) s.boule(O.brasG, [x, y, 0], [r, 0.06, r], 0xdfe0e2, { miroir: true, fond: 0.03 }); // prettier-ignore
-  s.membre(O.torse, [0.13, 1.47, 0.07], [0.12, 1.36, 0.14], 0.013, 0.013, 0x26262c, { miroir: true, matiere: 'cuir' });
+  s.membre(O.torse, [0.13, 1.47, 0.07], [0.12, 1.36, 0.14], 0.013, 0.013, 0x26262c, {
+    miroir: true,
+    matiere: 'cuir',
+  });
   jupe(s, 0xa8651a, 0.3, 0.34);
   s.anneau(O.bassin, [0, 1.015, 0], 0.13, 0.017, 0x7d4a14, { plat: 0.014, fond: 0.01 });
   // sac en bandoulière
@@ -89,16 +118,41 @@ export function elo(): Sculpture {
   s.membre(O.torse, [0.085, 1.4, 0.13], [0.105, 1.5, 0.02], 0.014, 0.013, robe, { miroir: true, motif });
   s.boule(O.torse, [0, 1.56, 0], [0.4, 0.085, 0.3], peau, { mode: 'peint', matiere: 'peau' });
   // chevilles nues au-dessus des escarpins
-  s.membre(O.molletG, [0.16, 0.115, -0.02], [0.16, 0.3, -0.02], 0.075, 0.09, peau, { mode: 'peint', matiere: 'peau', miroir: true });
+  s.membre(O.molletG, [0.16, 0.115, -0.02], [0.16, 0.3, -0.02], 0.075, 0.09, peau, {
+    mode: 'peint',
+    matiere: 'peau',
+    miroir: true,
+  });
   // un pan devant, un pan derrière : les jambes sortent sur les côtés
   for (let i = -3; i <= 3; i++) {
     const x = i * 0.034;
-    s.membre(O.bassin, [x * 1.4, 0.96, 0.105 - Math.abs(x) * 0.3], [x, 0.2, 0.2 + (i % 2) * 0.012], 0.04, 0.026, robe, { fond: 0.04, motif });
-    s.membre(O.traine, [x * 1.8, 0.96, -0.1 + Math.abs(x) * 0.2], [x * 1.9, 0.14, -0.27 + (i % 2) * 0.014], 0.05, 0.028, robe, { fond: 0.045, motif });
+    s.membre(
+      O.bassin,
+      [x * 1.4, 0.96, 0.105 - Math.abs(x) * 0.3],
+      [x, 0.2, 0.2 + (i % 2) * 0.012],
+      0.04,
+      0.026,
+      robe,
+      { fond: 0.04, motif },
+    );
+    s.membre(
+      O.traine,
+      [x * 1.8, 0.96, -0.1 + Math.abs(x) * 0.2],
+      [x * 1.9, 0.14, -0.27 + (i % 2) * 0.014],
+      0.05,
+      0.028,
+      robe,
+      { fond: 0.045, motif },
+    );
   }
   s.disque(O.bassin, [0, 0.87, 0], 0.2, 0.155, 0.1, robe, { fond: 0.03, motif });
   longs(s, { racine: 0x3a1a0f, pointe: 0x8a4a28, bas: 1.16, frange: true });
-  s.anneau(O.tete, [0.132, 1.66, 0.09], 0.034, 0.0085, 0xd9dde4, { miroir: true, rot: [1.57, 0, 0.6], matiere: 'metal', rigide: true });
+  s.anneau(O.tete, [0.132, 1.66, 0.09], 0.034, 0.0085, 0xd9dde4, {
+    miroir: true,
+    rot: [1.57, 0, 0.6],
+    matiere: 'metal',
+    rigide: true,
+  });
   facettes(s);
   return s;
 }

@@ -81,47 +81,47 @@ export const RECHERCHES: readonly Paire[] = [
     age: 2,
     domaine: 'Économie',
     choix: [
-      c('Chaîne logistique', 'Production +25 %', { production: 0.25 }),
-      c('Bons plans', 'Tous les coûts −20 %', { couts: 0.2 }),
+      c('Carrières royales', 'Production +25 %', { production: 0.25 }),
+      c('Maîtres bâtisseurs', 'Tous les coûts −20 %', { couts: 0.2 }),
     ],
   },
   {
     age: 2,
     domaine: 'Attaque',
     choix: [
-      c('Échauffement', 'Recrues : dégâts +25 %', { recruesDegats: 0.25 }),
-      c('Recrutement', '+1 recrue par avenue', { recruesEnPlus: 1 }),
+      c('Lames affûtées', 'Gardes : dégâts +25 %', { recruesDegats: 0.25 }),
+      c('Levée en masse', '+1 garde par avenue', { recruesEnPlus: 1 }),
     ],
   },
   {
     age: 2,
     domaine: 'Défense',
     choix: [
-      c('Béton armé', 'Bâtiments : PV +30 %', { batimentsPv: 0.3 }),
-      c('Projecteurs', 'Tours : portée +25 %', { toursPortee: 0.25 }),
+      c('Murs runiques', 'Bâtiments : PV +30 %', { batimentsPv: 0.3 }),
+      c('Œil de faucon', 'Tours : portée +25 %', { toursPortee: 0.25 }),
     ],
   },
   {
     age: 3,
     domaine: 'Économie',
     choix: [
-      c('Sponsor', '+3 argent/s', { argentFixe: 3 }),
-      c('Recyclage', '+3 matériaux/s', { materiauxFixe: 3 }),
+      c('Mines d’or', '+3 or/s', { argentFixe: 3 }),
+      c('Tailleurs de pierre', '+3 pierre/s', { materiauxFixe: 3 }),
     ],
   },
   {
     age: 3,
     domaine: 'Attaque',
     choix: [
-      c('Coaching', 'Recrues : PV +30 %', { recruesPv: 0.3 }),
-      c('Baskets neuves', 'Recrues : vitesse +30 %', { recruesVitesse: 0.3 }),
+      c('Armures lourdes', 'Gardes : PV +30 %', { recruesPv: 0.3 }),
+      c('Marche forcée', 'Gardes : vitesse +30 %', { recruesVitesse: 0.3 }),
     ],
   },
   {
     age: 3,
     domaine: 'Défense',
     choix: [
-      c('Sono puissante', 'Tours : dégâts +35 %', { toursDegats: 0.35 }),
+      c('Cristaux instables', 'Tours : dégâts +35 %', { toursDegats: 0.35 }),
       c('Réparations', 'Bâtiments : +1 % PV/s', { reparation: 0.01 }),
     ],
   },
@@ -129,24 +129,24 @@ export const RECHERCHES: readonly Paire[] = [
     age: 4,
     domaine: 'Économie',
     choix: [
-      c('Influence', 'Réputation ×2', { reputation: 1 }),
-      c('Franchise', 'Production +40 %', { production: 0.4 }),
+      c('Renommée', 'Gloire ×2', { reputation: 1 }),
+      c('Âge d’or', 'Production +40 %', { production: 0.4 }),
     ],
   },
   {
     age: 4,
     domaine: 'Attaque',
     choix: [
-      c('Star du quartier', 'Héros : dégâts +30 %', { herosDegats: 0.3 }),
-      c('Fanfare', 'Super-recrues sur toutes les avenues', { superPartout: 1 }),
+      c('Héros de légende', 'Héros : dégâts +30 %', { herosDegats: 0.3 }),
+      c('Colosses', 'Un colosse par vague sur chaque avenue', { superPartout: 1 }),
     ],
   },
   {
     age: 4,
     domaine: 'Défense',
     choix: [
-      c('Forteresse', 'QG : tire 2× plus vite', { qgCadence: 1 }),
-      c('Hotline', 'Héros : réapparition 2× plus rapide', { reapparition: 0.5 }),
+      c('Forteresse', 'Citadelle : tire 2× plus vite', { qgCadence: 1 }),
+      c('Appel des ancêtres', 'Héros : réapparition 2× plus rapide', { reapparition: 0.5 }),
     ],
   },
 ];
@@ -165,7 +165,7 @@ export const coutEntrainement = (fait: number): Stock => {
   return { materiaux: Math.round(v * 0.5), argent: Math.round(v * 1.3), reputation: 0 };
 };
 
-export const NOMS_AGES = ['', 'Quartier', 'Ville', 'Métropole', 'Capitale'];
+export const NOMS_AGES = ['', 'Avant-poste', 'Bastion', 'Forteresse', 'Légende'];
 export const AGE_MAX = 4;
 
 /** Paliers de talents du héros : au niveau 2, 4, 6, 8 et 10, un choix parmi trois. */
@@ -196,29 +196,29 @@ export const CHOIX_PAR_PALIER = 3;
 
 export const TALENTS: readonly [Talent, Talent, Talent][] = [
   [
-    t('attaque', 'degats', 'Cogneur', 'Dégâts +15 %', { herosDegats: 0.15 }),
-    t('defense', 'pv', 'Costaud', 'PV +15 %', { herosPv: 0.15 }),
-    t('equipe', 'caserne', 'Supporters', 'Recrues : PV +15 %', { recruesPv: 0.15 }),
+    t('attaque', 'degats', 'Force brute', 'Dégâts +15 %', { herosDegats: 0.15 }),
+    t('defense', 'pv', 'Colossal', 'PV +15 %', { herosPv: 0.15 }),
+    t('equipe', 'caserne', 'Bannière', 'Gardes : PV +15 %', { recruesPv: 0.15 }),
   ],
   [
-    t('attaque', 'vitesse', 'Rapide', 'Vitesse +15 %', { herosVitesse: 0.15 }),
-    t('defense', 'soin', 'Récup', 'Régénère 1 % PV/s', { herosRegen: 0.01 }),
-    t('equipe', 'tour', 'Tours gonflées', 'Tours : dégâts +20 %', { toursDegats: 0.2 }),
+    t('attaque', 'vitesse', 'Foulée du vent', 'Vitesse +15 %', { herosVitesse: 0.15 }),
+    t('defense', 'soin', 'Second souffle', 'Régénère 1 % PV/s', { herosRegen: 0.01 }),
+    t('equipe', 'tour', 'Tours enflammées', 'Tours : dégâts +20 %', { toursDegats: 0.2 }),
   ],
   [
-    t('attaque', 'recharge', 'Concentré', 'Recharges −20 %', { herosRecharge: 0.2 }),
-    t('defense', 'gants', 'Vampire', 'Soigne 15 % des dégâts', { herosVol: 0.15 }),
-    t('equipe', 'caserne', 'Meneur', 'Recrues : dégâts +15 %', { recruesDegats: 0.15 }),
+    t('attaque', 'recharge', 'Esprit clair', 'Recharges −20 %', { herosRecharge: 0.2 }),
+    t('defense', 'gants', 'Soif de vie', 'Soigne 15 % des dégâts', { herosVol: 0.15 }),
+    t('equipe', 'caserne', 'Meneur', 'Gardes : dégâts +15 %', { recruesDegats: 0.15 }),
   ],
   [
     t('attaque', 'qg', 'Démolisseur', 'Dégâts aux bâtiments +40 %', { herosContreBatiments: 0.4 }),
-    t('defense', 'horloge', 'Retour express', 'Réapparition −30 %', { reapparition: 0.3 }),
-    t('equipe', 'ameliorer', 'Chantier rapide', 'Bâtiments : PV +20 %', { batimentsPv: 0.2 }),
+    t('defense', 'horloge', 'Phénix', 'Réapparition −30 %', { reapparition: 0.3 }),
+    t('equipe', 'ameliorer', 'Remparts', 'Bâtiments : PV +20 %', { batimentsPv: 0.2 }),
   ],
   [
-    t('attaque', 'etoile', 'Ultime chargé', 'Ultime : recharge −40 %', { ultimeRecharge: 0.4 }),
-    t('defense', 'pv', 'Increvable', 'PV +30 %', { herosPv: 0.3 }),
-    t('equipe', 'caserne', 'Bande de potes', '+1 recrue par avenue', { recruesEnPlus: 1 }),
+    t('attaque', 'etoile', 'Puissance absolue', 'Ultime : recharge −40 %', { ultimeRecharge: 0.4 }),
+    t('defense', 'pv', 'Immortel', 'PV +30 %', { herosPv: 0.3 }),
+    t('equipe', 'caserne', 'Frères d’armes', '+1 garde par avenue', { recruesEnPlus: 1 }),
   ],
 ];
 
@@ -233,36 +233,48 @@ export interface Objet {
 
 /** Objets du héros, dans l'ordre des images de la banque (quartiers/objets-boutique). */
 export const OBJETS: readonly Objet[] = [
-  { id: 'baskets', nom: 'Baskets', texte: 'Vitesse +20 %', prix: 50, bonus: { herosVitesse: 0.2 } },
-  { id: 'gants', nom: 'Gants', texte: 'Dégâts +20 %', prix: 65, bonus: { herosDegats: 0.2 } },
-  { id: 'casque', nom: 'Casque', texte: 'PV +20 %', prix: 60, bonus: { herosPv: 0.2 } },
-  { id: 'montre', nom: 'Montre', texte: 'Recharges −15 %', prix: 65, bonus: { herosRecharge: 0.15 } },
-  { id: 'gourde', nom: 'Gourde', texte: 'Régénère 1,5 % PV/s', prix: 50, bonus: { herosRegen: 0.015 } },
+  { id: 'baskets', nom: 'Bottes ailées', texte: 'Vitesse +20 %', prix: 50, bonus: { herosVitesse: 0.2 } },
+  { id: 'gants', nom: 'Gantelets', texte: 'Dégâts +20 %', prix: 65, bonus: { herosDegats: 0.2 } },
+  { id: 'casque', nom: 'Heaume', texte: 'PV +20 %', prix: 60, bonus: { herosPv: 0.2 } },
+  {
+    id: 'montre',
+    nom: 'Sablier runique',
+    texte: 'Recharges −15 %',
+    prix: 65,
+    bonus: { herosRecharge: 0.15 },
+  },
+  {
+    id: 'gourde',
+    nom: 'Élixir de vie',
+    texte: 'Régénère 1,5 % PV/s',
+    prix: 50,
+    bonus: { herosRegen: 0.015 },
+  },
   {
     id: 'sono',
-    nom: 'Sono portable',
-    texte: 'Recrues : dégâts +15 %',
+    nom: 'Cor de guerre',
+    texte: 'Gardes : dégâts +15 %',
     prix: 75,
     bonus: { recruesDegats: 0.15 },
   },
   {
     id: 'megaphone',
-    nom: 'Mégaphone',
+    nom: 'Marteau briseur',
     texte: 'Contre les bâtiments +40 %',
     prix: 65,
     bonus: { herosContreBatiments: 0.4 },
   },
-  { id: 'banane', nom: 'Sac banane', texte: '+1,5 argent/s', prix: 60, bonus: { argentFixe: 1.5 } },
+  { id: 'banane', nom: 'Bourse sans fond', texte: '+1,5 or/s', prix: 60, bonus: { argentFixe: 1.5 } },
   {
     id: 'lunettes',
-    nom: 'Lunettes de soleil',
+    nom: 'Crocs du titan',
     texte: 'Vol de vie 12 %',
     prix: 75,
     bonus: { herosVol: 0.12 },
   },
   {
     id: 'trottinette',
-    nom: 'Trottinette',
+    nom: 'Plume de phénix',
     texte: 'Réapparition −30 %',
     prix: 50,
     bonus: { reapparition: 0.3 },

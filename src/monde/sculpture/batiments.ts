@@ -39,16 +39,26 @@ function etendard(s: Sculpture, x: number, z: number, haut: number, a: number, l
   const [dx, dz] = [sin(a) * 0.1, cos(a) * 0.1];
   s.bloc(C, [x + dx, haut + 0.1, z + dz], [l + 0.08, 0.05, 0.05], 0.03, BRONZE, { ...metal, rot: [0, a, 0] });
   s.bloc(C, [x + dx, haut - t / 2, z + dz], [l, t / 2, 0.045], 0.03, 'equipe', { rot: [0, a, 0] });
-  s.boule(C, [x + dx * 1.4, haut - t * 0.45, z + dz * 1.4], [l * 0.45, l * 0.6, 0.06], BRONZE, { rot: [0, a, 0], ...metal });
+  s.boule(C, [x + dx * 1.4, haut - t * 0.45, z + dz * 1.4], [l * 0.45, l * 0.6, 0.06], BRONZE, {
+    rot: [0, a, 0],
+    ...metal,
+  });
 }
 
 /** Contreforts : piliers penchés coiffés de bronze. */
 function contreforts(s: Sculpture, n: number, r: number, h: number, e: number, depart = 0): void {
-  ronde(n, r, (x, z, a) => {
-    s.membre(C, [x * 1.12, 0.2, z * 1.12], [x * 0.94, h, z * 0.94], e * 1.25, e * 0.85, CLAIR, roc);
-    s.boule(C, [x * 0.94, h + e * 0.3, z * 0.94], [e * 1.05, e * 0.8, e * 1.05], BRONZE, metal);
-    s.cristal(C, [x * 0.94, h + e * 1.8, z * 0.94], [e * 0.45, e * 1.3, e * 0.45], 'equipe', { rot: [0, a, 0] });
-  }, depart);
+  ronde(
+    n,
+    r,
+    (x, z, a) => {
+      s.membre(C, [x * 1.12, 0.2, z * 1.12], [x * 0.94, h, z * 0.94], e * 1.25, e * 0.85, CLAIR, roc);
+      s.boule(C, [x * 0.94, h + e * 0.3, z * 0.94], [e * 1.05, e * 0.8, e * 1.05], BRONZE, metal);
+      s.cristal(C, [x * 0.94, h + e * 1.8, z * 0.94], [e * 0.45, e * 1.3, e * 0.45], 'equipe', {
+        rot: [0, a, 0],
+      });
+    },
+    depart,
+  );
 }
 
 /** Porte voûtée qui luit, tournée vers +z. */
@@ -63,9 +73,14 @@ function porte(s: Sculpture, z: number, l: number, h: number, lueur: Teinte): vo
 function coeur(s: Sculpture, y: number, r: number, h: number): void {
   s.cristal(O.flotte, [0, y + h, 0], [r, h, r], 'equipe');
   s.anneau(O.flotte, [0, y + h, 0], r * 1.75, r * 0.11, BRONZE, { ...metal, rot: [0.35, 0, 0.2] });
-  ronde(4, r * 1.35, (x, z) => {
-    s.ruban(C, [[x * 0.8, y - h * 0.35, z * 0.8], [x * 1.45, y + h * 0.35, z * 1.45], [x * 1.1, y + h * 0.95, z * 1.1]], r * 0.24, r * 0.06, BRONZE, metal); // prettier-ignore
-  }, PI / 4);
+  ronde(
+    4,
+    r * 1.35,
+    (x, z) => {
+      s.ruban(C, [[x * 0.8, y - h * 0.35, z * 0.8], [x * 1.45, y + h * 0.35, z * 1.45], [x * 1.1, y + h * 0.95, z * 1.1]], r * 0.24, r * 0.06, BRONZE, metal); // prettier-ignore
+    },
+    PI / 4,
+  );
 }
 
 /** Citadelle : le cœur de la base. */
@@ -79,16 +94,35 @@ export function citadelle(p: Palier): Sculpture {
   s.anneau(C, [0, 2.2 + h * 0.62, 0], 1.42, 0.09, BRONZE, metal);
   s.disque(C, [0, 2.45 + h, 0], 1.3, 1.6, 0.24, OMBRE, roc);
   s.anneau(C, [0, 2.65 + h, 0], 1.55, 0.1, BRONZE, metal);
-  ronde(8, 1.5, (x, z, a) => void s.bloc(C, [x, 2.95 + h, z], [0.24, 0.24, 0.16], 0.05, PIERRE, { ...roc, rot: [0, a, 0] }));
-  ronde(6, 1.36, (x, z, a) => void s.bloc(C, [x, 2.3 + h * 0.36, z], [0.13, 0.48, 0.2], 0.08, 'equipe', { rot: [0, a, 0], matiere: 'lueur' }), PI / 6);
+  ronde(
+    8,
+    1.5,
+    (x, z, a) =>
+      void s.bloc(C, [x, 2.95 + h, z], [0.24, 0.24, 0.16], 0.05, PIERRE, { ...roc, rot: [0, a, 0] }),
+  );
+  ronde(
+    6,
+    1.36,
+    (x, z, a) =>
+      void s.bloc(C, [x, 2.3 + h * 0.36, z], [0.13, 0.48, 0.2], 0.08, 'equipe', {
+        rot: [0, a, 0],
+        matiere: 'lueur',
+      }),
+    PI / 6,
+  );
   porte(s, 2.45, 0.62, 1.7, 'equipe');
   contreforts(s, 4, 2.85, 2.6 + p * 0.55, 0.42, PI / 4);
   for (const x of [-1.35, 1.35]) etendard(s, x, 2.75, 3.1, 0, 0.36, 1.7);
   if (p > 0) contreforts(s, 4, 2.6, 3.2 + p * 0.4, 0.26, 0);
   if (p > 1)
-    ronde(4, 2.1, (x, z) => {
-      s.ruban(C, [[x, 3, z], [x * 1.35, 4.6, z * 1.35], [x * 1.1, 6.2, z * 1.1]], 0.3, 0.05, BRONZE, metal); // prettier-ignore
-    }, PI / 4);
+    ronde(
+      4,
+      2.1,
+      (x, z) => {
+        s.ruban(C, [[x, 3, z], [x * 1.35, 4.6, z * 1.35], [x * 1.1, 6.2, z * 1.1]], 0.3, 0.05, BRONZE, metal); // prettier-ignore
+      },
+      PI / 4,
+    );
   coeur(s, 3.4 + h, 0.55 + p * 0.1, 0.95 + p * 0.2);
   return s;
 }
@@ -125,18 +159,48 @@ export function tresor(p: Palier): Sculpture {
   const or = 0xe3ad45;
   socle(s, 2.3);
   s.disque(C, [0, 1.05, 0], 1.35, 1.3, 0.8, OMBRE, roc);
-  ronde(8, 1.62, (x, z) => {
-    s.membre(C, [x, 0.5, z], [x, 1.95, z], 0.17, 0.14, CLAIR, roc);
-    s.boule(C, [x, 1.95, z], [0.21, 0.1, 0.21], BRONZE, metal);
-  }, PI / 8);
+  ronde(
+    8,
+    1.62,
+    (x, z) => {
+      s.membre(C, [x, 0.5, z], [x, 1.95, z], 0.17, 0.14, CLAIR, roc);
+      s.boule(C, [x, 1.95, z], [0.21, 0.1, 0.21], BRONZE, metal);
+    },
+    PI / 8,
+  );
   s.disque(C, [0, 2.12, 0], 1.9, 1.85, 0.16, PIERRE, roc);
-  s.boule(C, [0, 2.2, 0], [1.55, 1.05 + p * 0.2, 1.55], or, { ...metal, sans: { c: [0, 1.1, 0], r: [2, 1.05, 2], bloc: true } });
-  ronde(8, 1.2, (x, z) => void s.membre(C, [x * 1.28, 2.3, z * 1.28], [x * 0.1, 3.27 + p * 0.2, z * 0.1], 0.07, 0.06, 0x7a4a1c, metal));
+  s.boule(C, [0, 2.2, 0], [1.55, 1.05 + p * 0.2, 1.55], or, {
+    ...metal,
+    sans: { c: [0, 1.1, 0], r: [2, 1.05, 2], bloc: true },
+  });
+  ronde(
+    8,
+    1.2,
+    (x, z) =>
+      void s.membre(
+        C,
+        [x * 1.28, 2.3, z * 1.28],
+        [x * 0.1, 3.27 + p * 0.2, z * 0.1],
+        0.07,
+        0.06,
+        0x7a4a1c,
+        metal,
+      ),
+  );
   porte(s, 1.35, 0.5, 1.05, 0xffd24a);
   const tas: V3[] = [[1.5, 0.55, 1.35], [-1.5, 0.55, 1.35], [1.05, 0.5, 1.75]]; // prettier-ignore
   for (const [x, y, z] of tas.slice(0, p + 1)) {
     s.boule(C, [x, y, z], [0.5, 0.36, 0.44], or, metal);
-    for (let i = 0; i < 5; i++) s.disque(C, [x + sin(i * 2.4) * 0.3, y + 0.26 + (i % 2) * 0.08, z + cos(i * 2.4) * 0.26], 0.15, 0.15, 0.035, 0xffd76a, { ...metal, rot: [0.4 * i, 0, 0.5] });
+    for (let i = 0; i < 5; i++)
+      s.disque(
+        C,
+        [x + sin(i * 2.4) * 0.3, y + 0.26 + (i % 2) * 0.08, z + cos(i * 2.4) * 0.26],
+        0.15,
+        0.15,
+        0.035,
+        0xffd76a,
+        { ...metal, rot: [0.4 * i, 0, 0.5] },
+      );
   }
   s.disque(O.flotte, [0, 4.05 + p * 0.3, 0], 0.5, 0.5, 0.09, 0xffd24a, { rot: [PI / 2, 0, 0], ...metal });
   s.cristal(O.flotte, [0, 4.05 + p * 0.3, 0], [0.2, 0.28, 0.16], 'equipe');
@@ -149,12 +213,21 @@ export function halle(p: Palier): Sculpture {
   const s = new Sculpture();
   socle(s, 2.3);
   s.bloc(C, [0, 1.2, -0.1], [1.75, 0.95, 1.3], 0.16, PIERRE, roc);
-  for (const [y, l] of [[2.2, 1.95], [2.6, 1.5], [3.0, 1.0]] as const) // prettier-ignore
+  for (const [y, l] of [
+    [2.2, 1.95],
+    [2.6, 1.5],
+    [3.0, 1.0],
+  ] as const)
+    // prettier-ignore
     s.bloc(C, [0, y, -0.1], [l, 0.24, 1.5 - (2 - l) * 0.35], 0.12, y > 2.8 ? 'equipe' : OMBRE, y > 2.8 ? { matiere: 'laque' } : roc);
   s.bloc(C, [0, 3.3, -0.1], [0.75, 0.1, 1.15], 0.06, BRONZE, metal);
   porte(s, 1.18, 0.62, 1.25, 'equipe');
   for (const x of [-1.32, 1.32]) {
-    s.disque(C, [x, 1.4, 1.26], 0.44, 0.44, 0.09, 'equipe', { rot: [PI / 2, 0, 0], matiere: 'laque', rigide: true });
+    s.disque(C, [x, 1.4, 1.26], 0.44, 0.44, 0.09, 'equipe', {
+      rot: [PI / 2, 0, 0],
+      matiere: 'laque',
+      rigide: true,
+    });
     s.anneau(C, [x, 1.4, 1.3], 0.44, 0.07, BRONZE, { ...metal, rot: [PI / 2, 0, 0] });
     s.boule(C, [x, 1.4, 1.36], 0.13, BRONZE, metal);
     s.membre(C, [x * 0.75, 2.75, 1.35], [x * -0.45, 4.35 + p * 0.25, 1.35], 0.11, 0.02, 0xc8d0de, metal);
@@ -174,7 +247,12 @@ export function portail(p: Palier): Sculpture {
   s.anneau(C, [0, y, 0], r, 0.24, PIERRE, { ...roc, rot: [PI / 2, 0, 0] });
   s.anneau(C, [0, y, 0], r * 0.86, 0.075, BRONZE, { ...metal, rot: [PI / 2, 0, 0] });
   s.disque(C, [0, y, 0], r * 0.82, r * 0.82, 0.05, 'equipe', { rot: [PI / 2, 0, 0], matiere: 'lueur' });
-  ronde(6, r, (x, z, a) => void s.cristal(C, [x, y + z, 0], [0.13, 0.34, 0.2], 'equipe', { rot: [0, 0, -a] }), PI / 6);
+  ronde(
+    6,
+    r,
+    (x, z, a) => void s.cristal(C, [x, y + z, 0], [0.13, 0.34, 0.2], 'equipe', { rot: [0, 0, -a] }),
+    PI / 6,
+  );
   for (const x of [-1, 1]) {
     s.membre(C, [x * 1.35, 0.4, 0], [x * 1.1, 1.7, 0], 0.32, 0.2, CLAIR, roc);
     if (p > 0) s.ruban(C, [[x * 1.3, 1.4, 0], [x * 1.75, 2.4, 0], [x * 1.45, 3.4 + p * 0.2, 0]], 0.17, 0.03, BRONZE, metal); // prettier-ignore
@@ -188,7 +266,13 @@ export function observatoire(p: Palier): Sculpture {
   const s = new Sculpture();
   socle(s, 2.3);
   s.disque(C, [0, 1.3, 0], 1.6, 1.35, 1.05, PIERRE, roc);
-  ronde(6, 1.5, (x, z, a) => void s.bloc(C, [x, 1.35, z], [0.17, 0.5, 0.16], 0.12, 'equipe', { rot: [0, a, 0], matiere: 'lueur' }), PI / 6);
+  ronde(
+    6,
+    1.5,
+    (x, z, a) =>
+      void s.bloc(C, [x, 1.35, z], [0.17, 0.5, 0.16], 0.12, 'equipe', { rot: [0, a, 0], matiere: 'lueur' }),
+    PI / 6,
+  );
   s.anneau(C, [0, 2.32, 0], 1.4, 0.13, BRONZE, metal);
   s.boule(C, [0, 2.3, 0], [1.3, 1.0, 1.3], 0x34406e, { matiere: 'laque', rigide: true });
   porte(s, 1.45, 0.42, 1.0, 'equipe');
@@ -213,11 +297,25 @@ export function tour(p: Palier, grande: boolean): Sculpture {
   contreforts(s, 4, e * 1.15, grande ? 1.7 : 1.2, e * 0.26, PI / 4);
   s.disque(C, [0, 0.4 + h / 2, 0], e, e * 0.62, h / 2, PIERRE, roc);
   s.anneau(C, [0, 0.4 + h * 0.4, 0], e * 0.86, 0.09, BRONZE, metal);
-  ronde(4, e * 0.76, (x, z, a) => void s.bloc(C, [x, 0.4 + h * 0.66, z], [0.11, h * 0.14, 0.16], 0.08, 'equipe', { rot: [0, a, 0], matiere: 'lueur' }));
+  ronde(
+    4,
+    e * 0.76,
+    (x, z, a) =>
+      void s.bloc(C, [x, 0.4 + h * 0.66, z], [0.11, h * 0.14, 0.16], 0.08, 'equipe', {
+        rot: [0, a, 0],
+        matiere: 'lueur',
+      }),
+  );
   s.disque(C, [0, 0.55 + h, 0], e * 0.7, e * 1.12, 0.26, OMBRE, roc);
   s.anneau(C, [0, 0.8 + h, 0], e * 1.08, 0.1, BRONZE, metal);
   coeur(s, 1.05 + h, grande ? 0.44 : 0.32 + p * 0.05, grande ? 0.78 : 0.55 + p * 0.1);
-  if (grande || p > 1) ronde(4, e * 0.98, (x, z, a) => void s.bloc(C, [x, h * 0.78, z], [0.26, 0.62, 0.04], 0.03, 'equipe', { rot: [0, a, 0] }), PI / 4);
+  if (grande || p > 1)
+    ronde(
+      4,
+      e * 0.98,
+      (x, z, a) => void s.bloc(C, [x, h * 0.78, z], [0.26, 0.62, 0.04], 0.03, 'equipe', { rot: [0, a, 0] }),
+      PI / 4,
+    );
   return s;
 }
 
@@ -228,10 +326,20 @@ export function piedestal(p: Palier): Sculpture {
   s.disque(C, [0, 0.95, 0], 1.45, 1.25, 0.55, CLAIR, roc);
   s.anneau(C, [0, 1.5, 0], 1.22, 0.1, BRONZE, metal);
   s.disque(C, [0, 1.62, 0], 1.12, 1.05, 0.14, OMBRE, roc);
-  ronde(4, 1.36, (x, z, a) => void s.bloc(C, [x, 0.98, z], [0.34, 0.3, 0.08], 0.05, 'equipe', { rot: [0, a, 0], matiere: 'lueur' }));
-  ronde(4, 1.85, (x, z) => {
-    s.disque(C, [x, 0.75, z], 0.22, 0.32, 0.3, OMBRE, roc);
-    s.cristal(C, [x, 1.3 + p * 0.12, z], [0.18, 0.42 + p * 0.12, 0.18], 'equipe');
-  }, PI / 4);
+  ronde(
+    4,
+    1.36,
+    (x, z, a) =>
+      void s.bloc(C, [x, 0.98, z], [0.34, 0.3, 0.08], 0.05, 'equipe', { rot: [0, a, 0], matiere: 'lueur' }),
+  );
+  ronde(
+    4,
+    1.85,
+    (x, z) => {
+      s.disque(C, [x, 0.75, z], 0.22, 0.32, 0.3, OMBRE, roc);
+      s.cristal(C, [x, 1.3 + p * 0.12, z], [0.18, 0.42 + p * 0.12, 0.18], 'equipe');
+    },
+    PI / 4,
+  );
   return s;
 }

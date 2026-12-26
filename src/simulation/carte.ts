@@ -134,11 +134,7 @@ export const CAMPS: readonly { pos: Vec; bonus: 'force' | 'vitesse'; chef?: bool
 
 /** Où le boss peut apparaître : au centre, ou dans une des deux clairières symétriques ; tiré au sort
     à chaque fois (et annoncé une minute avant sur la carte) pour ne pas favoriser le plus proche. */
-export const LIEUX_BOSS: readonly Vec[] = [
-  { ...CENTRE },
-  surPlan(44, 30),
-  surPlan(76, 90),
-];
+export const LIEUX_BOSS: readonly Vec[] = [{ ...CENTRE }, surPlan(44, 30), surPlan(76, 90)];
 
 /** Antennes relais à capturer. */
 /** Recul de la cabane d'un camp derrière ses bestioles (vers l'extérieur de la carte) et son rayon plein. */
@@ -154,10 +150,7 @@ export function cabaneCamp(pos: Vec): Vec {
   };
 }
 
-export const ANTENNES: readonly Vec[] = [
-  surPlan(28, 76),
-  surPlan(92, 44),
-];
+export const ANTENNES: readonly Vec[] = [surPlan(28, 76), surPlan(92, 44)];
 
 /** Endroits où un colis peut tomber (dans les zones entre les avenues). */
 export const POINTS_COLIS: readonly Vec[] = [

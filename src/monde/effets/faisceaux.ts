@@ -90,7 +90,7 @@ void main() {
   }
   float a = clamp(v, 0.0, 1.0) * vC.a;
   if (a < 0.004) discard;
-  gl_FragColor = vec4(voile(vC.rgb * 1.7 + vec3(1.1) * clamp(c, 0.0, 1.0), vP) * a, a * 0.12);
+  gl_FragColor = vec4(voile(vC.rgb * 1.1 + vec3(0.8) * clamp(c, 0.0, 1.0), vP) * a, a * 0.3);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`;

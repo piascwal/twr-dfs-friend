@@ -43,7 +43,15 @@ export class Pose {
   }
 
   /** Place le personnage dans le monde et calcule la matrice de chaque os. */
-  calcule(squelette: readonly Os[], x: number, y: number, z: number, cap: number, taille: number, tete = 1): void {
+  calcule(
+    squelette: readonly Os[],
+    x: number,
+    y: number,
+    z: number,
+    cap: number,
+    taille: number,
+    tete = 1,
+  ): void {
     this.quat.setFromEuler(this.euler.set(0, cap, 0));
     this.racine.compose(this.pivot.set(x, y, z), this.quat, new Vector3().setScalar(taille));
     this.quat.setFromEuler(this.euler.set(this.corps.x, this.corps.y, this.corps.z));
@@ -54,7 +62,11 @@ export class Pose {
       const m = this.matrices[i] as Matrix4;
       const a = this.angles;
       this.quat.setFromEuler(this.euler.set(a[i * 3] ?? 0, a[i * 3 + 1] ?? 0, a[i * 3 + 2] ?? 0));
-      this.local.compose(this.pivot.set(os.pivot[0], os.pivot[1], os.pivot[2]), this.quat, i === O.tete ? this.gros.setScalar(tete) : UN);
+      this.local.compose(
+        this.pivot.set(os.pivot[0], os.pivot[1], os.pivot[2]),
+        this.quat,
+        i === O.tete ? this.gros.setScalar(tete) : UN,
+      );
       this.local.multiply(this.retour.makeTranslation(-os.pivot[0], -os.pivot[1], -os.pivot[2]));
       m.multiplyMatrices(os.parent < 0 ? this.racine : (this.matrices[os.parent] as Matrix4), this.local);
     });

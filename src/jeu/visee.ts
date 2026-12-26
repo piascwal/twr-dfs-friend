@@ -1,94 +1,93 @@
-/* Ce que vise un toucher sur la carte. Ordre de priorité, pour qu'on touche ce qu'on voit :
-   1. la pastille « + » d'un emplacement (dessinée par-dessus les bâtiments), puis un ennemi (héros, recrue,
-      neutre) : il devient la cible du héros ;
-   2. l'emprise au sol d'un bâtiment (sa base) ;
-   3. le losange d'un emplacement, même en partie caché derrière un bâtiment devant lui ;
-   4. le corps du bâtiment, de sa base jusqu'à son toit. */
+/* Ce que vise un clic sur le monde, dans l'ordre où on le voit : la pastille « + » d'un emplacement libre
+   (à la base seulement), un ennemi, un bâtiment, sinon le sol. */
 import { BATIMENTS, RAYON_TAILLE } from '../donnees/batiments';
 import { TOURS } from '../donnees/reglages';
-import { estExplore, estVisible, type Brouillard } from '../rendu/brouillard';
-import { cachePour } from '../simulation/lieux';
-import { TAILLE_PASTILLE } from '../rendu/emplacements';
-import { versEcran, versSol, type Camera } from '../rendu/iso';
+import { ALLURES } from '../monde/acteurs/figurants';
+import { RAYON_PASTILLE } from '../monde/dessus/pastilles';
+import type { Monde } from '../monde/monde';
+import { hauteurSol } from '../monde/relief';
 import { positionsEmplacements } from '../simulation/carte';
-import { emplacementDispo } from '../simulation/economie';
-import type { Batiment, Siege, Vec } from '../simulation/types';
-import type { Cible } from '../ui/hud';
-import type { Session } from './session';
+import { emplacementDispo, heroALaBase } from '../simulation/economie';
+import type { Batiment, Etat, Vec } from '../simulation/types';
 
-/** Demi-côté du losange d'un emplacement, en mètres. */
-const DEMI_EMPLACEMENT = 1.8;
-/** Hauteur jusqu'où on peut toucher un bâtiment au-dessus de son emprise, en mètres (pas de 0,5 m). */
-const HAUTEUR_TOUCHER = 7;
-/** Part de la pastille « + » qui réagit au toucher (un peu plus large que le dessin). */
-const PRISE_PASTILLE = 0.75;
-/** Rayon (en mètres à l'écran) autour du corps d'un ennemi qui le désigne. */
-const PRISE_ENNEMI = 1.3;
+export type Cible =
+  | { genre: 'emplacement'; ou: number }
+  | { genre: 'batiment'; id: number }
+  | { genre: 'ennemi'; id: number; pos: Vec }
+  | { genre: 'sol'; pos: Vec };
+
+/** Rayon (mètres à l'écran) autour du corps d'un ennemi qui le désigne. */
+const PRISE_ENNEMI = 1.25;
+/** Emprise d'un emplacement au sol, et part de la hauteur d'un bâtiment qui réagit. */
+const PRISE_EMPLACEMENT = 1.7;
+const PRISE_TOIT = 0.75;
 
 const rayon = (b: Batiment): number =>
   b.type === 'tour' ? TOURS.rayon : RAYON_TAILLE[BATIMENTS[b.type].taille];
-const dans = (p: Vec, c: Vec, r: number): boolean => Math.abs(p.x - c.x) < r && Math.abs(p.y - c.y) < r;
 
-function emplacementsLibres(session: Session): { p: Vec; i: number }[] {
-  const etat = session.etat();
-  const siege: Siege = session.siege;
-  return positionsEmplacements(siege)
-    .map((p, i) => ({ p, i }))
-    .filter(({ i }) => emplacementDispo(etat, siege, i));
+/** Le point du sol sous ce point de l'écran, relief compris (quelques allers-retours suffisent). */
+export function solSous(m: Monde, x: number, y: number): Vec {
+  let p = m.camera.versSol(x, y);
+  for (let i = 0; i < 3; i++) p = m.camera.versSol(x, y, Math.max(0, hauteurSol(p.x, p.y)));
+  return p;
 }
 
-/** Son bâtiment ouvre sa fiche ; un bâtiment adverse devient la cible du héros. */
-const quoi = (b: Batiment, siege: Siege): Cible =>
-  b.siege === siege ? { genre: 'batiment', id: b.id } : { genre: 'ennemi', id: b.id };
+function emplacementSous(m: Monde, etat: Etat, x: number, y: number, sol: Vec): number {
+  if (!heroALaBase(etat, m.siege)) return -1;
+  return positionsEmplacements(m.siege).findIndex((p, i) => {
+    if (!emplacementDispo(etat, m.siege, i)) return false;
+    const e = m.camera.versEcran(p, hauteurSol(p.x, p.y) + 0.9);
+    const pastille = Math.hypot(e.x - x, e.y - y) < RAYON_PASTILLE * 1.4;
+    return pastille || Math.hypot(p.x - sol.x, p.y - sol.y) < PRISE_EMPLACEMENT;
+  });
+}
 
-/** Héros ou recrue adverse (ou neutre) visible sous le doigt : on touche son corps, pas ses pieds. */
-function ennemiSous(cam: Camera, session: Session, b: Brouillard, x: number, y: number): number | null {
-  const etat = session.etat();
-  const prise = cam.echelle * PRISE_ENNEMI;
+/** Héros ou troupe adverse sous le pointeur : on touche son corps, pas ses pieds. */
+function ennemiSous(m: Monde, etat: Etat, x: number, y: number): Cible | null {
   const corps = [
     ...etat.heros
-      .filter((h) => h.siege !== session.siege && h.reapparition <= 0 && !cachePour(etat, h, session.siege))
-      .map((h) => ({ id: h.id, pos: h.pos, z: 1.6 })),
-    ...etat.unites.filter((u) => u.camp !== session.siege).map((u) => ({ id: u.id, pos: u.pos, z: 1 })),
-  ].filter((c) => estVisible(b, c.pos));
-  let meilleur: number | null = null;
-  let ecart = prise;
+      .filter((h) => h.siege !== m.siege && h.reapparition <= 0 && m.seVoit(etat, h))
+      .map((h) => ({ id: h.id, pos: h.pos, z: 1.6, bonus: 0.4 })),
+    ...etat.unites
+      .filter((u) => u.camp !== m.siege && m.brume.estVisible(u.pos))
+      .map((u) => {
+        const gros = u.genre === 'boss' || u.genre === 'mascotte' || u.genre === 'chef';
+        return { id: u.id, pos: u.pos, z: gros ? 2.4 : 1, bonus: gros ? 1.6 : 0 };
+      }),
+  ];
+  let meilleur: Cible | null = null;
+  let ecart = 1;
   for (const c of corps) {
-    const e = versEcran(cam, c.pos, c.z);
-    const d = Math.hypot(e.x - x, e.y - y);
-    if (d < ecart) [meilleur, ecart] = [c.id, d];
+    const pos = m.troupe.posDe(c.id) ?? c.pos;
+    const e = m.camera.versEcran(pos, hauteurSol(pos.x, pos.y) + c.z);
+    const d = Math.hypot(e.x - x, e.y - y) / (m.camera.echelle * (PRISE_ENNEMI + c.bonus));
+    if (d < ecart) [meilleur, ecart] = [{ genre: 'ennemi', id: c.id, pos }, d];
   }
   return meilleur;
 }
 
-export function cibleSous(
-  cam: Camera | null,
-  session: Session,
-  brouillard: Brouillard,
-  x: number,
-  y: number,
-): Cible | null {
-  if (!cam) return null;
-  const libres = emplacementsLibres(session);
-  const prise = cam.echelle * TAILLE_PASTILLE * PRISE_PASTILLE;
-  const pastille = libres.find(({ p }) => {
-    const c = versEcran(cam, p);
-    return Math.hypot(c.x - x, c.y - y) < prise;
+/** Bâtiment dont le pied, le corps ou le toit est sous le pointeur ; le plus proche de l'œil gagne. */
+function batimentSous(m: Monde, etat: Etat, x: number, y: number): Batiment | undefined {
+  const touches = etat.batiments.filter((b) => {
+    if (b.siege !== m.siege && !m.brume.estExplore(b.pos)) return false;
+    const sol = hauteurSol(b.pos.x, b.pos.y);
+    const pied = m.camera.versEcran(b.pos, sol);
+    const toit = m.camera.versEcran(b.pos, sol + ALLURES[b.type].haut * PRISE_TOIT);
+    const t = Math.max(0, Math.min(1, (y - pied.y) / (toit.y - pied.y || 1)));
+    const large = rayon(b) * m.camera.echelle * (1 - t * 0.35);
+    return Math.hypot(x - (pied.x + (toit.x - pied.x) * t), y - (pied.y + (toit.y - pied.y) * t)) < large;
   });
-  if (pastille) return { genre: 'emplacement', ou: pastille.i };
-  const ennemi = ennemiSous(cam, session, brouillard, x, y);
-  if (ennemi !== null) return { genre: 'ennemi', id: ennemi };
-  const etat = session.etat();
-  const visibles = etat.batiments.filter((b) => b.siege === session.siege || estExplore(brouillard, b.pos));
-  const sol = versSol(cam, x, y);
-  const base = visibles.find((b) => dans(sol, b.pos, rayon(b)));
-  if (base) return quoi(base, session.siege);
-  const losange = libres.find(({ p }) => dans(sol, p, DEMI_EMPLACEMENT));
-  if (losange) return { genre: 'emplacement', ou: losange.i };
-  for (let z = 0.5; z <= HAUTEUR_TOUCHER; z += 0.5) {
-    const p = versSol(cam, x, y + z * cam.echelle);
-    const b = visibles.find((v) => dans(p, v.pos, rayon(v)));
-    if (b) return quoi(b, session.siege);
-  }
-  return null;
+  return touches.sort((a, b) => m.camera.versEcran(b.pos).y - m.camera.versEcran(a.pos).y)[0];
+}
+
+export function cibleSous(m: Monde, etat: Etat, x: number, y: number): Cible {
+  const sol = solSous(m, x, y);
+  const ou = emplacementSous(m, etat, x, y, sol);
+  if (ou >= 0) return { genre: 'emplacement', ou };
+  const ennemi = ennemiSous(m, etat, x, y);
+  if (ennemi) return ennemi;
+  const b = batimentSous(m, etat, x, y);
+  if (b)
+    return b.siege === m.siege ? { genre: 'batiment', id: b.id } : { genre: 'ennemi', id: b.id, pos: b.pos };
+  return { genre: 'sol', pos: sol };
 }

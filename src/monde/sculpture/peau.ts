@@ -23,7 +23,11 @@ function pente(f: Champ, p: P3, e: number): P3 {
 const point = (a: P3, b: P3): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 
 const memeAllure = (a: Trait, b: Trait): boolean =>
-  a.couleur.every((v, i) => v === b.couleur[i]) && a.motif.every((v, i) => v === b.motif[i]) && a.matiere === b.matiere && a.equipe === b.equipe && b.fond > 0;
+  a.couleur.every((v, i) => v === b.couleur[i]) &&
+  a.motif.every((v, i) => v === b.motif[i]) &&
+  a.matiere === b.matiere &&
+  a.equipe === b.equipe &&
+  b.fond > 0;
 
 /** Le champ qui s'annule sur la limite entre la matière d'ici et sa voisine la plus proche. */
 function limite(traits: readonly Trait[], ici: Trait, p: P3, pas: number): Champ | null {
@@ -38,7 +42,9 @@ function limite(traits: readonly Trait[], ici: Trait, p: P3, pas: number): Champ
     if (e >= ecart) continue;
     ecart = e;
     const p1 = ici.mode === 'peint' ? ici : t;
-    champ = peinture ? p1.forme.distance : (x, y, z): number => t.forme.distance(x, y, z) - ici.forme.distance(x, y, z);
+    champ = peinture
+      ? p1.forme.distance
+      : (x, y, z): number => t.forme.distance(x, y, z) - ici.forme.distance(x, y, z);
   }
   return champ;
 }
@@ -174,7 +180,11 @@ export class Peau {
     flottants('normal', this.normales);
     flottants('color', this.couleurs);
     const octets = (v: number[]): BufferAttribute =>
-      new BufferAttribute(Uint8Array.from(v, (x) => Math.round(x * 255)), 4, true);
+      new BufferAttribute(
+        Uint8Array.from(v, (x) => Math.round(x * 255)),
+        4,
+        true,
+      );
     g.setAttribute('aMatiere', octets(this.matieres));
     g.setAttribute('aMotif', octets(this.motifs));
     g.setAttribute('aPoids', octets(this.poids));

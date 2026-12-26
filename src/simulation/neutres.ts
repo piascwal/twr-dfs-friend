@@ -50,7 +50,7 @@ function colis(etat: Etat, dt: number): void {
   const pos = libres[entier(etat, libres.length)];
   if (!pos) return;
   etat.coffres.push({ id: nouvelId(etat), pos: { ...pos } });
-  annonce(etat, 'Un colis surprise est tombé !');
+  annonce(etat, 'Un coffre ancien est apparu !');
 }
 
 /** Ouvre un colis : un objet que le héros n'a pas encore, ou des ressources. */
@@ -67,7 +67,7 @@ function ouvre(etat: Etat, h: Heros): void {
   } else if (j) {
     j.stock.materiaux += COLIS_RESSOURCES.materiaux;
     j.stock.argent += COLIS_RESSOURCES.argent;
-    annonce(etat, 'Colis : +150 matériaux, +150 argent', h.siege);
+    annonce(etat, 'Coffre : +150 pierre, +150 or', h.siege);
   }
   etat.sons.push('coffre');
 }
@@ -103,7 +103,7 @@ function antennes(etat: Etat, dt: number): void {
     a.proprio = seul;
     a.capture = 0;
     eclat(etat, 'niveau', a.pos, 2, '#ffffff', 0.8);
-    annonce(etat, 'Antenne capturée !', seul);
+    annonce(etat, 'Obélisque capturé !', seul);
   }
 }
 

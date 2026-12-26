@@ -1,132 +1,63 @@
-/* Cartes de talent, en tête de la fiche du héros : façon cartes de jeu mobile (médaillon, ruban,
-   couleur par famille, apparition). */
-.talents {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-}
-
-.talents:empty {
-  display: none;
-}
-
+/* Le choix d'un talent, en tête de la fiche du héros : trois cartes (attaque, défense, équipe). */
 .titre-talent {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  animation: talent-titre 0.4s ease-out both;
+  text-align: center;
 }
 
 .titre-talent .ruban {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 4px 22px;
-  font-weight: 900;
-  font-size: max(16px, calc(var(--u) * 2.4));
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  font-style: italic;
-  color: #fff;
-  text-shadow: 0 2px 0 #140c26;
-  background: linear-gradient(180deg, #8f82ff 0%, #6a5af0 48%, #5546d6 52%, #4231b8 100%);
-  clip-path: polygon(0 0, 100% 0, 94% 50%, 100% 100%, 0 100%, 6% 50%);
-  filter: drop-shadow(0 3px 0 #140c26);
+  display: block;
+  font: 900 1.2em var(--titres);
+  color: var(--or-clair);
 }
 
-.titre-talent small {
-  font-weight: 800;
-  color: #fff;
-  text-shadow: 0 2px 3px rgba(0, 0, 0, 0.9);
+.titre-talent .ico {
+  margin: 0 0.5em;
+  color: var(--or);
 }
 
 .talents .cartes {
   display: flex;
-  gap: max(8px, calc(var(--u) * 1.4));
-  align-items: stretch;
+  gap: 8px;
+  margin: 8px 0;
 }
 
 .carte-talent {
-  --c1: #ff7a45;
-  --c2: #b3261e;
-  position: relative;
+  --ton: #ff7a52;
   flex: 1 1 0;
   min-width: 0;
-  padding: 22px 10px 12px;
-  border: 3px solid #fff3c4;
-  border-radius: 16px;
-  background:
-    radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.35), transparent 60%),
-    linear-gradient(170deg, var(--c1), var(--c2));
-  box-shadow:
-    0 5px 0 rgba(0, 0, 0, 0.45),
-    inset 0 -6px 0 rgba(0, 0, 0, 0.2),
-    0 0 18px color-mix(in srgb, var(--c1) 60%, transparent);
-  color: #fff;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
+  padding: 10px 6px;
   text-align: center;
-  overflow: hidden;
-  cursor: pointer;
-  animation:
-    talent-entree 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both,
-    talent-flotte 2.4s ease-in-out infinite;
-  animation-delay: calc(var(--rang) * 0.09s), calc(0.5s + var(--rang) * 0.3s);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ton) 42%, #0d1426), #0b1122 75%);
+  border: 1px solid var(--ton);
+  animation: carte 0.35s ease-out both;
+  animation-delay: calc(var(--rang) * 0.07s);
 }
 
 .carte-talent.defense {
-  --c1: #4fd88a;
-  --c2: #13795b;
+  --ton: #57d98a;
 }
 
 .carte-talent.equipe {
-  --c1: #6aa7ff;
-  --c2: #4b2fb3;
-}
-
-/* reflet qui traverse la carte */
-.carte-talent::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, 0.45) 50%, transparent 65%);
-  transform: translateX(-120%);
-  animation: talent-reflet 3s ease-in-out infinite;
-  animation-delay: calc(1s + var(--rang) * 0.4s);
-  pointer-events: none;
-}
-
-.carte-talent:active {
-  transform: scale(0.94);
+  --ton: #6aa7ff;
 }
 
 .carte-talent .famille {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  padding: 2px 0;
-  font-size: 11px;
-  font-weight: 900;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  background: rgba(0, 0, 0, 0.28);
+  margin: 0;
+  color: var(--ton);
 }
 
 .carte-talent .medaillon {
-  width: max(40px, calc(var(--u) * 6));
-  height: max(40px, calc(var(--u) * 6));
-  border-radius: 50%;
   display: grid;
   place-items: center;
-  background: radial-gradient(circle at 35% 30%, #fff8d8, #ffcf3d 55%, #c98600);
-  border: 3px solid #fff;
-  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35);
-  color: #4a2a00;
+  width: max(42px, calc(var(--u) * 5));
+  aspect-ratio: 1;
+  border-radius: 50%;
+  color: #fff;
+  border: 2px solid var(--ton);
+  background: #0a0f1c;
 }
 
 .carte-talent .medaillon .ico {
@@ -135,147 +66,23 @@
 }
 
 .carte-talent b {
-  font-size: max(15px, calc(var(--u) * 2.1));
-  font-weight: 900;
   line-height: 1.1;
-  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
 }
 
 .carte-talent small {
-  font-size: max(12px, calc(var(--u) * 1.6));
-  font-weight: 700;
-  line-height: 1.15;
-  padding: 3px 6px;
-  border-radius: 8px;
-  background: rgba(0, 0, 0, 0.25);
+  color: var(--texte);
 }
 
-@keyframes talent-entree {
+@media (hover: hover) {
+  .carte-talent:hover {
+    box-shadow: 0 0 18px color-mix(in srgb, var(--ton) 60%, transparent);
+    filter: brightness(1.2);
+  }
+}
+
+@keyframes carte {
   from {
     opacity: 0;
-    transform: translateY(40px) scale(0.6) rotate(-6deg);
-  }
-}
-
-@keyframes talent-flotte {
-  50% {
-    translate: 0 -4px;
-  }
-}
-
-@keyframes talent-reflet {
-  40%,
-  100% {
-    transform: translateX(120%);
-  }
-}
-
-@keyframes talent-titre {
-  from {
-    opacity: 0;
-    transform: scale(1.6);
-  }
-}
-
-@media (max-height: 420px) {
-  .carte-talent {
-    padding-top: 18px;
-    gap: 2px;
-  }
-  .carte-talent .famille {
-    font-size: 9px;
-  }
-}
-
-/* Pastille sur le portrait du héros : un talent attend, on touche la tête pour choisir. */
-.carte-joueur .portrait.a-choisir {
-  animation: portrait-talent 1.2s ease-in-out infinite;
-}
-
-.pastille-talent {
-  position: absolute;
-  right: -5px;
-  top: -5px;
-  width: 18px;
-  height: 18px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  color: #fff;
-  background: linear-gradient(135deg, #7b3cff, #ff4fa3);
-  border: 2px solid #140c26;
-  animation: pastille-talent 1.2s ease-in-out infinite;
-}
-
-.pastille-talent svg {
-  width: 10px;
-  height: 10px;
-}
-
-/* La fiche du héros s'élargit quand elle propose un talent. */
-.fiche.avec-talents {
-  width: min(520px, 62vw);
-}
-
-.fiche .talents {
-  padding: 4px 0 8px;
-}
-
-@keyframes portrait-talent {
-  50% {
-    box-shadow:
-      0 0 0 4px rgba(255, 79, 163, 0.55),
-      0 0 16px 4px rgba(123, 60, 255, 0.6);
-  }
-}
-
-@keyframes pastille-talent {
-  50% {
-    transform: scale(1.15);
-  }
-}
-
-/* Dans la fiche : cartes plus compactes, le texte tient sur la largeur de la carte. */
-.fiche .titre-talent .ruban {
-  font-size: 15px;
-  padding: 3px 18px;
-}
-
-.fiche .carte-talent {
-  padding: 16px 6px 8px;
-  gap: 4px;
-}
-
-.fiche .carte-talent .medaillon {
-  width: 42px;
-  height: 42px;
-}
-
-.fiche .carte-talent b {
-  font-size: 14px;
-  overflow-wrap: anywhere;
-}
-
-.fiche .carte-talent small {
-  font-size: 11px;
-}
-
-@media (max-height: 500px) {
-  .fiche .carte-talent .medaillon {
-    width: 30px;
-    height: 30px;
-  }
-
-  .fiche .carte-talent b {
-    font-size: 12px;
-  }
-
-  .fiche .carte-talent small {
-    font-size: 10px;
-    padding: 2px 4px;
-  }
-
-  .fiche .titre-talent .ruban {
-    font-size: 12px;
+    transform: translateY(26px);
   }
 }

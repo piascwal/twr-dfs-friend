@@ -46,7 +46,7 @@ function paire(etat: Etat, j: Joueur, i: number): string {
 export function ongletRecherches(etat: Etat, j: Joueur): string {
   const labo = etat.batiments.some((b) => b.siege === j.siege && b.type === 'laboratoire');
   if (!labo)
-    return `<div class="vide">${icone('laboratoire')}<span>Construis un laboratoire (âge 2) pour débloquer les recherches. Chaque paire propose deux choix : prendre l'un ferme l'autre.</span></div>`;
+    return `<div class="vide">${icone('laboratoire')}<span>Construis un observatoire (âge 2) pour débloquer les recherches. Chaque paire propose deux choix : prendre l'un ferme l'autre.</span></div>`;
   return `<div class="liste-paires">${RECHERCHES.map((_, i) => paire(etat, j, i)).join('')}</div>`;
 }
 
@@ -57,7 +57,7 @@ export function blocAge(j: Joueur): string {
   const nouveaux = CONSTRUCTIBLES.filter((t) => BATIMENTS[t].age === j.age + 1).map((t) => BATIMENTS[t].nom);
   const gains = [
     `Niveau max des bâtiments : ${niveauMaxPourAge(j.age)} ${icone('ameliorer')} <b>${niveauMaxPourAge(j.age + 1)}</b>`,
-    `PV du QG : ${pvAuNiveau('qg', j.age)} ${icone('ameliorer')} <b>${pvAuNiveau('qg', j.age + 1)}</b>`,
+    `PV de la citadelle : ${pvAuNiveau('qg', j.age)} ${icone('ameliorer')} <b>${pvAuNiveau('qg', j.age + 1)}</b>`,
     nouveaux.length ? `Nouveau : <b>${nouveaux.join(', ')}</b>` : '',
     RECHERCHES.some((p) => p.age === j.age + 1) ? 'De nouvelles recherches' : '',
   ].filter(Boolean);
@@ -66,7 +66,7 @@ export function blocAge(j: Joueur): string {
       <div class="sous-titre">Âge ${j.age + 1} : ${NOMS_AGES[j.age + 1]} · ${j.pointsQg} / ${n} points</div>
       <div class="jauge xp"><i style="width:${Math.round((j.pointsQg / n) * 100)}%"></i></div>
       <ul>${gains.map((g) => `<li>${g}</li>`).join('')}</ul>
-      <small class="suivant">Chaque niveau du joueur donne un point : place-le sur le QG pour avancer.</small>
+      <small class="suivant">Chaque niveau du joueur donne un point : place-le sur la citadelle pour avancer.</small>
     </div>`;
 }
 
@@ -75,8 +75,8 @@ export function blocEntrainement(etat: Etat, j: Joueur): string {
   const apres = Math.round(ENTRAINEMENT.gain * (j.entrainement + 1) * 100);
   const cout = coutReel(etat, j.siege, coutEntrainement(j.entrainement));
   return `<div class="bloc">
-      <div class="detail-titre">${icone('caserne')}<b>Entraînement des recrues</b><span>${j.entrainement} séance${j.entrainement > 1 ? 's' : ''}</span></div>
-      <div class="effet">Recrues : PV et dégâts +${avant} % ${icone('ameliorer')} <b>+${apres} %</b></div>
+      <div class="detail-titre">${icone('caserne')}<b>Entraînement des gardes</b><span>${j.entrainement} séance${j.entrainement > 1 ? 's' : ''}</span></div>
+      <div class="effet">Gardes : PV et dégâts +${avant} % ${icone('ameliorer')} <b>+${apres} %</b></div>
       <button class="btn principal${assez(cout, j.stock) ? '' : ' grise'}" data-action="entraine">
         ${icone('ameliorer')}<span>Entraîner</span><span class="prix">${coutHtml(cout, j.stock)}</span>
       </button>

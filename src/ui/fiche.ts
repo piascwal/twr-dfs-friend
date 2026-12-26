@@ -3,6 +3,7 @@
    direct et se referme par sa croix, par un toucher sur la carte à côté, ou d'elle-même si le bâtiment tombe. */
 import { herosDe } from '../simulation/etat';
 import { batimentSur } from '../simulation/etat';
+import { heroALaBase } from '../simulation/economie';
 import type { Commande, Etat, Siege } from '../simulation/types';
 import { el } from './dom';
 import { htmlFicheBatiment, htmlFicheHeros } from './fiche-contenu';
@@ -19,7 +20,6 @@ export type Sujet =
 
 export interface OptionsFiche {
   siege: Siege;
-  nom: (perso: string) => string;
   portrait: (perso: string) => string | null;
   envoie: (c: Commande) => void;
   /** Prévient de ce qui est mis en avant (fiche ouverte) ; null quand elle se ferme. */
@@ -80,10 +80,17 @@ export class Fiche {
     }
     if (s.genre === 'heros') {
       const h = herosDe(etat, this.o.siege);
-      return h ? htmlFicheHeros(etat, h, this.o.nom(h.perso), this.o.portrait(h.perso)) : null;
+      return h ? htmlFicheHeros(etat, h, this.o.portrait(h.perso)) : null;
     }
     const b = etat.batiments.find((x) => x.id === s.id);
-    return b ? htmlFicheBatiment(etat, b, this.o.siege, this.o.nom) : null;
+    return b ? htmlFicheBatiment(etat, b, this.o.siege) : null;
+  }
+
+  /** Rien ne se bâtit à distance : la fiche le rappelle quand le héros est loin de sa base. */
+  private loin(etat: Etat): boolean {
+    const s = this.sujet;
+    if (!s || s.genre === 'heros' || heroALaBase(etat, this.o.siege)) return false;
+    return s.genre === 'emplacement' || etat.batiments.some((b) => b.id === s.id && b.siege === this.o.siege);
   }
 
   /** À appeler à chaque image. */
@@ -94,7 +101,12 @@ export class Fiche {
     const h = herosDe(etat, this.o.siege);
     this.element.classList.toggle('avec-talents', this.sujet?.genre === 'heros' && palierEnAttente(h) >= 0);
     this.element.classList.toggle('large', this.sujet?.genre !== 'heros');
-    const html = `<button class="rond fermer" data-fiche="fermer" title="Fermer">${icone('fermer')}</button>${contenu}`;
+    const loin = this.loin(etat);
+    this.element.classList.toggle('loin', loin);
+    const rappel = loin
+      ? `<p class="rappel">${icone('qg')}Ramène ton héros à la base pour bâtir et améliorer.</p>`
+      : '';
+    const html = `<button class="rond fermer" data-fiche="fermer" title="Fermer">${icone('fermer')}</button>${rappel}${contenu}`;
     if (this.element.dataset.h === html) return;
     const defile = this.element.scrollTop;
     this.element.dataset.h = html;

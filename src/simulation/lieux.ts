@@ -6,10 +6,7 @@ import type { Etat, Heros, Siege, SortePlante, Vec } from './types';
 
 /** Les deux scènes où apparaissent les mascottes, symétriques par rapport au centre (au sud-est et au
     nord-ouest de la rivière) : la mascotte change de scène à chaque fois, pour ne favoriser personne. */
-export const SCENES_MASCOTTE: readonly Vec[] = [
-  surPlan(80, 71),
-  surPlan(40, 49),
-];
+export const SCENES_MASCOTTE: readonly Vec[] = [surPlan(80, 71), surPlan(40, 49)];
 /** La scène où se tient (ou arrivera) la mascotte. */
 export const sceneDe = (etat: Etat): Vec => SCENES_MASCOTTE[etat.mascotte.scene] ?? SCENES_MASCOTTE[0]!;
 /** Rayon plein de la scène (on ne la traverse pas). */

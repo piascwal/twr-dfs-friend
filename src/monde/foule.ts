@@ -69,7 +69,9 @@ ${GLSL_MOTIFS}`;
 
 /** Matière des personnages : couleur et matière par sommet, tissu d'équipe, éclair de coup, transparence. */
 function matiere(os: DataTexture, visage: TraitsVisage | undefined): MeshStandardMaterial {
-  const m = habille(new MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1 }), { lisere: 0.5 });
+  const m = habille(new MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1 }), {
+    lisere: 0.5,
+  });
   const avant = m.onBeforeCompile.bind(m);
   m.onBeforeCompile = (s, r): void => {
     avant(s, r);
@@ -81,7 +83,10 @@ function matiere(os: DataTexture, visage: TraitsVisage | undefined): MeshStandar
         'uniform sampler2D uOs;',
         'uniform sampler2D uOs;\nattribute vec4 aMatiere;\nattribute vec4 aEquipe;\nattribute vec2 aEtat;\nattribute vec4 aMotif;\nvarying vec4 vMotif;\nvarying vec3 vBase;\nvarying vec4 vMatiere;\nvarying vec4 vEquipe;\nvarying vec2 vEtat;',
       )
-      .replace('#include <uv_vertex>', '#include <uv_vertex>\nvMatiere = aMatiere;\nvEquipe = aEquipe;\nvEtat = aEtat;\nvMotif = aMotif;\nvBase = position;');
+      .replace(
+        '#include <uv_vertex>',
+        '#include <uv_vertex>\nvMatiere = aMatiere;\nvEquipe = aEquipe;\nvEtat = aEtat;\nvMotif = aMotif;\nvBase = position;',
+      );
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', `#include <common>\n${FRAGMENTS}`)
       .replace(
@@ -101,13 +106,19 @@ function matiere(os: DataTexture, visage: TraitsVisage | undefined): MeshStandar
         float grainT = fract(52.9829189 * fract(dot(floor(gl_FragCoord.xy), vec2(0.06711056, 0.00583715))));
         if (vEtat.y < 0.99 && grainT > vEtat.y) discard;`,
       )
-      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(0.34, vMatiere.g, vEquipe.a);')
+      .replace(
+        '#include <roughnessmap_fragment>',
+        'float roughnessFactor = mix(0.34, vMatiere.g, vEquipe.a);',
+      )
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${GLSL_MOTIF_RELIEF}`)
       .replace(
         '#include <lights_physical_fragment>',
         '#include <lights_physical_fragment>\nfloat mat1 = mix(1.0, 0.22, smoothstep(0.42, 0.7, vMatiere.g) * (1.0 - vMatiere.r) * vEquipe.a);\nmaterial.specularColor *= mat1;\nmaterial.specularColorBlended *= mat1;\nmaterial.specularF90 *= mat1;',
       )
-      .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = mix(0.95, vMatiere.r, vEquipe.a);')
+      .replace(
+        '#include <metalnessmap_fragment>',
+        'float metalnessFactor = mix(0.95, vMatiere.r, vEquipe.a);',
+      )
       .replace(
         '#include <emissivemap_fragment>',
         `totalEmissiveRadiance = diffuseColor.rgb * vMatiere.b * (1.5 + 0.3 * sin(uTemps * 3.0)) + diffuseColor.rgb * 0.07;
@@ -160,7 +171,11 @@ export class Foule {
     const g = geometrie.clone();
     g.setAttribute('aEquipe', this.equipe);
     g.setAttribute('aEtat', this.etat);
-    this.mesh = new InstancedMesh(g, matiere(this.os, geometrie.userData.visage as TraitsVisage | undefined), max);
+    this.mesh = new InstancedMesh(
+      g,
+      matiere(this.os, geometrie.userData.visage as TraitsVisage | undefined),
+      max,
+    );
     for (let i = 0; i < max; i++) this.mesh.setMatrixAt(i, IDENTITE);
     this.mesh.customDepthMaterial = profondeur(this.os);
     this.mesh.castShadow = this.mesh.receiveShadow = true;
@@ -178,8 +193,7 @@ export class Foule {
     let o = this.n * LARGEUR * 4;
     for (let i = 0; i < NOMBRE_OS; i++) {
       const m = (os[i] ?? IDENTITE).elements;
-      for (let l = 0; l < 3; l++)
-        for (let c = 0; c < 4; c++) this.donnees[o++] = m[c * 4 + l] ?? 0;
+      for (let l = 0; l < 3; l++) for (let c = 0; c < 4; c++) this.donnees[o++] = m[c * 4 + l] ?? 0;
     }
     this.equipe.setXYZW(this.n, e.couleur.r, e.couleur.g, e.couleur.b, e.statue ? 0 : 1);
     this.etat.setXY(this.n, e.eclair ?? 0, e.opacite ?? 1);

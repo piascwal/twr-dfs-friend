@@ -76,14 +76,27 @@ export class Solides {
     let [x, y] = [s.x, s.y];
     let z = 0;
     if (vivant) {
-      quadrupede(p, { marche: s.avance ? 1 : 0, phase: s.age * 15, temps: s.age, attaque: s.avance ? -1 : t, chute: -1 });
+      quadrupede(p, {
+        marche: s.avance ? 1 : 0,
+        phase: s.age * 15,
+        temps: s.age,
+        attaque: s.avance ? -1 : t,
+        chute: -1,
+      });
       x += Math.sin(s.cap) * (s.avance ?? 0) * t;
       y += Math.cos(s.cap) * (s.avance ?? 0) * t;
     } else z = (pousse - 1) * 1.6 * s.taille - Math.max(0, t - 0.75) * 5 * s.taille;
-    p.calcule(vivant ? QUADRUPEDE : DEBOUT, x, hauteurMarche(x, y) + z, y, s.cap, s.taille * (vivant ? 1 : rebond));
+    p.calcule(
+      vivant ? QUADRUPEDE : DEBOUT,
+      x,
+      hauteurMarche(x, y) + z,
+      y,
+      s.cap,
+      s.taille * (vivant ? 1 : rebond),
+    );
     f.ajoute(p.matrices, {
       couleur: this.couleur.set(s.couleur),
-      eclair: vivant ? 0.35 : Math.max(0, 0.5 - t * 2),
+      eclair: vivant ? 0.08 : Math.max(0, 0.5 - t * 2),
       opacite: vivant ? Math.min(0.75, (1 - t) * 1.5) : 1,
     });
   }

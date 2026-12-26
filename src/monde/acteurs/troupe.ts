@@ -1,7 +1,7 @@
 /* Tous les personnages de la partie : fait vivre un acteur par héros et par unité, et les dessine par
    foules d'un même modèle. Les modèles se sculptent en arrière-plan et apparaissent dès qu'ils sont prêts. */
 import { Color, Group } from 'three';
-import { COULEURS } from '../../donnees/equipes';
+import { COULEURS_3D } from '../../donnees/equipes';
 import { herosParId } from '../../donnees/heros';
 import type { Capacite } from '../../donnees/capacites';
 import { DUREE_FRAPPE } from '../../donnees/reglages';
@@ -11,10 +11,13 @@ import { hauteurMarche } from '../relief';
 import { sculpte } from '../sculpture/atelier';
 import { Acteur, prepareCopie, type Vu } from './acteur';
 import { modeleHeros, modeleUnite, MODELES_UNITES, type Modele } from './modeles';
+import { victoire } from './gestes';
 import { Pose } from './pose';
+import { DEBOUT } from '../sculpture/os';
 
 const NEUTRE = new Color(0xffffff);
-const EQUIPES = Object.values(COULEURS).map((c) => new Color(c));
+const OR = new Color(0xffc861);
+const EQUIPES = Object.values(COULEURS_3D).map((c) => new Color(c));
 /** Secondes pendant lesquelles un personnage tombé reste à terre avant de disparaître. */
 const DEPOUILLE = 0.9;
 
@@ -24,6 +27,15 @@ export interface Coup {
   pos: Vec;
   perte: number;
   hauteur: number;
+}
+
+/** Statue d'un héros, coulée dans l'or, sur son piédestal. */
+export interface Statue {
+  perso: string;
+  pos: Vec;
+  hauteur: number;
+  cap: number;
+  taille: number;
 }
 
 interface Suivi {
@@ -53,6 +65,8 @@ function sortsDe(perso: string): Vu['sorts'] {
 export class Troupe {
   readonly groupe = new Group();
   readonly coups: Coup[] = [];
+  /** Statues à dresser à chaque image (monuments debout). */
+  statues: Statue[] = [];
   private readonly foules = new Map<string, Foule>();
   private readonly suivis = new Map<number, Suivi>();
   private readonly tombes: (Suivi & { depuis: number })[] = [];
@@ -85,26 +99,51 @@ export class Troupe {
     return this.suivis.get(id)?.acteur.pos;
   }
 
-  tour(etat: Etat, temps: number, dt: number, visible: (id: number, pos: Vec, camp: number) => boolean): void {
+  tour(
+    etat: Etat,
+    temps: number,
+    dt: number,
+    visible: (id: number, pos: Vec, camp: number) => boolean,
+  ): void {
     this.coups.length = 0;
     for (const f of this.foules.values()) f.commence();
     for (const h of etat.heros) this.heros(h, temps, dt, visible);
     for (const u of etat.unites) this.unite(u, etat, temps, dt, visible);
     this.oublie(temps, visible);
+    for (const s of this.statues) this.statue(s);
     for (const f of this.foules.values()) f.finit();
   }
 
-  private heros(h: Heros, temps: number, dt: number, visible: (i: number, p: Vec, c: number) => boolean): void {
+  private heros(
+    h: Heros,
+    temps: number,
+    dt: number,
+    visible: (i: number, p: Vec, c: number) => boolean,
+  ): void {
     if (h.reapparition > 0 && h.pose !== 'ko') {
       this.suivis.delete(h.id);
       return;
     }
     const sorts = sortsDe(h.perso);
-    const vu: Vu = { id: h.id, pos: h.pos, regard: h.regard, pv: h.pv, geste: h.pose, reste: h.dureePose, sorts };
+    const vu: Vu = {
+      id: h.id,
+      pos: h.pos,
+      regard: h.regard,
+      pv: h.pv,
+      geste: h.pose,
+      reste: h.dureePose,
+      sorts,
+    };
     this.montre(vu, modeleHeros(h.perso), h.siege, temps, dt, visible(h.id, h.pos, h.siege));
   }
 
-  private unite(u: Unite, etat: Etat, temps: number, dt: number, visible: (i: number, p: Vec, c: number) => boolean): void {
+  private unite(
+    u: Unite,
+    etat: Etat,
+    temps: number,
+    dt: number,
+    visible: (i: number, p: Vec, c: number) => boolean,
+  ): void {
     const m = modeleUnite(u.genre, etat.mascotte.sorte);
     const frappe = u.frappe > 0 ? 'frappe' : null;
     const reste = Math.min(u.frappe, DUREE_FRAPPE);
@@ -131,6 +170,15 @@ export class Troupe {
     if (!visible) return;
     if (perte >= 1) this.coups.push({ id: vu.id, pos: { ...s.acteur.pos }, perte, hauteur: m.taille * 2.1 });
     this.pousse(s, temps, 1);
+  }
+
+  /** Bras levé, arme au ciel : la pose de la victoire, figée. */
+  private statue(s: Statue): void {
+    const m = modeleHeros(s.perso);
+    this.pose.efface();
+    victoire(this.pose, 0.5);
+    this.pose.calcule(DEBOUT, s.pos.x, s.hauteur, s.pos.y, s.cap, m.taille * s.taille, m.tete);
+    this.foules.get(m.id)?.ajoute(this.pose.matrices, { couleur: OR, statue: true });
   }
 
   private pousse(s: Suivi, temps: number, opacite: number): void {

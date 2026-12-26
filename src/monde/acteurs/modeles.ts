@@ -64,7 +64,11 @@ const bete = (id: string, taille: number, pas: number, max: number): Modele => (
   max,
   foulee: 1.7,
 });
-const aile = (id: string, taille: number): Modele => ({ ...bete(id, taille, 0.028, 1), squelette: AILE, famille: 'aile' });
+const aile = (id: string, taille: number): Modele => ({
+  ...bete(id, taille, 0.028, 1),
+  squelette: AILE,
+  famille: 'aile',
+});
 
 const GARDE = debout('garde', 'lourd', 0.92, 0.042, 90);
 const ARCANISTE = debout('arcaniste', 'baton', 0.92, 0.042, 60);
@@ -94,7 +98,15 @@ export function modeleUnite(genre: GenreUnite, sorte: number): Modele {
   }
 }
 
-export const MODELES_UNITES: readonly Modele[] = [GARDE, ARCANISTE, COLOSSE, RODEUR, BRUTE, TITAN, ...GARDIENS];
+export const MODELES_UNITES: readonly Modele[] = [
+  GARDE,
+  ARCANISTE,
+  COLOSSE,
+  RODEUR,
+  BRUTE,
+  TITAN,
+  ...GARDIENS,
+];
 
 /** Hauteur de la tête d'un modèle, pour y poser sa barre de vie. */
 export const sommetModele = (m: Modele): number =>

@@ -1,0 +1,313 @@
+/* Accueil, choix du héros, chargement, pause, fin et réglages, par-dessus la vitrine en 3D. */
+.ecran {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: max(12px, calc(var(--u) * 2.2));
+  padding: var(--marge) var(--bord-d) var(--bord-b) var(--bord-g);
+  background: radial-gradient(ellipse at 50% 40%, rgba(10, 15, 28, 0.35), rgba(6, 9, 18, 0.86));
+}
+
+.ecran.transparent {
+  background: rgba(5, 8, 16, 0.78);
+}
+
+.titre {
+  font: 900 max(34px, calc(var(--u) * 6)) / 1 var(--titres);
+  letter-spacing: 0.04em;
+  color: var(--or-clair);
+  background: linear-gradient(180deg, #fff6d8, #e3b45c 55%, #a8702a);
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.8));
+}
+
+.titre .ico {
+  color: var(--or);
+}
+
+.titre.victoire {
+  animation: surgit 0.7s cubic-bezier(0.2, 1.3, 0.4, 1);
+  font-size: max(44px, calc(var(--u) * 8));
+}
+
+.titre.defaite {
+  background: linear-gradient(180deg, #f3c1b8, #c2392c 60%, #6d1710);
+  background-clip: text;
+}
+
+.rangee,
+.reglage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: max(10px, calc(var(--u) * 1.2));
+}
+
+.menu {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: max(9px, calc(var(--u) * 1.3));
+}
+
+.coin,
+.ecran > .retour {
+  position: absolute;
+  top: var(--marge);
+  left: var(--bord-g);
+  z-index: 2;
+}
+
+.version {
+  position: absolute;
+  right: var(--bord-d);
+  bottom: var(--bord-b);
+  color: var(--acier);
+  opacity: 0.7;
+}
+
+/* Accueil */
+.accueil {
+  align-items: flex-start;
+  padding-left: calc(var(--bord-g) + var(--u) * 6);
+  background: linear-gradient(90deg, rgba(6, 9, 18, 0.88), rgba(6, 9, 18, 0.35) 45%, transparent 70%);
+}
+
+.enseigne {
+  line-height: 0.95;
+  margin-bottom: calc(var(--u) * 1.5);
+}
+
+.enseigne small {
+  display: block;
+  font: 700 max(16px, calc(var(--u) * 2.5)) / 1.2 var(--titres);
+  letter-spacing: 0.22em;
+  color: var(--texte);
+}
+
+.enseigne b {
+  font: 900 max(52px, calc(var(--u) * 10)) / 0.95 var(--titres);
+  background: linear-gradient(180deg, #fff6d8, #e3b45c 55%, #a8702a);
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 4px 14px rgba(0, 0, 0, 0.9));
+}
+
+/* Choix du héros */
+.choix {
+  display: grid;
+  grid-template: minmax(0, 1fr) auto / minmax(230px, 27%) 1fr minmax(230px, 29%);
+  gap: var(--marge);
+  padding-top: var(--marge);
+  background: linear-gradient(90deg, rgba(6, 9, 18, 0.82), transparent 32% 66%, rgba(6, 9, 18, 0.82));
+}
+
+.galerie {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(max(58px, calc(var(--u) * 7.2)), 1fr));
+  gap: 6px;
+  align-content: start;
+  align-self: center;
+  max-height: 100%;
+  padding: 56px 4px 4px;
+  overflow-y: auto;
+  touch-action: pan-y;
+}
+
+.carte-heros {
+  position: relative;
+  aspect-ratio: 1;
+  min-width: 58px;
+  background: #18233b center / cover;
+  border: 2px solid rgba(147, 167, 203, 0.35);
+  overflow: hidden;
+}
+
+.rangee > .carte-heros {
+  width: max(92px, calc(var(--u) * 12));
+}
+
+.carte-heros span {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 0.6em 2px 1px;
+  font-weight: 700;
+  font-size: 0.86em;
+  text-align: center;
+  background: linear-gradient(transparent, rgba(5, 8, 16, 0.9) 45%);
+}
+
+.carte-heros.choisi {
+  border-color: var(--or-clair);
+  box-shadow: 0 0 14px rgba(255, 200, 97, 0.7);
+}
+
+.detail-heros {
+  grid-column: 3;
+  align-self: center;
+  max-height: 100%;
+  overflow-y: auto;
+  touch-action: pan-y;
+}
+
+.detail-heros h2 {
+  font: 900 max(26px, calc(var(--u) * 4)) / 1 var(--titres);
+  color: var(--or-clair);
+}
+
+.titre-heros {
+  color: var(--acier);
+  font-size: 1.1em;
+}
+
+.famille {
+  display: inline-flex;
+  gap: 0.4em;
+  margin: 0.35em 0;
+  font-weight: 700;
+  color: #ff9a6b;
+}
+
+.famille.distance {
+  color: #8fd0ff;
+}
+
+.famille.soutien {
+  color: #8df0a8;
+}
+
+.trait {
+  display: grid;
+  grid-template-columns: 5.4em 1fr;
+  align-items: center;
+  color: var(--acier);
+}
+
+.trait u {
+  height: 5px;
+  background: rgba(147, 167, 203, 0.22);
+}
+
+.trait i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #a8702a, var(--or-clair));
+  transition: width 0.3s;
+}
+
+.kit {
+  display: grid;
+  gap: 6px;
+  margin-top: 0.7em;
+}
+
+.kit li {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+}
+
+.kit .dessin,
+.capacite .ico {
+  flex: none;
+  width: 2.7em;
+  height: 2.7em;
+  padding: 0.45em;
+  color: var(--or-clair);
+  background: radial-gradient(circle at 50% 30%, #2f426c, #0e1629);
+  border: 1px solid var(--filet);
+}
+
+.kit .dessin .ico {
+  width: 100%;
+  height: 100%;
+}
+
+.kit .ultime .dessin {
+  color: #fff;
+  background: radial-gradient(circle at 50% 30%, #d58b2c, #55270a);
+}
+
+.kit small {
+  display: block;
+  color: var(--acier);
+  line-height: 1.15;
+}
+
+.pied-choix {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--marge);
+}
+
+/* Chargement */
+.affiches {
+  display: flex;
+  gap: max(14px, calc(var(--u) * 3));
+}
+
+.affiche-heros {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: surgit 0.5s ease-out;
+}
+
+.affiche-heros .visage {
+  width: max(96px, calc(var(--u) * 17));
+  aspect-ratio: 1;
+  border: 3px solid var(--camp);
+  box-shadow: 0 0 26px color-mix(in srgb, var(--camp) 55%, transparent);
+}
+
+.affiche-heros b {
+  margin-top: 0.4em;
+  font: 900 max(18px, calc(var(--u) * 2.4)) var(--titres);
+}
+
+.affiche-heros small,
+.chargement p,
+.attente {
+  color: var(--acier);
+}
+
+.barre-chargement {
+  width: min(520px, 60vw);
+  height: 8px;
+  border: 1px solid var(--filet);
+  background: rgba(5, 8, 16, 0.8);
+}
+
+.barre-chargement i {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: linear-gradient(90deg, #a8702a, var(--or-clair));
+  transition: width 0.25s;
+}
+
+.bandeau-maj {
+  position: absolute;
+  bottom: var(--bord-b);
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  padding: 6px 6px 6px 16px;
+  background: var(--panneau);
+  border: 1px solid var(--filet);
+}
+
+@keyframes surgit {
+  from {
+    opacity: 0;
+    transform: scale(1.25);
+  }
+}

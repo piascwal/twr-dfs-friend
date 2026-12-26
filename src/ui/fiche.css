@@ -1,233 +1,317 @@
-/* Fiche d'un bâtiment ou du héros : à gauche, sous la carte du joueur, sans couvrir les ressources. */
+/* Les fiches (construire, bâtiment, citadelle, héros) : un panneau à gauche, sous les ressources. */
 .fiche {
   position: absolute;
-  top: calc(var(--haut) + max(112px, calc(var(--u) * 15)));
-  left: var(--gauche);
-  width: min(380px, 44vw);
-  max-height: calc(100dvh - var(--haut) - max(130px, calc(var(--u) * 17)));
+  top: max(60px, calc(var(--u) * 6));
+  left: var(--bord-g);
+  width: min(400px, 46vw);
+  max-height: calc(100dvh - max(74px, calc(var(--u) * 7.4)));
   overflow-y: auto;
-  padding: 12px 14px;
-  background: var(--panneau);
-  border: 2px solid rgba(255, 207, 61, 0.35);
-  border-radius: 14px;
-  color: var(--clair);
-  font-size: max(13px, calc(var(--u) * 1.7));
+  touch-action: pan-y;
+  z-index: 3;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 7px;
+  padding: 12px 14px;
+  background: var(--panneau);
+  border: 1px solid var(--or);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.65);
+  animation: glisse 0.18s ease-out;
+}
+
+.fiche.avec-talents {
+  width: min(520px, 62vw);
 }
 
 .fiche .fermer {
   position: sticky;
   top: 0;
-  /* au-dessus du texte qui défile dessous, sinon le toucher tombe sur ce texte */
   z-index: 3;
   align-self: flex-end;
-  margin-bottom: -44px;
+  display: grid;
+  place-items: center;
   width: 40px;
   height: 40px;
+  margin-bottom: -47px;
+  color: var(--acier);
+  background: #0f172a;
 }
 
 .fiche-titre {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 0.5em;
+  min-height: 40px;
   padding-right: 44px;
-  font-size: 1.2em;
+  font-size: 1.25em;
 }
 
-.fiche-titre span {
-  opacity: 0.75;
-  font-size: 0.8em;
+.fiche-titre b {
+  font-family: var(--titres);
+  color: var(--or-clair);
 }
 
-.fiche .qui {
-  opacity: 0.75;
+.fiche-titre > .ico {
+  color: var(--or);
+}
+
+.fiche small,
+.fiche .qui,
+.role,
+.suivant {
+  color: var(--acier);
 }
 
 .fiche .qui.ennemi {
   color: #ff8a7a;
 }
 
-.fiche .role {
-  margin: 2px 0;
+.rappel,
+.raison {
+  padding: 0.4em 0.7em;
+  color: #ffd9a0;
+  background: rgba(214, 138, 40, 0.16);
+  border-left: 3px solid var(--or);
 }
 
-.fiche .ligne {
+.fiche.loin :is([data-construit], [data-action], [data-recherche]) {
+  filter: grayscale(0.8) brightness(0.6);
+  pointer-events: none;
+}
+
+.sous-titre {
+  margin-top: 4px;
+  font: 700 1em var(--titres);
+  color: var(--or);
+}
+
+.detail-titre,
+.ligne,
+.domaine,
+.effet {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 0.5em;
 }
 
-.fiche .suivant {
-  opacity: 0.7;
-  font-size: 0.9em;
+.detail-titre span,
+.domaine .prix {
+  margin-left: auto;
 }
 
-.fiche .jauge {
+.ligne .ico,
+.detail-titre .ico,
+.domaine .ico {
+  color: var(--or);
+}
+
+.effet b,
+.effet .ico {
+  color: #9dffb0;
+}
+
+.jauge {
   height: 6px;
-  border-radius: 3px;
-  background: rgba(255, 255, 255, 0.15);
-  overflow: hidden;
+  background: rgba(5, 8, 16, 0.8);
 }
 
-.fiche .jauge i {
+.jauge i {
   display: block;
   height: 100%;
-  background: #5fd36a;
+  background: linear-gradient(90deg, #2a9a48, #86f09b);
 }
 
-.fiche .jauge.xp i {
-  background: #ffcf3d;
+.jauge.xp i {
+  background: linear-gradient(90deg, #7a4fd0, #d3a6ff);
 }
 
-.fiche .sous-titre {
-  margin-top: 6px;
-  font-weight: bold;
-  color: var(--accent);
+.stats {
+  display: grid;
+  gap: 3px;
 }
 
-.fiche .capacite {
-  display: flex;
-  gap: 8px;
-  align-items: flex-start;
+.bloc {
+  display: grid;
+  gap: 7px;
 }
 
-.fiche .capacite span {
-  display: flex;
-  flex-direction: column;
+.bloc ul {
+  display: grid;
+  gap: 2px;
 }
 
-.fiche .capacite em {
-  font-size: 0.8em;
-  opacity: 0.7;
+.liste-batiments,
+.liste-paires {
+  display: grid;
+  gap: 6px;
 }
 
-.fiche .pastilles {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
+.choix-batiment,
+.ligne-objet {
+  display: grid;
+  grid-template-columns: 2.7em 1fr auto;
+  align-items: center;
+  gap: 0.7em;
+  min-height: 48px;
+  padding: 0.35em 0.7em;
+  text-align: left;
+  background: rgba(8, 13, 25, 0.75);
+  border: 1px solid rgba(147, 167, 203, 0.28);
 }
 
-.fiche .pastille {
+.choix-batiment > .ico,
+.ligne-objet > .ico {
+  width: 2.4em;
+  height: 2.4em;
+  color: var(--or-clair);
+}
+
+.choix-batiment small,
+.ligne-objet small,
+.capacite small {
+  display: block;
+  line-height: 1.15;
+}
+
+.choix-batiment.grise {
+  opacity: 0.6;
+}
+
+@media (hover: hover) {
+  .choix-batiment:hover,
+  .choix-recherche:hover:enabled {
+    border-color: var(--or-clair);
+    background: rgba(48, 66, 108, 0.75);
+  }
+}
+
+.prix,
+.verrou {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 2px 8px;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.1);
-  font-size: 0.9em;
+  gap: 0.5em;
+  font-weight: 700;
 }
 
-.fiche .mini-portrait {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: #2a3345 center 20% / 150% no-repeat;
-  border: 2px solid var(--accent);
+.cout {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2em;
 }
 
-.fiche .btn {
-  margin-top: 6px;
+.manque {
+  color: #ff8a7a;
 }
 
-.carte-joueur .portrait {
-  pointer-events: auto;
-  cursor: pointer;
-}
-
-.carte-joueur .bouton-retour {
-  pointer-events: auto;
-  position: relative;
-  width: 36px;
-  height: 36px;
-}
-
-.carte-joueur .bouton-retour.actif {
-  background: linear-gradient(180deg, var(--rose-haut) 0%, #f2559f 48%, #e03d8d 52%, var(--rose-bas) 100%);
-}
-
-.carte-joueur .recentrer {
-  pointer-events: auto;
-  width: 40px;
-  height: 40px;
-}
-
-.fiche > * {
-  flex-shrink: 0;
-}
-
-.fiche .btn.principal {
-  min-height: 40px;
-  font-size: 0.95em;
-  padding: 6px 12px;
-}
-
-/* Onglets du QG (Âge, Boutique), en tête de fiche */
-.fiche .onglets-qg {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  /* à droite, la place de la croix de fermeture */
-  margin: 6px 46px 10px 0;
-}
-.fiche .onglets-qg button {
-  position: relative;
+.capacite {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 8px 6px;
-  font-size: 0.95em;
-}
-.fiche .onglets-qg .ico {
-  width: 20px;
-  height: 20px;
-}
-.fiche .onglets-qg .alerte {
-  position: absolute;
-  top: -6px;
-  right: -6px;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: #6fd94a;
-  border: 3px solid var(--contour);
+  gap: 0.7em;
 }
 
-/* Points de niveau à placer : deux grands choix côte à côte, Héros ou QG */
-.fiche .points {
-  margin: 6px 0 12px;
-  padding: 8px;
-  border-radius: 12px;
-  background: rgba(166, 242, 101, 0.12);
-  border: 2px solid rgba(166, 242, 101, 0.55);
-}
-.fiche .choix-points {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin-top: 6px;
-}
-.fiche .choix-points .btn {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  padding: 8px 6px;
-}
-.fiche .choix-points .btn small {
-  font-size: 0.72em;
+.capacite em {
   font-style: normal;
-  text-transform: none;
-  letter-spacing: 0;
+  color: #ffb06b;
 }
-.fiche .choix-points .btn.qg {
-  background: linear-gradient(
-    180deg,
-    var(--violet-haut) 0%,
-    #6a5cf0 48%,
-    #5444d6 52%,
-    var(--violet-bas) 100%
-  );
+
+.pastilles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.pastille {
+  padding: 0.1em 0.6em;
+  background: rgba(48, 66, 108, 0.6);
+  border: 1px solid rgba(147, 167, 203, 0.3);
+}
+
+.choix {
+  align-items: stretch;
+}
+
+.paire .choix {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0;
+  background: none;
+}
+
+.choix-recherche {
+  min-height: 48px;
+  padding: 0.35em;
+  background: rgba(8, 13, 25, 0.75);
+  border: 1px solid rgba(147, 167, 203, 0.28);
+}
+
+.choix-recherche small {
+  display: block;
+}
+
+.choix-recherche.pris {
+  color: #2a1703;
+  background: linear-gradient(180deg, #ffdf94, #c98a2b);
+}
+
+.choix-recherche.pris small {
+  color: #4a2a06;
+}
+
+.choix-recherche.ferme,
+.choix-recherche.grise {
+  opacity: 0.55;
+}
+
+.onglets-qg {
+  width: 100%;
+}
+
+.onglets-qg button {
+  position: relative;
+  flex: 1;
+}
+
+.onglets-qg .alerte {
+  position: absolute;
+  right: 8px;
+  top: 6px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--sang);
+}
+
+.choix-points {
+  display: flex;
+  gap: 8px;
+}
+
+.choix-points .btn {
+  flex: 1;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0 0.4em;
+  padding: 0.4em 0.7em;
+}
+
+.choix-points small {
+  grid-column: 1 / -1;
+}
+
+.choix-points .principal small {
+  color: #4a2a06;
+}
+
+.vide {
+  display: flex;
+  gap: 0.6em;
+  color: var(--acier);
+}
+
+@keyframes glisse {
+  from {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
 }

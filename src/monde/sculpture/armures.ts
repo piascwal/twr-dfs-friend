@@ -32,7 +32,10 @@ export function epaulieres(s: Sculpture, a: Alliage, taille = 1, cotes: 'deux' |
   });
   s.anneau(os, [0.315, 1.425, 0], r * 0.98, 0.019 * taille, a.bord, { ...o, rot: [0, 0, -0.62] });
   s.boule(os, [0.355, 1.385, 0], [r * 0.82, r * 0.55, r * 0.9], a.plaque, { ...o, rot: [0, 0, -0.8] });
-  s.cristal(os, [0.33, 1.535, 0.035], [0.034 * taille, 0.062 * taille, 0.034 * taille], a.cristal, { miroir: o.miroir, rot: [0, 0, -0.5] });
+  s.cristal(os, [0.33, 1.535, 0.035], [0.034 * taille, 0.062 * taille, 0.034 * taille], a.cristal, {
+    miroir: o.miroir,
+    rot: [0, 0, -0.5],
+  });
 }
 
 export function brassards(s: Sculpture, a: Alliage, taille = 1, cotes: 'deux' | 'gauche' = 'deux'): void {
@@ -46,14 +49,25 @@ export function brassards(s: Sculpture, a: Alliage, taille = 1, cotes: 'deux' | 
 
 export function jambieres(s: Sculpture, a: Alliage, taille = 1): void {
   const o = { miroir: true, matiere: 'metal' as const, rigide: true };
-  s.membre(O.molletG, entre(GENOU, CHEVILLE, 0.22), entre(GENOU, CHEVILLE, 0.95), 0.097 * taille, 0.078 * taille, a.plaque, o);
+  s.membre(
+    O.molletG,
+    entre(GENOU, CHEVILLE, 0.22),
+    entre(GENOU, CHEVILLE, 0.95),
+    0.097 * taille,
+    0.078 * taille,
+    a.plaque,
+    o,
+  );
   s.boule(O.molletG, [GENOU[0], GENOU[1] - 0.005, 0.062], [0.066 * taille, 0.082 * taille, 0.046], a.bord, o);
   s.boule(O.molletG, [0.168, 0.095, 0.115], [0.082, 0.06, 0.1], a.plaque, o);
 }
 
 export function ceinture(s: Sculpture, a: Alliage, cuir = 0x4a3022): void {
   s.anneau(O.bassin, [0, 1.015, 0], 0.158, 0.027, cuir, { plat: 0.018, matiere: 'cuir' });
-  s.disque(O.bassin, [0, 1.01, 0.165], 0.052, 0.052, 0.02, a.bord, { rot: [Math.PI / 2, 0, 0], matiere: 'metal' });
+  s.disque(O.bassin, [0, 1.01, 0.165], 0.052, 0.052, 0.02, a.bord, {
+    rot: [Math.PI / 2, 0, 0],
+    matiere: 'metal',
+  });
   s.boule(O.bassin, [0, 1.01, 0.188], 0.026, a.cristal, { matiere: 'lueur' });
 }
 
@@ -64,7 +78,15 @@ export function cape(s: Sculpture, teinte: Teinte, bas = 0.45, largeur = 0.26): 
   for (let i = -4; i <= 4; i++) {
     const l = (i / 4) * largeur;
     const pli = i % 2 ? 0.02 : -0.012;
-    s.membre(O.traine, [l * 0.7, 1.43, -0.15 + pli * 0.4], [l, bas, -0.3 + pli + Math.abs(l) * 0.2], 0.036, 0.034, teinte, o);
+    s.membre(
+      O.traine,
+      [l * 0.7, 1.43, -0.15 + pli * 0.4],
+      [l, bas, -0.3 + pli + Math.abs(l) * 0.2],
+      0.036,
+      0.034,
+      teinte,
+      o,
+    );
   }
 }
 
@@ -84,6 +106,14 @@ export function jupe(s: Sculpture, teinte: Teinte, bas: number, evase: number, o
   for (let i = 0; i < 12; i++) {
     const a = (i / 12) * Math.PI * 2;
     const [x, z] = [Math.cos(a), Math.sin(a)];
-    s.membre(os, [x * 0.15, 0.98, z * 0.15], [x * (evase + 0.004), bas + 0.012, z * (evase + 0.004)], 0.012, 0.024, teinte, { fond: 0.03 });
+    s.membre(
+      os,
+      [x * 0.15, 0.98, z * 0.15],
+      [x * (evase + 0.004), bas + 0.012, z * (evase + 0.004)],
+      0.012,
+      0.024,
+      teinte,
+      { fond: 0.03 },
+    );
   }
 }

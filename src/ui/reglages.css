@@ -1,0 +1,89 @@
+/* Réglages (commandes, sons) et bilan de fin de partie. */
+.ecran .panneau {
+  max-width: min(860px, 94vw);
+  max-height: 94dvh;
+  overflow-y: auto;
+  touch-action: pan-y;
+}
+
+.table-commandes {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+.table-commandes td,
+.table-commandes th {
+  padding: 0.3em 0.7em;
+  text-align: left;
+  border-bottom: 1px solid rgba(147, 167, 203, 0.18);
+}
+
+.table-commandes th {
+  color: var(--or);
+}
+
+.table-commandes td:first-child {
+  font-weight: 700;
+}
+
+input[type='range'] {
+  accent-color: var(--or);
+  min-height: 40px;
+}
+
+.credits {
+  color: var(--acier);
+  font-size: 0.86em;
+  text-align: center;
+}
+
+.bilan {
+  width: min(860px, 94vw);
+  background: var(--panneau);
+  border: 1px solid var(--filet);
+}
+
+.ligne-bilan {
+  display: grid;
+  grid-template-columns: 2.4fr repeat(7, 1fr);
+  align-items: center;
+  padding: 0.35em 0.8em;
+  border-left: 4px solid var(--equipe, transparent);
+}
+
+.ligne-bilan + .ligne-bilan {
+  border-top: 1px solid rgba(147, 167, 203, 0.18);
+}
+
+.ligne-bilan.moi {
+  background: rgba(255, 207, 97, 0.1);
+}
+
+.ligne-bilan .qui {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+}
+
+.ligne-bilan .val {
+  text-align: center;
+  font-weight: 700;
+}
+
+.ligne-bilan small {
+  display: block;
+  font-weight: 500;
+  color: var(--acier);
+}
+
+.ligne-bilan .ico {
+  color: var(--or);
+}
+
+.mini-portrait {
+  flex: none;
+  width: 2.6em;
+  height: 2.6em;
+  background: #18233b center / cover;
+  border: 1px solid var(--filet);
+}

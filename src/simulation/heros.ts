@@ -4,15 +4,7 @@ import { HEROS } from '../donnees/reglages';
 import { distance, positionQg } from './carte';
 import { COULEURS } from '../donnees/equipes';
 import { imageAttaque } from '../donnees/heros';
-import {
-  cibleDesignee,
-  decompteEffets,
-  eclat,
-  inflige,
-  plusProche,
-  type Cible,
-  prendPose,
-} from './combat';
+import { cibleDesignee, decompteEffets, eclat, inflige, plusProche, type Cible, prendPose } from './combat';
 import { deplace, devantQg, sArrete } from './marche';
 import { tireSur } from './tirs';
 import { statsHeros, type StatsHeros } from './progression';

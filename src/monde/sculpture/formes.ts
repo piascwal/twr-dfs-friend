@@ -79,7 +79,14 @@ export function bloc(c: V3, demi: V3, arrondi: number, rot: V3 = NUL): Forme {
 }
 
 /** Disque épais (axe Y avant rotation), évasé si les deux rayons diffèrent. */
-export function disque(c: V3, bas: number, haut: number, demi: number, arrondi: number, rot: V3 = NUL): Forme {
+export function disque(
+  c: V3,
+  bas: number,
+  haut: number,
+  demi: number,
+  arrondi: number,
+  rot: V3 = NUL,
+): Forme {
   const vers = repere(c, rot);
   return {
     centre: c,

@@ -1,5 +1,16 @@
 /* La rivière et les mares : une nappe transparente, sa houle, ses reflets et l'écume le long des rives. */
-import { Color, DataTexture, DataUtils, HalfFloatType, LinearFilter, Mesh, PlaneGeometry, RedFormat, ShaderMaterial, Vector3 } from 'three';
+import {
+  Color,
+  DataTexture,
+  DataUtils,
+  HalfFloatType,
+  LinearFilter,
+  Mesh,
+  PlaneGeometry,
+  RedFormat,
+  ShaderMaterial,
+  Vector3,
+} from 'three';
 import { TAILLE_CARTE } from '../donnees/reglages';
 import { GLSL_BRUME } from './materiaux';
 import { COTE, MARGE, POINTS, relief } from './relief';

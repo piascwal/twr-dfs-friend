@@ -5,7 +5,10 @@ import type { Options, Sculpture } from './sculpture';
 import { meches, ouverture } from './visage';
 
 const T = O.tete;
-const cheveux = (clair: number): Options => ({ matiere: 'cheveux', motif: { genre: 'cheveux', teinte: clair } });
+const cheveux = (clair: number): Options => ({
+  matiere: 'cheveux',
+  motif: { genre: 'cheveux', teinte: clair },
+});
 
 /** Une masse de boucles serrées sur le dessus du crâne. */
 export function boucles(s: Sculpture, sombre: number, clair: number): void {
@@ -24,7 +27,12 @@ export function boucles(s: Sculpture, sombre: number, clair: number): void {
 /** Côtés ras sous une masse de cheveux. */
 export function tempes(s: Sculpture, sombre: number, clair: number, front = 1.86): void {
   const motif = { genre: 'ras', teinte: clair } as const;
-  s.boule(T, [0, 1.792, -0.03], [0.146, 0.14, 0.158], sombre, { matiere: 'cheveux', fond: 0.012, motif, sans: ouverture(front, 0.121) });
+  s.boule(T, [0, 1.792, -0.03], [0.146, 0.14, 0.158], sombre, {
+    matiere: 'cheveux',
+    fond: 0.012,
+    motif,
+    sans: ouverture(front, 0.121),
+  });
 }
 
 export interface Courts {
@@ -43,7 +51,11 @@ export interface Courts {
 export function courts(s: Sculpture, c: Courts): void {
   const { sombre, clair, long = 0.05, sens = 1, cote = 0.2, fou = 0.5 } = c;
   const o = cheveux(clair);
-  s.boule(T, [0, 1.796, -0.026], [0.149, 0.149, 0.163], sombre, { ...o, fond: 0.008, sans: ouverture(1.868, 0.12) });
+  s.boule(T, [0, 1.796, -0.026], [0.149, 0.149, 0.163], sombre, {
+    ...o,
+    fond: 0.008,
+    sans: ouverture(1.868, 0.12),
+  });
   s.boule(T, [0, 1.888, -0.01], [0.128, 0.062, 0.148], sombre, { ...o, fond: 0.02 });
   for (let i = 0; i < 40; i++) {
     const [rang, k] = [Math.floor(i / 8), (i % 8) / 7 - 0.5];
@@ -51,7 +63,11 @@ export function courts(s: Sculpture, c: Courts): void {
     const h = ((i * 37) % 11) / 11 - 0.5;
     const x = k * 0.225 * Math.sqrt(1 - (z * z) / 0.045);
     const y = 1.79 + 0.147 * Math.sqrt(Math.max(0.1, 1 - (x / 0.15) ** 2 - ((z + 0.02) / 0.18) ** 2));
-    const bout: V3 = [x + (cote + h * fou * 1.4) * long, y + long * (0.75 + h * fou), z + long * (sens * 0.75 + h * fou)];
+    const bout: V3 = [
+      x + (cote + h * fou * 1.4) * long,
+      y + long * (0.75 + h * fou),
+      z + long * (sens * 0.75 + h * fou),
+    ];
     s.membre(T, [x, y - 0.005, z], bout, 0.027, 0.008, sombre, { ...o, fond: 0.02 });
   }
 }
@@ -76,15 +92,28 @@ export function longs(s: Sculpture, l: Longs): void {
   const motif = { genre: degrade ? 'degrade' : 'cheveux', teinte: pointe } as const;
   const o: Options = { matiere: 'cheveux', motif, fond: 0.03 };
   const long = 1.62 - bas;
-  s.boule(T, [0, 1.796, -0.028], [0.155, 0.166, 0.166], racine, { ...o, fond: 0.008, sans: ouverture(frange ? 1.835 : 1.888, 0.1) });
+  s.boule(T, [0, 1.796, -0.028], [0.155, 0.166, 0.166], racine, {
+    ...o,
+    fond: 0.008,
+    sans: ouverture(frange ? 1.835 : 1.888, 0.1),
+  });
   s.boule(T, [0, 1.62, -0.1], [0.165, 0.2, 0.09], racine, o);
   s.boule(O.traine, [0, 1.6 - long * 0.35, -0.15], [0.19, long * 0.42, 0.07], racine, o);
   s.boule(O.traine, [0, 1.6 - long * 0.68, -0.17], [0.16, long * 0.4, 0.05], racine, o);
   if (frange) rideau(s, racine, o);
-  const v = (x: number, y: number, z: number, i: number): V3 => [x + Math.sin(i * 2.1 + x * 40) * onde, y, z + Math.cos(i * 1.7 + x * 30) * onde * 0.7];
+  const v = (x: number, y: number, z: number, i: number): V3 => [
+    x + Math.sin(i * 2.1 + x * 40) * onde,
+    y,
+    z + Math.cos(i * 1.7 + x * 30) * onde * 0.7,
+  ];
   const suite = (haut: readonly V3[], x: number, z: number, fin: number, n = 5): V3[] => {
     const depart = haut[haut.length - 1] as V3;
-    return [...haut, ...Array.from({ length: n }, (_, i) => v(x, depart[1] - ((depart[1] - fin) * (i + 1)) / n, z * (0.6 + (0.4 * (i + 1)) / n), i))];
+    return [
+      ...haut,
+      ...Array.from({ length: n }, (_, i) =>
+        v(x, depart[1] - ((depart[1] - fin) * (i + 1)) / n, z * (0.6 + (0.4 * (i + 1)) / n), i),
+      ),
+    ];
   };
   const liste = [
     { points: suite([[0.05, 1.94, 0.03], [0.135, 1.85, 0.04], [0.16, 1.69, 0.03]], 0.16, devant ? 0.13 : 0.02, bas + 0.1), gros: 0.042, fin: 0.02 },

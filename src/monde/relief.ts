@@ -104,9 +104,18 @@ function hauteurEn(p: Vec, roche: number, eau: number): number {
 }
 
 export function calculeRelief(): Relief {
-  const roche = floute(masque((s) => s === SOL.roche, 1), 2);
-  const eau = floute(masque((s) => s === SOL.eau || s === SOL.mare || s === SOL.pont, 0), 2);
-  const bois = floute(masque((s) => s === SOL.arbre || s === SOL.roche || s === SOL.marais, 1), 4);
+  const roche = floute(
+    masque((s) => s === SOL.roche, 1),
+    2,
+  );
+  const eau = floute(
+    masque((s) => s === SOL.eau || s === SOL.mare || s === SOL.pont, 0),
+    2,
+  );
+  const bois = floute(
+    masque((s) => s === SOL.arbre || s === SOL.roche || s === SOL.marais, 1),
+    4,
+  );
   const hauteur = new Float32Array(POINTS * POINTS);
   const matieres = new Uint8Array(POINTS * POINTS * 4);
   for (let j = 0; j < POINTS; j++)

@@ -92,7 +92,15 @@ export const marque =
   (forme: FormeMarque, duree = 0.8, part = 1, delai = 0): Brique =>
   (e, { pos, rayon, theme: t }) => {
     const joue = (): void =>
-      e.marques.ajoute({ forme, ...pos, rayon: rayon * part, couleur: t.forte, coeur: t.claire, duree, angle: random() * 6 });
+      e.marques.ajoute({
+        forme,
+        ...pos,
+        rayon: rayon * part,
+        couleur: t.forte,
+        coeur: t.claire,
+        duree,
+        angle: random() * 6,
+      });
     if (delai) e.apres(delai, joue);
     else joue();
   };
@@ -101,7 +109,17 @@ export const marque =
 export const trace =
   (forme: 'brulure' | 'fissures', duree = 3): Brique =>
   (e, { pos, rayon, theme: t }) => {
-    e.marques.ajoute({ forme, ...pos, rayon: rayon * 0.95, couleur: 0x140f12, coeur: t.forte, duree, lumiere: 0.12, opacite: 0.8, angle: random() * 6 });
+    e.marques.ajoute({
+      forme,
+      ...pos,
+      rayon: rayon * 0.95,
+      couleur: 0x140f12,
+      coeur: t.forte,
+      duree,
+      lumiere: 0.12,
+      opacite: 0.8,
+      angle: random() * 6,
+    });
   };
 
 /** Onde de choc : anneau, poussière chassée et éclair au centre. */
@@ -111,9 +129,25 @@ export const choc =
     const { pos, rayon, theme: t } = s;
     const joue = (): void => {
       marque('onde', 0.6)(e, s);
-      e.marques.ajoute({ forme: 'lueur', ...pos, rayon: rayon * 1.1, couleur: t.forte, duree: 0.5 });
+      e.marques.ajoute({
+        forme: 'lueur',
+        ...pos,
+        rayon: rayon * 1.1,
+        couleur: t.forte,
+        duree: 0.5,
+        opacite: 0.5,
+      });
       const z = hauteurMarche(pos.x, pos.y);
-      e.particules.ajoute({ motif: 'lueur', ...pos, z: z + 1, vie: 0.28, taille: rayon * 1.3, fin: rayon * 1.9, couleur: t.claire, opacite: 0.75 });
+      e.particules.ajoute({
+        motif: 'lueur',
+        ...pos,
+        z: z + 1,
+        vie: 0.2,
+        taille: rayon * 0.8,
+        fin: rayon * 1.2,
+        couleur: t.forte,
+        opacite: 0.4,
+      });
       const n = Math.round(9 + rayon * 3.5);
       for (let i = 0; i < n; i++) {
         const a = (i / n) * PI * 2 + random() * 0.3;
@@ -156,9 +190,20 @@ export const colonne =
           largeur: (n === 1 ? rayon * 0.5 : 0.7) + 0.3,
           couleur: i % 3 === 1 ? t.seconde : t.forte,
           duree: 0.85,
+          opacite: n === 1 ? 0.45 : 0.6,
         });
         for (let k = 0; k < 8; k++)
-          e.particules.ajoute({ motif: 'trait', ...dans(p, 0.6 + (n === 1 ? rayon * 0.4 : 0.2)), z: z + entre(0, 1), vz: entre(4, 11), vie: entre(0.4, 0.9), taille: entre(0.3, 0.6), couleur: t.claire, vers: t.forte, etire: 0.12 });
+          e.particules.ajoute({
+            motif: 'trait',
+            ...dans(p, 0.6 + (n === 1 ? rayon * 0.4 : 0.2)),
+            z: z + entre(0, 1),
+            vz: entre(4, 11),
+            vie: entre(0.4, 0.9),
+            taille: entre(0.3, 0.6),
+            couleur: t.claire,
+            vers: t.forte,
+            etire: 0.12,
+          });
       });
     }
   };
@@ -172,10 +217,39 @@ export const pluie =
       const z = hauteurMarche(p.x, p.y);
       e.apres(random() * 0.55, () => {
         const chute = 0.34;
-        e.particules.ajoute({ motif: t[quoi], x: p.x - 1.6, y: p.y - 1.2, z: z + 7, vx: 1.6 / chute, vy: 1.2 / chute, vz: -6.6 / chute, vie: chute, taille, fin: taille, couleur: t.claire, vers: t.forte, tourne: 9 });
-        e.faisceaux.ajoute({ sorte: 'trainee', de: [p.x - 1.6, z + 7, p.y - 1.2], a: [p.x, z + 0.3, p.y], largeur: taille * 0.4, couleur: t.forte, duree: chute * 1.3, opacite: 0.7 });
+        e.particules.ajoute({
+          motif: t[quoi],
+          x: p.x - 1.6,
+          y: p.y - 1.2,
+          z: z + 7,
+          vx: 1.6 / chute,
+          vy: 1.2 / chute,
+          vz: -6.6 / chute,
+          vie: chute,
+          taille,
+          fin: taille,
+          couleur: t.claire,
+          vers: t.forte,
+          tourne: 9,
+        });
+        e.faisceaux.ajoute({
+          sorte: 'trainee',
+          de: [p.x - 1.6, z + 7, p.y - 1.2],
+          a: [p.x, z + 0.3, p.y],
+          largeur: taille * 0.4,
+          couleur: t.forte,
+          duree: chute * 1.3,
+          opacite: 0.7,
+        });
         e.apres(chute, () => {
-          e.marques.ajoute({ forme: 'onde', ...p, rayon: 1.1, couleur: t.forte, coeur: t.claire, duree: 0.4 });
+          e.marques.ajoute({
+            forme: 'onde',
+            ...p,
+            rayon: 1.1,
+            couleur: t.forte,
+            coeur: t.claire,
+            duree: 0.4,
+          });
           gerbe(4, 2.4, quoi, 0.7)(e, { pos: p, rayon: 1, depart: p, theme: t });
         });
       });
@@ -192,7 +266,22 @@ export const tourbillon =
       const r = rayon * entre(0.3, 0.95);
       const v = entre(5, 9);
       e.apres(random() * 0.3, () =>
-        e.particules.ajoute({ motif: t[quoi], x: pos.x + cos(a) * r, y: pos.y + sin(a) * r, z: hauteurMarche(pos.x, pos.y) + entre(0.2, 1.4), vx: -sin(a) * v - cos(a) * 2, vy: cos(a) * v - sin(a) * 2, vz: entre(1, 4), frein: 1.1, vie: entre(0.6, 1.1), taille: entre(0.4, 0.8), fin: 0.2, couleur: random() < 0.6 ? t.forte : t.claire, vers: t.seconde, tourne: entre(-8, 8) }),
+        e.particules.ajoute({
+          motif: t[quoi],
+          x: pos.x + cos(a) * r,
+          y: pos.y + sin(a) * r,
+          z: hauteurMarche(pos.x, pos.y) + entre(0.2, 1.4),
+          vx: -sin(a) * v - cos(a) * 2,
+          vy: cos(a) * v - sin(a) * 2,
+          vz: entre(1, 4),
+          frein: 1.1,
+          vie: entre(0.6, 1.1),
+          taille: entre(0.4, 0.8),
+          fin: 0.2,
+          couleur: random() < 0.6 ? t.forte : t.claire,
+          vers: t.seconde,
+          tourne: entre(-8, 8),
+        }),
       );
     }
   };
@@ -205,7 +294,15 @@ export const surgit =
       const a = (i / n) * PI * 2 + random() * 0.4;
       const r = rayon * part * entre(0.75, 1.1);
       const p = { x: pos.x + cos(a) * r, y: pos.y + sin(a) * r };
-      e.solides.ajoute({ modele, ...p, delai: random() * 0.14, duree: entre(0.9, 1.5), taille: taille * entre(0.7, 1.15), cap: atan2(cos(a), sin(a)), couleur: t.forte });
+      e.solides.ajoute({
+        modele,
+        ...p,
+        delai: random() * 0.14,
+        duree: entre(0.9, 1.5),
+        taille: taille * entre(0.7, 1.15),
+        cap: atan2(cos(a), sin(a)),
+        couleur: t.forte,
+      });
     }
   };
 
@@ -217,7 +314,14 @@ export const foudre =
       const p = dans(pos, rayon * 0.9);
       const z = hauteurMarche(p.x, p.y);
       e.apres(random() * 0.45, () => {
-        e.faisceaux.ajoute({ sorte: 'eclair', de: [p.x + entre(-2, 2), z + 10, p.y + entre(-2, 2)], a: [p.x, z, p.y], largeur: 1.1, couleur: t.forte, duree: 0.28 });
+        e.faisceaux.ajoute({
+          sorte: 'eclair',
+          de: [p.x + entre(-2, 2), z + 10, p.y + entre(-2, 2)],
+          a: [p.x, z, p.y],
+          largeur: 1.1,
+          couleur: t.forte,
+          duree: 0.28,
+        });
         e.marques.ajoute({ forme: 'lueur', ...p, rayon: 1.6, couleur: t.claire, duree: 0.35 });
         gerbe(5, 3, 'etincelle')(e, { pos: p, rayon: 1, depart: p, theme: t });
       });
@@ -231,7 +335,14 @@ export const arcs =
     const z = hauteurMarche(pos.x, pos.y) + 1.1;
     for (let i = 0; i < n; i++) {
       const a = (i / n) * PI * 2 + random() * 0.5;
-      e.faisceaux.ajoute({ sorte: 'eclair', de: [pos.x, z, pos.y], a: [pos.x + cos(a) * rayon, z - 0.7, pos.y + sin(a) * rayon], largeur: 0.6, couleur: t.forte, duree: entre(0.3, 0.5) });
+      e.faisceaux.ajoute({
+        sorte: 'eclair',
+        de: [pos.x, z, pos.y],
+        a: [pos.x + cos(a) * rayon, z - 0.7, pos.y + sin(a) * rayon],
+        largeur: 0.6,
+        couleur: t.forte,
+        duree: entre(0.3, 0.5),
+      });
     }
   };
 
@@ -242,12 +353,43 @@ export const sillage =
     const [dx, dy] = [pos.x - depart.x, pos.y - depart.y];
     const l = hypot(dx, dy) || 1;
     const z = hauteurMarche(depart.x, depart.y) + 1;
-    for (const [d, h, g] of [[-0.45, 0.2, 0.3], [0.45, 0.2, 0.3], [0, 0.6, 0.85]] as const) // prettier-ignore
+    for (const [d, h, g] of [
+      [-0.45, 0.2, 0.3],
+      [0.45, 0.2, 0.3],
+      [0, 0.6, 0.85],
+    ] as const)
+      // prettier-ignore
       e.faisceaux.ajoute({ sorte: 'trainee', de: [depart.x - (dy / l) * d, z + h, depart.y + (dx / l) * d], a: [pos.x - (dy / l) * d, z + h, pos.y + (dx / l) * d], largeur: g, couleur: d ? t.seconde : t.forte, duree: 0.55 });
-    e.marques.ajoute({ forme: 'couloir', x: depart.x + dx / 2, y: depart.y + dy / 2, rayon: 0.9, longueur: l, angle: atan2(dx, dy), couleur: t.forte, duree: 0.5, opacite: 0.6 });
+    e.marques.ajoute({
+      forme: 'couloir',
+      x: depart.x + dx / 2,
+      y: depart.y + dy / 2,
+      rayon: 0.9,
+      longueur: l,
+      angle: atan2(dx, dy),
+      couleur: t.forte,
+      duree: 0.5,
+      opacite: 0.6,
+    });
     for (let i = 0; i < n; i++) {
       const k = random();
-      e.particules.ajoute({ motif: i % 3 ? t.motif : t.autre, x: depart.x + dx * k + entre(-0.6, 0.6), y: depart.y + dy * k + entre(-0.6, 0.6), z: z + entre(-0.7, 0.9), vx: (dx / l) * entre(0, 4), vy: (dy / l) * entre(0, 4), vz: entre(0.5, 3), poids: 3, frein: 2, vie: entre(0.4, 0.95), taille: entre(0.3, 0.7), fin: 0.1, couleur: random() < 0.5 ? t.forte : t.claire, vers: t.seconde, tourne: entre(-6, 6) });
+      e.particules.ajoute({
+        motif: i % 3 ? t.motif : t.autre,
+        x: depart.x + dx * k + entre(-0.6, 0.6),
+        y: depart.y + dy * k + entre(-0.6, 0.6),
+        z: z + entre(-0.7, 0.9),
+        vx: (dx / l) * entre(0, 4),
+        vy: (dy / l) * entre(0, 4),
+        vz: entre(0.5, 3),
+        poids: 3,
+        frein: 2,
+        vie: entre(0.4, 0.95),
+        taille: entre(0.3, 0.7),
+        fin: 0.1,
+        couleur: random() < 0.5 ? t.forte : t.claire,
+        vers: t.seconde,
+        tourne: entre(-6, 6),
+      });
     }
   };
 
@@ -280,10 +422,22 @@ export const taillades =
 export const fantomes =
   (modele: 'rodeur' | 'taureau' | 'titan', n: number, taille: number): Brique =>
   (e, { pos, depart, rayon, theme: t }) => {
-    const face = hypot(pos.x - depart.x, pos.y - depart.y) > 0.5 ? atan2(pos.x - depart.x, pos.y - depart.y) : random() * 6;
+    const face =
+      hypot(pos.x - depart.x, pos.y - depart.y) > 0.5
+        ? atan2(pos.x - depart.x, pos.y - depart.y)
+        : random() * 6;
     for (let i = 0; i < n; i++) {
       const cap = n === 1 ? face : (i / n) * PI * 2;
-      e.solides.ajoute({ modele, ...pos, delai: 0, duree: 0.9, taille, cap, couleur: t.forte, avance: n === 1 && modele === 'titan' ? 0 : rayon + 2 });
+      e.solides.ajoute({
+        modele,
+        ...pos,
+        delai: 0,
+        duree: 0.9,
+        taille,
+        cap,
+        couleur: t.forte,
+        avance: n === 1 && modele === 'titan' ? 0 : rayon + 2,
+      });
     }
   };
 
@@ -293,7 +447,19 @@ export const fumees =
   (e, { pos, rayon }) => {
     for (let i = 0; i < n; i++) {
       const p = dans(pos, rayon * 0.7);
-      e.particules.ajoute({ motif: 'fumee', ...p, z: hauteurMarche(p.x, p.y) + 0.6, vz: entre(1, 2.6), vie: entre(0.9, 1.8), taille: entre(1, 1.8), fin: entre(2.2, 3.4), couleur, opacite: 0.42, lumiere: 0, tourne: entre(-0.6, 0.6) });
+      e.particules.ajoute({
+        motif: 'fumee',
+        ...p,
+        z: hauteurMarche(p.x, p.y) + 0.6,
+        vz: entre(1, 2.6),
+        vie: entre(0.9, 1.8),
+        taille: entre(1, 1.8),
+        fin: entre(2.2, 3.4),
+        couleur,
+        opacite: 0.42,
+        lumiere: 0,
+        tourne: entre(-0.6, 0.6),
+      });
     }
   };
 
@@ -305,7 +471,18 @@ export const montee =
     for (let i = 0; i < n; i++) {
       const p = dans(pos, rayon * 0.85);
       e.apres(random() * 0.5, () =>
-        e.particules.ajoute({ motif, ...p, z: hauteurMarche(p.x, p.y) + 0.2, vz: entre(1.6, 3.4), vie: entre(0.8, 1.5), taille: entre(0.3, 0.65), fin: 0.15, couleur: random() < 0.5 ? t.forte : t.claire, angle: entre(-0.4, 0.4), tourne: entre(-1, 1) }),
+        e.particules.ajoute({
+          motif,
+          ...p,
+          z: hauteurMarche(p.x, p.y) + 0.2,
+          vz: entre(1.6, 3.4),
+          vie: entre(0.8, 1.5),
+          taille: entre(0.3, 0.65),
+          fin: 0.15,
+          couleur: random() < 0.5 ? t.forte : t.claire,
+          angle: entre(-0.4, 0.4),
+          tourne: entre(-1, 1),
+        }),
       );
     }
   };

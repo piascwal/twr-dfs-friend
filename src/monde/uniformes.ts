@@ -22,4 +22,3 @@ export const UNIFORMES = {
   uHeros: { value: new Vector3() },
   uOeil: { value: new Vector3() },
 } satisfies Record<string, IUniform>;
-

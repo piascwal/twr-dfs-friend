@@ -1,6 +1,7 @@
 /* Bilan de fin de partie : une ligne par joueur (héros, niveau, abattus, tours, bâtiments détruits, dégâts,
    ressources gagnées, objets), le gagnant en tête. Pour comprendre pourquoi on a gagné ou perdu. */
 import { COULEURS } from '../donnees/equipes';
+import { nomHeros } from '../donnees/noms';
 import type { Etat, Siege } from '../simulation/types';
 import { court } from './couts';
 import { icone } from './icones';
@@ -28,7 +29,7 @@ const COLONNES: [string, string, (l: LigneBilan) => string][] = [
   ['tour', 'Tours', (l) => String(l.tours)],
   ['qg', 'Bâtiments', (l) => String(l.detruits)],
   ['impact', 'Dégâts', (l) => court(l.degats)],
-  ['argent', 'Gains', (l) => court(l.gagne)],
+  ['argent', 'Butin', (l) => court(l.gagne)],
   ['coffre', 'Objets', (l) => String(l.objets)],
 ];
 
@@ -43,15 +44,15 @@ export function lignesBilan(
   etat: Etat,
   moi: Siege,
   memoire: MemoireHeros,
-  fiche: { nom: (perso: string) => string; portrait: (perso: string) => string | null },
+  portrait: (perso: string) => string | null,
 ): LigneBilan[] {
   return etat.joueurs
     .map((j) => {
       const h = memoire.get(j.siege);
       return {
         nom: j.nom,
-        heros: fiche.nom(j.heros),
-        portrait: fiche.portrait(j.heros),
+        heros: nomHeros(j.heros),
+        portrait: portrait(j.heros),
         couleur: COULEURS[j.siege],
         gagnant: etat.gagnant === j.siege,
         moi: j.siege === moi,

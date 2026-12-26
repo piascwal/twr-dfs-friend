@@ -31,10 +31,22 @@ export function taniere(): Sculpture {
   const s = new Sculpture();
   const o = { fond: 0.35, matiere: 'pierre' as const };
   const rocs: readonly [V3, V3][] = [
-    [[0, 0.9, -0.5], [1.9, 1.5, 1.3]],
-    [[-1.3, 0.8, 0.3], [0.9, 1.25, 1.0]],
-    [[1.35, 0.7, 0.25], [0.85, 1.1, 1.0]],
-    [[0.2, 2.0, -0.4], [1.1, 0.8, 0.9]],
+    [
+      [0, 0.9, -0.5],
+      [1.9, 1.5, 1.3],
+    ],
+    [
+      [-1.3, 0.8, 0.3],
+      [0.9, 1.25, 1.0],
+    ],
+    [
+      [1.35, 0.7, 0.25],
+      [0.85, 1.1, 1.0],
+    ],
+    [
+      [0.2, 2.0, -0.4],
+      [1.1, 0.8, 0.9],
+    ],
   ];
   for (const [c, r] of rocs) s.boule(C, c, r, 0x5a5f6e, o);
   s.boule(C, [0, 0.85, 0.95], [0.8, 0.95, 0.75], 0x15131c, { mode: 'creuse' });
@@ -63,10 +75,26 @@ export function coffre(): Sculpture {
   return s;
 }
 
-const petale = (s: Sculpture, n: number, r: number, y: number, l: number, teinte: number, leve: number): void => {
+const petale = (
+  s: Sculpture,
+  n: number,
+  r: number,
+  y: number,
+  l: number,
+  teinte: number,
+  leve: number,
+): void => {
   for (let i = 0; i < n; i++) {
     const a = (i / n) * PI * 2;
-    s.membre(C, [sin(a) * r * 0.3, y, cos(a) * r * 0.3], [sin(a) * r, y + leve, cos(a) * r], l * 0.5, l, teinte, { fond: 0.03 });
+    s.membre(
+      C,
+      [sin(a) * r * 0.3, y, cos(a) * r * 0.3],
+      [sin(a) * r, y + leve, cos(a) * r],
+      l * 0.5,
+      l,
+      teinte,
+      { fond: 0.03 },
+    );
   }
 };
 
@@ -96,7 +124,15 @@ export function epineux(): Sculpture {
     const y = 1 - (2 * (i + 0.5)) / 16;
     const r = Math.sqrt(1 - y * y);
     const d: V3 = [cos(i * 2.4) * r, y, sin(i * 2.4) * r];
-    s.membre(C, [d[0] * 0.36, 0.5 + d[1] * 0.38, d[2] * 0.36], [d[0] * 0.72, 0.5 + d[1] * 0.72, d[2] * 0.72], 0.07, 0.01, 0xff7a3a, { matiere: 'lueur' });
+    s.membre(
+      C,
+      [d[0] * 0.36, 0.5 + d[1] * 0.38, d[2] * 0.36],
+      [d[0] * 0.72, 0.5 + d[1] * 0.72, d[2] * 0.72],
+      0.07,
+      0.01,
+      0xff7a3a,
+      { matiere: 'lueur' },
+    );
   }
   return s;
 }
@@ -112,7 +148,10 @@ export function autel(): Sculpture {
     const [x, z] = [sin(a) * 2.35, cos(a) * 2.35];
     const h = 1.5 + (i % 2) * 0.7;
     s.bloc(C, [x, h / 2, z], [0.32, h / 2, 0.24], 0.09, CLAIR, { ...ROC, rot: [0.08, a, 0.06] });
-    s.bloc(C, [x * 0.92, h * 0.62, z * 0.92], [0.09, 0.26, 0.1], 0.05, 0x5fe0ff, { rot: [0.08, a, 0.06], matiere: 'lueur' });
+    s.bloc(C, [x * 0.92, h * 0.62, z * 0.92], [0.09, 0.26, 0.1], 0.05, 0x5fe0ff, {
+      rot: [0.08, a, 0.06],
+      matiere: 'lueur',
+    });
   }
   return s;
 }
@@ -125,7 +164,10 @@ export function emplacement(): Sculpture {
   s.anneau(C, [0, 0.12, 0], 1.25, 0.04, 'equipe', { matiere: 'lueur' });
   for (let i = 0; i < 4; i++) {
     const a = PI / 4 + (i / 4) * PI * 2;
-    s.bloc(C, [sin(a) * 1.95, 0.24, cos(a) * 1.95], [0.24, 0.24, 0.24], 0.06, CLAIR, { ...ROC, rot: [0, a, 0] });
+    s.bloc(C, [sin(a) * 1.95, 0.24, cos(a) * 1.95], [0.24, 0.24, 0.24], 0.06, CLAIR, {
+      ...ROC,
+      rot: [0, a, 0],
+    });
     s.cristal(C, [sin(a) * 1.95, 0.62, cos(a) * 1.95], [0.1, 0.2, 0.1], 'equipe');
   }
   return s;
@@ -138,7 +180,10 @@ export function gravats(): Sculpture {
     const a = i * 2.4;
     const r = 0.35 + (i / 13) * 1.45;
     const t = 0.22 + ((i * 7) % 5) * 0.055;
-    s.bloc(C, [cos(a) * r, 0.42 - r * 0.15, sin(a) * r], [t * 1.3, t, t], 0.06, i % 3 ? PIERRE : CLAIR, { ...ROC, rot: [i, i * 1.7, i * 0.6] });
+    s.bloc(C, [cos(a) * r, 0.42 - r * 0.15, sin(a) * r], [t * 1.3, t, t], 0.06, i % 3 ? PIERRE : CLAIR, {
+      ...ROC,
+      rot: [i, i * 1.7, i * 0.6],
+    });
   }
   s.membre(C, [-0.5, 0.3, 0.2], [0.75, 1.15, -0.2], 0.09, 0.08, 0x4a3022, ROC);
   return s;
@@ -155,7 +200,13 @@ export function dalle(): Sculpture {
 /** Pointes de cristal qui percent le sol (couleur donnée par la capacité). */
 export function pic(): Sculpture {
   const s = new Sculpture();
-  for (const [x, z, h, i] of [[0, 0, 1.25, 0], [0.32, 0.1, 0.8, -0.35], [-0.28, 0.14, 0.7, 0.4], [0.05, -0.3, 0.62, 0]] as const) // prettier-ignore
+  for (const [x, z, h, i] of [
+    [0, 0, 1.25, 0],
+    [0.32, 0.1, 0.8, -0.35],
+    [-0.28, 0.14, 0.7, 0.4],
+    [0.05, -0.3, 0.62, 0],
+  ] as const)
+    // prettier-ignore
     s.cristal(C, [x, h * 0.55, z], [0.2 + h * 0.06, h, 0.2 + h * 0.06], 'equipe', { rot: [z * 0.9, 0, i] });
   s.boule(C, [0, 0, 0], [0.55, 0.2, 0.5], OMBRE, ROC);
   return s;

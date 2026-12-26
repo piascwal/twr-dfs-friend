@@ -94,20 +94,28 @@ const DESSINS: Record<Motif, (c: C) => void> = {
   fumee,
   etoile: (c) => forme(c, () => branches(c, 5, 50, 21)),
   flamme: (c) =>
-    forme(c, () => {
-      c.moveTo(0, -58);
-      c.bezierCurveTo(12, -26, 40, -10, 32, 24);
-      c.bezierCurveTo(26, 54, -26, 54, -32, 24);
-      c.bezierCurveTo(-36, 4, -14, -4, -16, -28);
-      c.bezierCurveTo(-4, -22, 0, -38, 0, -58);
-    }, 16),
+    forme(
+      c,
+      () => {
+        c.moveTo(0, -58);
+        c.bezierCurveTo(12, -26, 40, -10, 32, 24);
+        c.bezierCurveTo(26, 54, -26, 54, -32, 24);
+        c.bezierCurveTo(-36, 4, -14, -4, -16, -28);
+        c.bezierCurveTo(-4, -22, 0, -38, 0, -58);
+      },
+      16,
+    ),
   flocon,
   feuille: (c) => {
-    forme(c, () => {
-      c.moveTo(0, -52);
-      c.bezierCurveTo(36, -22, 30, 26, 0, 52);
-      c.bezierCurveTo(-30, 26, -36, -22, 0, -52);
-    }, 4);
+    forme(
+      c,
+      () => {
+        c.moveTo(0, -52);
+        c.bezierCurveTo(36, -22, 30, 26, 0, 52);
+        c.bezierCurveTo(-30, 26, -36, -22, 0, -52);
+      },
+      4,
+    );
     c.strokeStyle = 'rgba(0,0,0,0.35)';
     c.lineWidth = 4;
     c.beginPath();
@@ -116,11 +124,15 @@ const DESSINS: Record<Motif, (c: C) => void> = {
     c.stroke();
   },
   petale: (c) =>
-    forme(c, () => {
-      c.moveTo(0, 50);
-      c.bezierCurveTo(-52, 6, -34, -46, 0, -34);
-      c.bezierCurveTo(34, -46, 52, 6, 0, 50);
-    }, 8),
+    forme(
+      c,
+      () => {
+        c.moveTo(0, 50);
+        c.bezierCurveTo(-52, 6, -34, -46, 0, -34);
+        c.bezierCurveTo(34, -46, 52, 6, 0, 50);
+      },
+      8,
+    ),
   note: (c) =>
     forme(c, () => {
       c.ellipse(-16, 34, 19, 14, -0.4, 0, 7);

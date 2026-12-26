@@ -77,13 +77,18 @@ export class Moteur {
     this.composeur?.dispose();
     this.composeur = null;
     if (!this.qualite.lueur) return;
-    const cible = new WebGLRenderTarget(this.largeur * d, this.hauteur * d, { type: HalfFloatType, samples: 4 });
+    const cible = new WebGLRenderTarget(this.largeur * d, this.hauteur * d, {
+      type: HalfFloatType,
+      samples: 4,
+    });
     this.composeur = new EffectComposer(this.rendu, cible);
     this.composeur.setPixelRatio(d);
     this.composeur.setSize(this.largeur, this.hauteur);
     this.passe = new RenderPass(new Scene(), new Object3D() as unknown as Camera);
     this.composeur.addPass(this.passe);
-    this.composeur.addPass(new UnrealBloomPass(new Vector2(this.largeur / 2, this.hauteur / 2), 0.28, 0.4, 1.05));
+    this.composeur.addPass(
+      new UnrealBloomPass(new Vector2(this.largeur / 2, this.hauteur / 2), 0.28, 0.4, 1.05),
+    );
     this.composeur.addPass(new OutputPass());
   }
 
@@ -95,6 +100,19 @@ export class Moteur {
       this.composeur.render(dt);
     } else this.rendu.render(scene, camera);
     this.surveille(dt);
+  }
+
+  /** Photo carrée de `cote` pixels, sans toucher à ce qui est à l'écran. */
+  photo(scene: Scene, camera: Camera, cote: number): string {
+    const r = this.rendu;
+    r.setPixelRatio(1);
+    r.setSize(cote, cote, false);
+    r.render(scene, camera);
+    const toile = document.createElement('canvas');
+    toile.width = toile.height = cote;
+    toile.getContext('2d')?.drawImage(this.canvas, 0, 0);
+    this.ajuste();
+    return toile.toDataURL('image/webp', 0.86);
   }
 
   private surveille(dt: number): void {

@@ -96,7 +96,8 @@ async function chargeModeles(): Promise<Map<string, PieceModele[]>> {
 }
 
 /** « Pine_4_1 » (deuxième matière du pin 4) est une pièce du modèle « Pine_4 ». */
-const modeleDe = (nom: string): string | null => /^([A-Z][A-Za-z_]*?_(?:\d|Common(?:_\w+?)?|\w+?_\d)(?:_(?:Group|Big))?)(?:_\d+)?$/.exec(nom)?.[1] ?? null;
+const modeleDe = (nom: string): string | null =>
+  /^([A-Z][A-Za-z_]*?_(?:\d|Common(?:_\w+?)?|\w+?_\d)(?:_(?:Group|Big))?)(?:_\d+)?$/.exec(nom)?.[1] ?? null;
 
 let charge: Promise<RessourcesMonde> | null = null;
 

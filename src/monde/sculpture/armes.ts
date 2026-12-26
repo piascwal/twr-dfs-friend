@@ -15,7 +15,8 @@ const lueur = { rigide: true, matiere: 'lueur' } as const;
 /** Un arc fin aux deux bouts : lune, lames. */
 function croissant(s: Sculpture, os: number, points: readonly V3[], gros: number, teinte: number): void {
   const milieu = Math.floor(points.length / 2);
-  for (const bras of [points.slice(0, milieu + 1).reverse(), points.slice(milieu)]) s.ruban(os, bras, gros, 0.006, teinte, metal);
+  for (const bras of [points.slice(0, milieu + 1).reverse(), points.slice(milieu)])
+    s.ruban(os, bras, gros, 0.006, teinte, metal);
 }
 
 /** Planche de skate aux roues d'énergie, tenue comme une masse. */
@@ -39,7 +40,15 @@ export function tarasque(s: Sculpture): void {
   s.boule(M, [-0.62, 0.8, 1.17], 0.06, 0xff7a1f, lueur);
   for (let i = 0; i < 6; i++) {
     const [c, n] = [Math.cos(i * 1.047), Math.sin(i * 1.047)];
-    s.membre(M, [-0.62 + c * 0.13, 0.8 + n * 0.13, 0.98], [-0.62 + c * 0.29, 0.8 + n * 0.29, 1.02], 0.045, 0.006, 0xe9d9b5, laque);
+    s.membre(
+      M,
+      [-0.62 + c * 0.13, 0.8 + n * 0.13, 0.98],
+      [-0.62 + c * 0.29, 0.8 + n * 0.29, 1.02],
+      0.045,
+      0.006,
+      0xe9d9b5,
+      laque,
+    );
   }
 }
 
@@ -67,7 +76,13 @@ export function facettes(s: Sculpture): void {
   for (let i = 0; i < 18; i++) {
     const h = 1 - (2 * (i + 0.5)) / 18;
     const r = Math.sqrt(1 - h * h) * 0.155;
-    s.boule(M, [-0.62 + Math.cos(i * 2.4) * r, 0.72 + h * 0.155, 0.92 + Math.sin(i * 2.4) * r], 0.026, i % 2 ? 0xff4fd8 : 0x5fe0ff, lueur);
+    s.boule(
+      M,
+      [-0.62 + Math.cos(i * 2.4) * r, 0.72 + h * 0.155, 0.92 + Math.sin(i * 2.4) * r],
+      0.026,
+      i % 2 ? 0xff4fd8 : 0x5fe0ff,
+      lueur,
+    );
   }
 }
 
@@ -95,7 +110,8 @@ export function bouteille(s: Sculpture): void {
   s.membre(M, [-0.62, 0.84, 0.3], [-0.62, 0.84, 0.56], 0.092, 0.046, 0x1f5b3a, laque);
   s.membre(M, [-0.62, 0.84, 0.54], [-0.62, 0.84, 0.76], 0.056, 0.056, 0xe0b65c, metal);
   s.boule(M, [-0.62, 0.84, 0.85], 0.05, 0xffc94a, lueur);
-  for (const z of [-0.22, 0.26]) s.anneau(M, [-0.62, 0.84, z], 0.094, 0.016, 0xe0b65c, { ...metal, rot: [1.57, 0, 0] });
+  for (const z of [-0.22, 0.26])
+    s.anneau(M, [-0.62, 0.84, z], 0.094, 0.016, 0xe0b65c, { ...metal, rot: [1.57, 0, 0] });
   s.bloc(M, [-0.62, 0.84, 0.02], [0.1, 0.07, 0.12], 0.02, 0xf2e8cf, { ...laque, mode: 'peint' });
   s.boule(M, [-0.62, 0.84, -0.34], [0.07, 0.07, 0.04], 0xffc94a, lueur);
 }
@@ -103,10 +119,12 @@ export function bouteille(s: Sculpture): void {
 /** Crosse de gardien au ruban rayé, lame de givre. */
 export function crosse(s: Sculpture): void {
   s.membre(M, [-0.62, 0.78, -0.7], [-0.62, 0.78, 0.95], 0.024, 0.024, 0x15171c, laque);
-  for (const z of [-0.5, -0.35, -0.2, 0.3, 0.45, 0.6]) s.anneau(M, [-0.62, 0.78, z], 0.0225, 0.009, 0x4fbf3a, { rot: [1.57, 0, 0], rigide: true });
+  for (const z of [-0.5, -0.35, -0.2, 0.3, 0.45, 0.6])
+    s.anneau(M, [-0.62, 0.78, z], 0.0225, 0.009, 0x4fbf3a, { rot: [1.57, 0, 0], rigide: true });
   const lame: V3[] = [[-0.62, 0.78, 0.92], [-0.6, 0.76, 1.08], [-0.47, 0.75, 1.18], [-0.26, 0.75, 1.2]]; // prettier-ignore
   s.ruban(M, lame, 0.036, 0.055, 0xb03a62, laque);
-  for (const [i, x] of [-0.56, -0.47, -0.38, -0.29].entries()) s.boule(M, [x, 0.75, 1.13 + i * 0.022], [0.018, 0.08, 0.09], 0x3a2540, { ...laque, mode: 'peint' });
+  for (const [i, x] of [-0.56, -0.47, -0.38, -0.29].entries())
+    s.boule(M, [x, 0.75, 1.13 + i * 0.022], [0.018, 0.08, 0.09], 0x3a2540, { ...laque, mode: 'peint' });
   for (const [x, z] of [[-0.54, 1.2], [-0.42, 1.27], [-0.29, 1.27]] as const) s.cristal(M, [x, 0.76, z], [0.035, 0.035, 0.12], 0x7fe4ff, { rot: [0, 0.35 + (x + 0.56) * -0.8, 0] }); // prettier-ignore
 }
 
@@ -115,13 +133,25 @@ export function raquette(s: Sculpture): void {
   s.membre(M, [-0.62, 0.78, -0.18], [-0.62, 0.78, 0.36], 0.03, 0.028, 0xf3e2b3, cuir);
   s.boule(M, [-0.62, 0.78, 0.74], [0.04, 0.26, 0.34], 0x1b6f86, laque);
   s.anneau(M, [-0.62, 0.78, 0.74], 0.275, 0.03, 0xf3e2b3, { ...metal, rot: [0, 0, 1.57] });
-  for (const [y, z] of [[0, 0], [0.12, 0.08], [-0.12, 0.08], [0.12, -0.09], [-0.12, -0.09], [0, 0.17], [0, -0.17]] as const) // prettier-ignore
+  for (const [y, z] of [
+    [0, 0],
+    [0.12, 0.08],
+    [-0.12, 0.08],
+    [0.12, -0.09],
+    [-0.12, -0.09],
+    [0, 0.17],
+    [0, -0.17],
+  ] as const)
+    // prettier-ignore
     s.boule(M, [-0.62, 0.78 + y, 0.74 + z], [0.055, 0.034, 0.034], 0x43f0d8, lueur);
 }
 
 /** Deux lames en croissant, forgées dans des cintres. */
 export function cintres(s: Sculpture): void {
-  for (const [os, x] of [[O.mainG, 0.62], [O.mainD, -0.62]] as const) {
+  for (const [os, x] of [
+    [O.mainG, 0.62],
+    [O.mainD, -0.62],
+  ] as const) {
     const arc = Array.from({ length: 13 }, (_, i): V3 => {
       const t = -1.9 + (i / 12) * 3.8;
       return [x, 0.78 + Math.sin(t) * 0.34, 0.06 + Math.cos(t) * 0.34];
@@ -161,19 +191,32 @@ export function pin(s: Sculpture): void {
   s.ruban(M, [[-0.6, 1.5, 0.1], [-0.75, 1.63, 0.1], [-0.77, 1.82, 0.1], [-0.67, 1.94, 0.1]], 0.032, 0.01, 0x5a3a22, ecorce); // prettier-ignore
   s.ruban(M, [[-0.6, 1.5, 0.1], [-0.47, 1.61, 0.1], [-0.44, 1.78, 0.1], [-0.51, 1.9, 0.1]], 0.029, 0.01, 0x5a3a22, ecorce); // prettier-ignore
   s.boule(M, [-0.61, 1.74, 0.1], [0.06, 0.1, 0.056], 0xff9a2a, lueur);
-  for (const x of [-0.565, -0.655]) s.boule(M, [x, 1.72, 0.045], [0.028, 0.125, 0.07], 0xffe2a8, { ...laque, rot: [0.4, 0, x > -0.6 ? 0.35 : -0.35] });
+  for (const x of [-0.565, -0.655])
+    s.boule(M, [x, 1.72, 0.045], [0.028, 0.125, 0.07], 0xffe2a8, {
+      ...laque,
+      rot: [0.4, 0, x > -0.6 ? 0.35 : -0.35],
+    });
 }
 
 /** Lotus de lumière au creux de la main, et halo de pétales dans le dos. */
 export function lotus(s: Sculpture): void {
   for (let i = 0; i < 9; i++) {
     const t = -1.75 + (i / 8) * 3.5;
-    s.boule(O.flotte, [Math.sin(t) * 0.4, 1.4 + Math.cos(t) * 0.4, -0.36], [0.05, 0.14, 0.014], i % 2 ? 0xe0862a : 0xd04a2a, { ...lueur, rot: [0, 0, -t] });
+    s.boule(
+      O.flotte,
+      [Math.sin(t) * 0.4, 1.4 + Math.cos(t) * 0.4, -0.36],
+      [0.05, 0.14, 0.014],
+      i % 2 ? 0xe0862a : 0xd04a2a,
+      { ...lueur, rot: [0, 0, -t] },
+    );
   }
   s.anneau(O.flotte, [0, 1.4, -0.35], 0.24, 0.014, 0xecbc5a, { ...metal, rot: [1.57, 0, 0] });
   s.boule(M, [-0.63, 0.79, 0.32], 0.07, 0xffa040, lueur);
   for (let i = 0; i < 6; i++) {
     const t = (i / 6) * Math.PI * 2;
-    s.boule(M, [-0.63 + Math.sin(t) * 0.11, 0.79 + Math.cos(t) * 0.11, 0.3], [0.03, 0.06, 0.014], 0xe05a2a, { ...lueur, rot: [0, 0, -t] });
+    s.boule(M, [-0.63 + Math.sin(t) * 0.11, 0.79 + Math.cos(t) * 0.11, 0.3], [0.03, 0.06, 0.014], 0xe05a2a, {
+      ...lueur,
+      rot: [0, 0, -t],
+    });
   }
 }

@@ -22,10 +22,18 @@ const stock = (materiaux: number, argent: number, reputation = 0): Stock => ({
 });
 
 export const BATIMENTS: Record<TypeBatiment, DefinitionBatiment> = {
-  qg: { type: 'qg', nom: 'QG', age: 1, taille: 'grand', cout: stock(0, 0), pvBase: 3200, pvParNiveau: 1000 },
+  qg: {
+    type: 'qg',
+    nom: 'Citadelle',
+    age: 1,
+    taille: 'grand',
+    cout: stock(0, 0),
+    pvBase: 3200,
+    pvParNiveau: 1000,
+  },
   atelier: {
     type: 'atelier',
-    nom: 'Atelier',
+    nom: 'Forge',
     age: 1,
     taille: 'moyen',
     cout: stock(60, 50),
@@ -34,7 +42,7 @@ export const BATIMENTS: Record<TypeBatiment, DefinitionBatiment> = {
   },
   commerce: {
     type: 'commerce',
-    nom: 'Commerce',
+    nom: 'Trésor',
     age: 1,
     taille: 'moyen',
     cout: stock(90, 30),
@@ -43,7 +51,7 @@ export const BATIMENTS: Record<TypeBatiment, DefinitionBatiment> = {
   },
   caserne: {
     type: 'caserne',
-    nom: 'Vestiaire',
+    nom: "Salle d'armes",
     age: 1,
     taille: 'moyen',
     cout: stock(110, 90),
@@ -52,7 +60,7 @@ export const BATIMENTS: Record<TypeBatiment, DefinitionBatiment> = {
   },
   'tour-de-garde': {
     type: 'tour-de-garde',
-    nom: 'Tour de garde',
+    nom: 'Vigie',
     age: 1,
     taille: 'petit',
     cout: stock(100, 70),
@@ -61,7 +69,7 @@ export const BATIMENTS: Record<TypeBatiment, DefinitionBatiment> = {
   },
   'stand-de-tir': {
     type: 'stand-de-tir',
-    nom: 'Stand de tir',
+    nom: 'Portail des arcanes',
     age: 2,
     taille: 'petit',
     cout: stock(160, 140),
@@ -70,7 +78,7 @@ export const BATIMENTS: Record<TypeBatiment, DefinitionBatiment> = {
   },
   laboratoire: {
     type: 'laboratoire',
-    nom: 'Laboratoire',
+    nom: 'Observatoire',
     age: 2,
     taille: 'moyen',
     cout: stock(200, 180),
@@ -79,7 +87,7 @@ export const BATIMENTS: Record<TypeBatiment, DefinitionBatiment> = {
   },
   monument: {
     type: 'monument',
-    nom: 'Monument',
+    nom: 'Statue du héros',
     age: 3,
     taille: 'moyen',
     cout: stock(400, 400),
@@ -160,15 +168,15 @@ const arrondi = (v: number): string => (Number.isInteger(v) ? String(v) : v.toFi
 export function effet(type: TypeBatiment, niveau: number): string {
   switch (type) {
     case 'atelier':
-      return `${arrondi(production(type, niveau).materiaux)} matériaux/s`;
+      return `${arrondi(production(type, niveau).materiaux)} pierre/s`;
     case 'commerce':
-      return `${arrondi(production(type, niveau).argent)} argent/s`;
+      return `${arrondi(production(type, niveau).argent)} or/s`;
     case 'monument':
-      return `${arrondi(production(type, niveau).reputation)} réputation/s, production +${Math.round(bonusMonument(niveau) * 100)} %`;
+      return `${arrondi(production(type, niveau).reputation)} gloire/s, production +${Math.round(bonusMonument(niveau) * 100)} %`;
     case 'caserne':
-      return `+${niveau} recrue${niveau > 1 ? 's' : ''} par avenue`;
+      return `+${niveau} garde${niveau > 1 ? 's' : ''} par avenue`;
     case 'stand-de-tir':
-      return `+${niveau} tireur${niveau > 1 ? 's' : ''} par avenue`;
+      return `+${niveau} arcaniste${niveau > 1 ? 's' : ''} par avenue`;
     case 'laboratoire':
       return niveau > 1 ? `recherches −${Math.round(remiseLabo(niveau) * 100)} %` : 'débloque les recherches';
     case 'tour-de-garde':

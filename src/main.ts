@@ -1,23 +1,31 @@
-/* Point d'entrée : prépare l'écran, charge les images de la banque, puis ouvre l'écran titre. */
+/* Point d'entrée : prépare le moteur 3D et les polices, puis ouvre l'écran titre. */
+import '@fontsource/barlow-condensed/latin-500.css';
+import '@fontsource/barlow-condensed/latin-700.css';
+import '@fontsource/cinzel/latin-700.css';
+import '@fontsource/cinzel/latin-900.css';
 import { App } from './jeu/app';
-import { creeEcran } from './moteur/ecran';
-import { chargeRessources } from './rendu/ressources';
+import { Moteur } from './monde/moteur';
 import { affiche, el } from './ui/dom';
-import { utiliseImagesObjets } from './ui/boutique';
-import { utiliseIconesBanque } from './ui/icones';
 
-async function demarre(): Promise<void> {
-  const canvas = document.getElementById('jeu');
-  if (!(canvas instanceof HTMLCanvasElement)) throw new Error('#jeu absent');
-  const ecran = creeEcran(canvas);
-  affiche(el('div', { class: 'ecran' }, el('div', { class: 'chargement' }, 'Chargement…')));
-  document.addEventListener('dblclick', (e) => e.preventDefault());
-  document.addEventListener('contextmenu', (e) => e.preventDefault());
-  const ressources = await chargeRessources();
-  utiliseImagesObjets(ressources);
-  utiliseIconesBanque(ressources.icones);
-  const app = new App(ecran, ressources);
-  app.titre();
+function toile(id: string): HTMLCanvasElement {
+  const canvas = document.getElementById(id);
+  if (!(canvas instanceof HTMLCanvasElement)) throw new Error(`#${id} absent`);
+  return canvas;
 }
 
-void demarre();
+function demarre(): void {
+  document.addEventListener('dblclick', (e) => e.preventDefault());
+  document.addEventListener('contextmenu', (e) => e.preventDefault());
+  let moteur: Moteur;
+  try {
+    moteur = new Moteur(toile('jeu'));
+  } catch {
+    affiche(
+      el('div', { class: 'ecran' }, el('p', {}, 'Ce navigateur n’a pas la 3D (WebGL 2) qu’il faut au jeu.')),
+    );
+    return;
+  }
+  new App(moteur, toile('dessus')).titre();
+}
+
+demarre();

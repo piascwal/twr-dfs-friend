@@ -107,11 +107,13 @@ function garnit(cx: number, cy: number, plants: Plant[], densite: number): void 
   }
   const v = bruit(cx, cy, 62);
   const [x, y] = place(1);
-  if (voisin && v > 0.62) plante(plants, v > 0.9 ? 'Bush_Common' : 'Bush_Common_Flowers', x, y, i, 0.85, 0xc4dca8);
+  if (voisin && v > 0.62)
+    plante(plants, v > 0.9 ? 'Bush_Common' : 'Bush_Common_Flowers', x, y, i, 0.85, 0xc4dca8);
   else if (voisin && v > 0.42) plante(plants, 'Fern_1', x, y, i, 0.24, 0x9fc58f);
   else if (voisin && v < 0.06) plante(plants, 'Mushroom_Common', x, y, i, 1.4);
   else if (pre > 0.55 && v > 0.8) plante(plants, un(FLEURS, bruit(i, 2, 63)), x, y, i, 0.42);
-  else if (v < 0.05) plante(plants, un(['Pebble_Round_1', 'Pebble_Square_3'], v * 20), x, y, i, 1.6, 0xb8bcc4);
+  else if (v < 0.05)
+    plante(plants, un(['Pebble_Round_1', 'Pebble_Square_3'], v * 20), x, y, i, 1.6, 0xb8bcc4);
 }
 
 /** Tout ce qui pousse sur la carte ; `densite` allège l'herbe sur les petits appareils. */
@@ -134,7 +136,15 @@ export function placePlants(densite: number): Plant[] {
     for (let k = 0; k < 46; k++) {
       const a = bruit(n, k, 67) * 6.28;
       const r = Math.sqrt(bruit(n, k, 68)) * h.rayon;
-      plante(plants, 'Grass_Wispy_Tall', h.pos.x + Math.cos(a) * r, h.pos.y + Math.sin(a) * r, n * 99 + k, 1.25, 0x7d9a4e);
+      plante(
+        plants,
+        'Grass_Wispy_Tall',
+        h.pos.x + Math.cos(a) * r,
+        h.pos.y + Math.sin(a) * r,
+        n * 99 + k,
+        1.25,
+        0x7d9a4e,
+      );
     }
   lisiere(plants);
   return plants.filter((p) => solEn(p.x, p.y) !== SOL.route);
@@ -202,8 +212,7 @@ function especes(modeles: Map<string, PieceModele[]>, mur: Texture): Map<string,
     sortie.set(
       nom,
       pieces.map((p) => ({
-        geometrie:
-          TOUFFUS.test(nom) && FEUILLAGE.test(p.materiau.name) ? arrondit(p.geometrie) : p.geometrie,
+        geometrie: TOUFFUS.test(nom) && FEUILLAGE.test(p.materiau.name) ? arrondit(p.geometrie) : p.geometrie,
         materiau: prepare(p.materiau, nom, haut, mur),
       })),
     );

@@ -5,6 +5,7 @@ import {
   CustomBlending,
   DataTexture,
   DataUtils,
+  DoubleSide,
   DynamicDrawUsage,
   HalfFloatType,
   InstancedBufferAttribute,
@@ -103,7 +104,7 @@ void main() {
   if (forme == 0) {
     float f = ouvre * 0.95;
     float g = f + (n1(vec2(a * 3.0, 4.0)) - 0.5) * 0.05;
-    v = smoothstep(g - 0.34, g, r) * (1.0 - smoothstep(g, g + 0.04, r));
+    v = pow(smoothstep(g - 0.34, g, r), 1.8) * 0.8 * (1.0 - smoothstep(g, g + 0.04, r));
     coeur = trait(r - g + 0.02, 0.05);
     fondu = 1.0 - t * t;
   } else if (forme == 1) {
@@ -116,7 +117,7 @@ void main() {
     coeur = runes;
     v *= step(k, 1.0);
   } else if (forme == 2) {
-    float b = a + (n1(vQ * 5.0) - 0.5) * 1.5;
+    float b = a + (n1(vQ * 4.0) - 0.5) * 0.28 + (n1(vQ * 13.0) - 0.5) * 0.14;
     float veine = abs(fract(b * 1.432 + 0.5) - 0.5) * r;
     float l = smoothstep(0.06, 0.0, veine - (1.0 - r / max(0.05, ouvre)) * 0.055);
     v = l * step(r, ouvre);
@@ -157,7 +158,7 @@ void main() {
     float d = h1(q + floor(vT.z * 5.0));
     vec2 f = abs(fract(vP.xz * 1.1) - 0.5);
     v = (0.22 + d * d) * (1.0 - smoothstep(0.42, 0.48, max(f.x, f.y))) * (1.0 - smoothstep(0.9, 1.0, r));
-    coeur = step(0.8, d) * v;
+    coeur = step(0.86, d) * v * 0.6;
     v += trait(r - 0.95, 0.04);
   } else if (forme == 11) {
     float s = abs(fract((a + vT.z * 0.5) * 0.7958) - 0.5) * 2.0;
@@ -178,8 +179,8 @@ void main() {
   }
   float al = clamp(v, 0.0, 1.0) * fondu * vC1.a;
   if (al < 0.004) discard;
-  vec3 c = mix(vC1.rgb, vC2.rgb, clamp(coeur, 0.0, 1.0)) * (1.0 + vC2.a * (0.7 + coeur * 1.3));
-  gl_FragColor = vec4(voile(c, vP) * al, al * (1.0 - vC2.a * 0.8));
+  vec3 c = mix(vC1.rgb, vC2.rgb, clamp(coeur, 0.0, 1.0)) * (1.0 + vC2.a * (coeur * 0.9 - 0.1));
+  gl_FragColor = vec4(voile(c, vP) * al, al * (1.0 - vC2.a * 0.5));
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`;
@@ -223,6 +224,7 @@ export class Marques {
         fragmentShader: FRAGMENTS,
         uniforms: { ...UNIFORMES, uSol: { value: sol } },
         transparent: true,
+        side: DoubleSide,
         depthWrite: false,
         polygonOffset: true,
         polygonOffsetFactor: -4,

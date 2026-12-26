@@ -2,23 +2,12 @@
    de ceux qu'il porte pour faire de la place. On n'achète que lorsque le héros est près de son QG. */
 import { OBJETS, OBJETS_MAX } from '../donnees/progression';
 import { BOUTIQUE } from '../donnees/reglages';
-import { demarre } from '../moteur/sprites';
 import { herosALaBoutique } from '../simulation/boutique';
 import type { Etat, Joueur } from '../simulation/types';
-import type { Ressources } from '../rendu/ressources';
 import { court } from './couts';
 import { icone } from './icones';
 
-/** Les images des objets (quartiers/objets-boutique, dans l'ordre d'OBJETS) rejoignent les icônes. */
-export function utiliseImagesObjets(r: Ressources): void {
-  const images = r.quartiers.get('objets-boutique') ?? [];
-  OBJETS.forEach((o, i) => {
-    const img = images[i];
-    if (img) r.icones.set(`objet-${o.id}`, demarre(img).src);
-  });
-}
-
-/** L'icône d'un objet : son image de la banque, sinon une étoile. */
+/** L'icône d'un objet. */
 export const iconeObjet = (id: string, classe = 'ico'): string => icone(`objet-${id}`, classe);
 
 function ligneObjet(id: string, j: Joueur, porte: boolean, plein: boolean, ici: boolean): string {
@@ -42,7 +31,7 @@ export function blocBoutique(etat: Etat, j: Joueur): string {
     .join('');
   return `<div class="bloc boutique">
       <div class="detail-titre">${icone(BOUTIQUE.monnaie)}<b>Boutique</b><span>${h.objets.length} / ${OBJETS_MAX}</span></div>
-      ${ici ? '' : '<p class="raison">Ramène ton héros au QG pour acheter.</p>'}
+      ${ici ? '' : '<p class="raison">Ramène ton héros à la citadelle pour acheter.</p>'}
       ${portes}${aVendre}
     </div>`;
 }

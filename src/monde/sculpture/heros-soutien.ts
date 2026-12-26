@@ -13,14 +13,20 @@ export function jbg(): Sculpture {
   const peau = 0xd58a66;
   const gris = 0x46566a;
   const s = corps({ peau, carrure: 1.14, haut: gris, manches: 2, ample: true, bas: 0x5a8fb8, motifBas: { genre: 'jean', teinte: 0xa9cde4 }, jambes: 2, chaussures: 0x1a2a4a, semelle: 0xc4c8cc }); // prettier-ignore
-  tete(s, { peau, yeux: 0x2f4a66, sourcils: 0x4a2214, barbe: { couleur: 0x6b2c12, mele: 0xb0562a, longueur: 0.4 } });
+  tete(s, {
+    peau,
+    yeux: 0x2f4a66,
+    sourcils: 0x4a2214,
+    barbe: { couleur: 0x6b2c12, mele: 0xb0562a, longueur: 0.4 },
+  });
   courts(s, { sombre: 0x38190f, clair: 0x70371f, long: 0.05, sens: 0.6, fou: 0.7 });
   capuche(s, gris);
   s.bloc(O.torse, [0, 1.06, 0.13], [0.11, 0.062, 0.05], 0.02, gris, { fond: 0.012 });
   const laine = 0x2b2d32;
   s.anneau(O.torse, [0, 1.51, 0.015], 0.092, 0.042, laine, { rot: [0.25, 0, 0] });
   s.anneau(O.torse, [0, 1.555, 0.02], 0.084, 0.034, laine, { rot: [0.05, 0, 0.08], fond: 0.01 });
-  for (const x of [0.03, 0.062]) s.membre(O.torse, [x, 1.48, 0.15], [x * 1.15, 1.16, 0.18], 0.028, 0.026, laine, { fond: 0.02 });
+  for (const x of [0.03, 0.062])
+    s.membre(O.torse, [x, 1.48, 0.15], [x * 1.15, 1.16, 0.18], 0.028, 0.026, laine, { fond: 0.02 });
   sceau(s);
   return s;
 }
@@ -30,7 +36,13 @@ export function roulian(): Sculpture {
   const peau = 0xcb8a62;
   const bordeaux = 0x5c1424;
   const s = corps({ peau, carrure: 1.08, haut: bordeaux, manches: 1, ample: true, col: 1.41, bas: 0x2f5a86, motifBas: { genre: 'jean', teinte: 0x5f8fbe }, jambes: 2, chaussures: 0x6a1a26, semelle: 0xc4c8cc }); // prettier-ignore
-  tete(s, { peau, yeux: 0x1f1510, sourcils: 0x15100e, epais: 1.15, barbe: { couleur: 0x2a1e18, mele: 0x6b4c3a, moustache: 0x181210, longueur: 0.12 } });
+  tete(s, {
+    peau,
+    yeux: 0x1f1510,
+    sourcils: 0x15100e,
+    epais: 1.15,
+    barbe: { couleur: 0x2a1e18, mele: 0x6b4c3a, moustache: 0x181210, longueur: 0.12 },
+  });
   courts(s, { sombre: 0x0f0f12, clair: 0x3a3c44, long: 0.085, sens: 0.1, cote: 0.5, fou: 1.1 });
   chemise(s, bordeaux);
   // manches retroussées au coude

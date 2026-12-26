@@ -34,6 +34,11 @@ export class CameraJeu {
     this.centre = { ...q };
   }
 
+  /** Direction au sol qui fait presque face à la caméra : portes et foyers des bâtiments se voient. */
+  get versNous(): number {
+    return Math.atan2(-this.devant.x, -this.devant.y) + 0.4;
+  }
+
   taille(l: number, h: number): void {
     this.largeur = l;
     this.hauteur = h;
@@ -53,7 +58,11 @@ export class CameraJeu {
     // on vise un peu devant le héros vers le bas : le HUD occupe le bas de l'écran
     const cx = this.centre.x - this.devant.x * 1.6;
     const cy = this.centre.y - this.devant.y * 1.6;
-    this.camera.position.set(cx - this.devant.x * recul + tremble(), Math.sin(PLONGEE) * d, cy - this.devant.y * recul + tremble());
+    this.camera.position.set(
+      cx - this.devant.x * recul + tremble(),
+      Math.sin(PLONGEE) * d,
+      cy - this.devant.y * recul + tremble(),
+    );
     this.camera.lookAt(cx, 0.6 + tremble(), cy);
     this.camera.updateMatrixWorld();
   }

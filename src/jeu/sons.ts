@@ -19,3 +19,6 @@ export const SON_ALERTE: Note = { de: 620, a: 380, duree: 0.28, forme: 'square',
 
 /** Petit clic quand on touche un emplacement ou un bâtiment (sa fiche s'ouvre). */
 export const SON_CLIC: Note = { de: 1400, a: 900, duree: 0.05, forme: 'square', volume: 0.12 };
+
+/** Ordre donné au héros (clic sur la carte ou sur un ennemi). */
+export const SON_ORDRE: Note = { de: 320, a: 210, duree: 0.07, forme: 'triangle', volume: 0.14 };

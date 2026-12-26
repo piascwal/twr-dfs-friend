@@ -106,7 +106,7 @@ class Tas {
     this.echange(0, this.cases.length - 1);
     this.cases.pop();
     this.scores.pop();
-    for (let i = 0; ; ) {
+    for (let i = 0; ;) {
       let petit = i;
       for (const f of [2 * i + 1, 2 * i + 2])
         if (f < this.cases.length && this.scores[f]! < this.scores[petit]!) petit = f;

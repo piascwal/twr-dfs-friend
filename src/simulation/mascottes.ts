@@ -29,7 +29,7 @@ export function agitMascotte(etat: Etat, dt: number): void {
   if (etat.mascotte.retour > 0) return;
   etat.unites.push(creeUnite(etat, -1, 'mascotte', posteMascotte(etat)));
   oublieCibles(etat);
-  annonce(etat, `${sorte(etat).nom} est sur la scène !`);
+  annonce(etat, `${sorte(etat).nom} se dresse sur son autel !`);
 }
 
 /** La mascotte tombe : prime, bonus définitif à l'équipe et retour de la suivante plus tard. */
@@ -39,7 +39,7 @@ export function mascotteTombee(etat: Etat, u: Unite): void {
   const s = sorte(etat);
   if (j) {
     j.mascottes[etat.mascotte.sorte] = (j.mascottes[etat.mascotte.sorte] ?? 0) + 1;
-    annonce(etat, `${j.nom} a battu ${s.nom.toLowerCase()} : ${s.bonus} +${MASCOTTES.bonus * 100} %`);
+    annonce(etat, `${j.nom} a terrassé ${s.nom.toLowerCase()} : ${s.bonus} +${MASCOTTES.bonus * 100} %`);
     for (const h of etat.heros)
       if (h.siege === j.siege && h.reapparition <= 0) eclat(etat, 'mascotte', h.pos, 1.6, '#ff7ab8', 1.2);
   }

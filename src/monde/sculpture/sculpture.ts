@@ -97,7 +97,12 @@ export class Sculpture {
 
   private ajoute(forme: Forme, os: number, c: Teinte, o: Options): void {
     const t = this.tampon.set(o.motif?.teinte ?? 0);
-    const motif = [MOTIFS[o.motif?.genre ?? 'aucun'] / 255, Math.sqrt(t.r), Math.sqrt(t.g), Math.sqrt(t.b)] as const;
+    const motif = [
+      MOTIFS[o.motif?.genre ?? 'aucun'] / 255,
+      Math.sqrt(t.r),
+      Math.sqrt(t.g),
+      Math.sqrt(t.b),
+    ] as const;
     t.set(c === 'equipe' ? 0xffffff : c);
     this.traits.push({
       forme,
@@ -142,7 +147,14 @@ export class Sculpture {
     return this.pose((m, rot) => disque(m(c), bas, haut, demi, arrondi, rot), os, teinte, o);
   }
 
-  anneau(os: number, c: V3, rayon: number, tube: number, teinte: Teinte, o: Options & { plat?: number } = {}): this {
+  anneau(
+    os: number,
+    c: V3,
+    rayon: number,
+    tube: number,
+    teinte: Teinte,
+    o: Options & { plat?: number } = {},
+  ): this {
     return this.pose((m, rot) => anneau(m(c), rayon, tube, rot, o.plat), os, teinte, o);
   }
 

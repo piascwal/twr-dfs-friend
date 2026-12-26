@@ -1,6 +1,7 @@
 /* Salon Wi-Fi : créer une partie ou rejoindre une partie du même réseau, puis lancer. */
 import { nettoiePseudo } from '@piascwal/lan-kit';
 import { LISTE_HEROS } from '../donnees/heros';
+import { nomHeros } from '../donnees/noms';
 import { Hote } from '../reseau/hote';
 import { LienHote, Recherche } from '../reseau/invite';
 import { JOUEURS_MAX, type PlaceSalon } from '../reseau/protocole';
@@ -18,7 +19,7 @@ function retourTitre(app: App): void {
 }
 
 function cadreSalon(app: App, titre: string, ...contenu: HTMLElement[]): HTMLElement {
-  const entete = el('div', { class: 'titre titre-salon' });
+  const entete = el('div', { class: 'titre' });
   entete.innerHTML = `${icone('wifi')}<span></span>`;
   entete.lastElementChild!.textContent = titre;
   return el(
@@ -28,8 +29,8 @@ function cadreSalon(app: App, titre: string, ...contenu: HTMLElement[]): HTMLEle
     ...contenu,
     el(
       'div',
-      { class: 'coin-haut-gauche' },
-      boutonIcone('retour', '', () => retourTitre(app), 'rond', 'Retour'),
+      { class: 'coin' },
+      boutonIcone('retour', '', () => retourTitre(app), 'action retour', 'Retour'),
     ),
   );
 }
@@ -39,13 +40,9 @@ function listePlaces(app: App, places: PlaceSalon[]): HTMLElement {
     'div',
     { class: 'rangee' },
     ...places.map((p) => {
-      const portrait = app.ressources.personnages.get(p.heros)?.poses.get('portrait');
-      const carte = el(
-        'div',
-        { class: 'carte-heros', style: `width:calc(var(--u)*12)` },
-        el('span', {}, p.ia ? `${p.nom} (IA)` : p.nom),
-      );
-      if (portrait) carte.style.backgroundImage = `url("${portrait.src}")`;
+      const portrait = app.portraits.de(p.heros);
+      const carte = el('div', { class: 'carte-heros' }, el('span', {}, p.ia ? `${p.nom} (IA)` : p.nom));
+      if (portrait) carte.style.backgroundImage = `url("${portrait}")`;
       carte.title = `v${p.version}`;
       return carte;
     }),
@@ -65,12 +62,10 @@ const echec = (app: App): void =>
     ),
   );
 
-function nomDuHeros(app: App, heros: string): string {
-  return nettoiePseudo(app.ressources.personnages.get(heros)?.fiche.name ?? heros);
-}
+const nomDuHeros = (heros: string): string => nettoiePseudo(nomHeros(heros));
 
 function boutonsHote(app: App, hote: Hote, ia: string): HTMLElement {
-  const place = (): PlaceSalon => ({ nom: nomDuHeros(app, ia), heros: ia, ia: true, version: __VERSION__ });
+  const place = (): PlaceSalon => ({ nom: nomDuHeros(ia), heros: ia, ia: true, version: __VERSION__ });
   return el(
     'div',
     { class: 'rangee' },
@@ -90,7 +85,7 @@ function boutonsHote(app: App, hote: Hote, ia: string): HTMLElement {
 }
 
 async function heberge(app: App, heros: string): Promise<void> {
-  const hote = new Hote({ nom: nomDuHeros(app, heros), heros, ia: false, version: __VERSION__ });
+  const hote = new Hote({ nom: nomDuHeros(heros), heros, ia: false, version: __VERSION__ });
   const dessine = (): void => {
     const places = hote.places();
     const libres = LISTE_HEROS.filter((h) => !places.some((p) => p.heros === h.id));
@@ -121,7 +116,7 @@ async function rejoins(app: App, recherche: Recherche, id: string, heros: string
   if (!annonce) return;
   affiche(cadreSalon(app, `${annonce.nom} …`));
   try {
-    const lien = new LienHote(await recherche.rejoins(annonce, nomDuHeros(app, heros)));
+    const lien = new LienHote(await recherche.rejoins(annonce, nomDuHeros(heros)));
     recherche.ferme();
     lien.onSalon = (places) =>
       affiche(
@@ -138,7 +133,7 @@ async function rejoins(app: App, recherche: Recherche, id: string, heros: string
       app.lance(session, null);
     };
     lien.onPerdu = () => app.titre();
-    lien.salue(nomDuHeros(app, heros), heros);
+    lien.salue(nomDuHeros(heros), heros);
   } catch {
     recherche.ferme();
     echec(app);
@@ -155,7 +150,7 @@ async function cherche(app: App, heros: string): Promise<void> {
         'Wi-Fi',
         el(
           'div',
-          { class: 'rangee', style: 'flex-direction:column' },
+          { class: 'menu' },
           ...parties.map((p) =>
             boutonIcone(
               'jouer',

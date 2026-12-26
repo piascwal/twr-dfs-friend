@@ -41,7 +41,15 @@ export function tete(s: Sculpture, v: Visage): void {
     s.boule(T, [0, 1.652, 0.138], [0.038, 0.019, 0.018], v.peau, { ...p, fond: 0.03 });
   }
   const a = fin ? 0 : 1;
-  s.membre(T, [0.016, 1.791, 0.145 + a * 0.01], [0.08 + a * 0.018, 1.795, 0.115 - a * 0.007], 0.015 + a * 0.006, 0.014, v.peau, { ...m, fond: 0.025 });
+  s.membre(
+    T,
+    [0.016, 1.791, 0.145 + a * 0.01],
+    [0.08 + a * 0.018, 1.795, 0.115 - a * 0.007],
+    0.015 + a * 0.006,
+    0.014,
+    v.peau,
+    { ...m, fond: 0.025 },
+  );
   s.boule(T, [0.054, 1.757, 0.168], [0.04, 0.02, 0.026], v.peau, { ...m, mode: 'creuse', fond: 0.02 });
   s.boule(T, [0.054, 1.757, 0.127], [0.03, 0.02, 0.023], v.peau, { ...m, fond: 0.008 });
   oreilles(s, v);
@@ -50,8 +58,18 @@ export function tete(s: Sculpture, v: Visage): void {
 }
 
 function oreilles(s: Sculpture, v: Visage): void {
-  s.boule(T, [0.14, 1.742, -0.005], [0.018, 0.041, 0.027], v.peau, { matiere: 'peau', fond: 0.012, miroir: true, rot: [0.15, 0.3, 0] });
-  s.boule(T, [0.157, 1.745, 0.004], [0.01, 0.023, 0.014], v.peau, { matiere: 'peau', mode: 'creuse', miroir: true, rot: [0.15, 0.3, 0] });
+  s.boule(T, [0.14, 1.742, -0.005], [0.018, 0.041, 0.027], v.peau, {
+    matiere: 'peau',
+    fond: 0.012,
+    miroir: true,
+    rot: [0.15, 0.3, 0],
+  });
+  s.boule(T, [0.157, 1.745, 0.004], [0.01, 0.023, 0.014], v.peau, {
+    matiere: 'peau',
+    mode: 'creuse',
+    miroir: true,
+    rot: [0.15, 0.3, 0],
+  });
 }
 
 function nez(s: Sculpture, v: Visage): void {
@@ -59,7 +77,11 @@ function nez(s: Sculpture, v: Visage): void {
   const p: Options = { ...CHAIR, fond: 0.018 };
   s.membre(T, [0, 1.782, 0.148], [0, 1.72, 0.166 + 0.018 * k], 0.013 * k, 0.017 * k, v.peau, p);
   s.boule(T, [0, 1.712, 0.172 + 0.013 * k], [0.02 * k, 0.017 * k, 0.02 * k], v.peau, p);
-  s.boule(T, [0.018 * k, 1.707, 0.164], [0.013 * k, 0.011 * k, 0.015 * k], v.peau, { ...p, fond: 0.01, miroir: true });
+  s.boule(T, [0.018 * k, 1.707, 0.164], [0.013 * k, 0.011 * k, 0.015 * k], v.peau, {
+    ...p,
+    fond: 0.01,
+    miroir: true,
+  });
 }
 
 function barbe(s: Sculpture, b: NonNullable<Visage['barbe']>): void {
@@ -84,7 +106,11 @@ export const ouverture = (front = 1.852, large = 0.118): { c: V3; r: V3; bloc: b
 /** Calotte de cheveux qui laisse le visage dégagé ; `volume` ajoute de l'épaisseur. */
 export function calotte(s: Sculpture, couleur: number, volume = 0, front = 1.852, large = 0.118): void {
   const e = 0.013 + volume;
-  s.boule(T, [0, 1.79, -0.022], [0.139 + e, 0.152 + e, 0.158 + e], couleur, { ...poil, fond: 0.008, sans: ouverture(front, large) });
+  s.boule(T, [0, 1.79, -0.022], [0.139 + e, 0.152 + e, 0.158 + e], couleur, {
+    ...poil,
+    fond: 0.008,
+    sans: ouverture(front, large),
+  });
 }
 
 export interface Meche {
@@ -101,12 +127,27 @@ const melange = (a: number, b: number, t: number): number =>
   }, 0);
 
 /** Mèches de cheveux, de la racine à la pointe, dont la couleur peut s'éclaircir en descendant. */
-export function meches(s: Sculpture, racine: number, pointe: number, liste: readonly Meche[], os: number = T, motif: Options['motif'] = { genre: 'cheveux', teinte: racine }): void {
+export function meches(
+  s: Sculpture,
+  racine: number,
+  pointe: number,
+  liste: readonly Meche[],
+  os: number = T,
+  motif: Options['motif'] = { genre: 'cheveux', teinte: racine },
+): void {
   for (const { points, gros = 0.05, fin = 0.012 } of liste) {
     const n = points.length - 1;
     for (let i = 0; i < n; i++) {
       const r = (k: number): number => gros + ((fin - gros) * k) / n;
-      s.membre(os, points[i] as V3, points[i + 1] as V3, r(i), r(i + 1), melange(racine, pointe, (i + 0.5) / n), { ...poil, motif, fond: i ? 0.01 : 0.035, miroir: (points[0]?.[0] ?? 0) !== 0 });
+      s.membre(
+        os,
+        points[i] as V3,
+        points[i + 1] as V3,
+        r(i),
+        r(i + 1),
+        melange(racine, pointe, (i + 0.5) / n),
+        { ...poil, motif, fond: i ? 0.01 : 0.035, miroir: (points[0]?.[0] ?? 0) !== 0 },
+      );
     }
   }
 }
@@ -114,8 +155,25 @@ export function meches(s: Sculpture, racine: number, pointe: number, liste: read
 /** Lunettes de soleil relevées sur les cheveux. */
 export function lunettes(s: Sculpture, verre: number, monture: number, y = 1.905, z = 0.142): void {
   const rot: V3 = [-0.55, 0.12, 0];
-  s.boule(T, [0.052, y, z], [0.045, 0.034, 0.016], monture, { miroir: true, rot, matiere: 'laque', rigide: true });
-  s.boule(T, [0.052, y + 0.004, z + 0.01], [0.035, 0.025, 0.014], verre, { miroir: true, rot, matiere: 'laque', rigide: true });
-  s.membre(T, [-0.02, y + 0.008, z + 0.01], [0.02, y + 0.008, z + 0.01], 0.008, 0.008, monture, { matiere: 'laque', rigide: true });
-  s.membre(T, [0.096, y - 0.004, z - 0.01], [0.148, y - 0.085, z - 0.13], 0.008, 0.008, monture, { miroir: true, matiere: 'laque', rigide: true });
+  s.boule(T, [0.052, y, z], [0.045, 0.034, 0.016], monture, {
+    miroir: true,
+    rot,
+    matiere: 'laque',
+    rigide: true,
+  });
+  s.boule(T, [0.052, y + 0.004, z + 0.01], [0.035, 0.025, 0.014], verre, {
+    miroir: true,
+    rot,
+    matiere: 'laque',
+    rigide: true,
+  });
+  s.membre(T, [-0.02, y + 0.008, z + 0.01], [0.02, y + 0.008, z + 0.01], 0.008, 0.008, monture, {
+    matiere: 'laque',
+    rigide: true,
+  });
+  s.membre(T, [0.096, y - 0.004, z - 0.01], [0.148, y - 0.085, z - 0.13], 0.008, 0.008, monture, {
+    miroir: true,
+    matiere: 'laque',
+    rigide: true,
+  });
 }

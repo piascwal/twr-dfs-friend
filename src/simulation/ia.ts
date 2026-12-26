@@ -112,12 +112,7 @@ const nbBatiments = (etat: Etat, j: Joueur): number =>
 /** Ce que l'IA voudrait faire à sa base, si elle en a les moyens. */
 function travaux(etat: Etat, j: Joueur): Commande | null {
   const nb = nbBatiments(etat, j);
-  return (
-    construction(etat, j, nb) ??
-    rechercheIA(etat, j) ??
-    amelioration(etat, j) ??
-    entrainement(etat, j)
-  );
+  return construction(etat, j, nb) ?? rechercheIA(etat, j) ?? amelioration(etat, j) ?? entrainement(etat, j);
 }
 
 /** Le surplus part dans l'entraînement des recrues (une fois le quartier bien lancé). */
