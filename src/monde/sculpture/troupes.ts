@@ -1,6 +1,6 @@
 /* Les troupes : des sentinelles de pierre animées par l'énergie de leur équipe (cristaux et yeux à sa
    couleur). Trois gabarits : la garde au bouclier, l'arcaniste au bâton, le colosse. */
-import { BRONZE } from './armures';
+import { BRONZE } from './teintes';
 import type { V3 } from './formes';
 import { O, osMiroir, REPERES } from './os';
 import { Sculpture } from './sculpture';

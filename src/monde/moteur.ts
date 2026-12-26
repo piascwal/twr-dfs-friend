@@ -1,5 +1,6 @@
 /* Le moteur d'image : WebGL, lumière du soir, ombres, lueur des sources vives, et une qualité qui s'ajuste
    toute seule à l'appareil. Une seule instance, partagée par les menus et la partie. */
+import { SOLEIL } from './soleil';
 import {
   ACESFilmicToneMapping,
   Color,
@@ -11,7 +12,6 @@ import {
   PMREMGenerator,
   Scene,
   Vector2,
-  Vector3,
   WebGLRenderer,
   WebGLRenderTarget,
   type Camera,
@@ -23,9 +23,6 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import type { Vec } from '../simulation/types';
-
-/** D'où vient le soleil (bas et chaud : fin d'après-midi). */
-export const SOLEIL = new Vector3(-0.55, 0.95, 0.32);
 
 /** Paliers de qualité, du plus beau au plus léger. */
 const QUALITES = [

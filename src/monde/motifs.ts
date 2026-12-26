@@ -1,18 +1,14 @@
 /* Les motifs des tissus, des cheveux et de la peau, dessinés par la carte graphique : ils restent nets même
    quand le maillage est grossier. Le numéro du motif et sa seconde teinte voyagent avec chaque sommet. */
 
-import { GLSL_VISAGE } from './traits-visage';
+import { GLSL_BOUILLE } from './traits-cartoon';
 
 export const MOTIFS = {
   aucun: 0,
-  /** Mèches fines qui suivent la chevelure, claires et sombres. */
-  cheveux: 1,
   /** Mèches dont la couleur vire à la seconde teinte en descendant. */
   degrade: 2,
   /** Fleurs à cinq pétales semées sur le tissu. */
   fleurs: 3,
-  /** Jean : trame et usure claire sur les cuisses. */
-  jean: 4,
   /** Poils ras mêlés : barbe poivre et sel, tempes rasées. */
   ras: 5,
   /** Paillettes qui accrochent la lumière. */
@@ -23,8 +19,8 @@ export const MOTIFS = {
   frises: 8,
   /** Pelage. */
   pelage: 9,
-  /** Yeux, sourcils et lèvres peints sur la tête (traits-visage.ts). */
-  visage: 10,
+  /** Yeux et bouche peints sur la tête (traits-cartoon.ts). */
+  bouille: 11,
 } as const;
 
 export type Motif = keyof typeof MOTIFS;
@@ -53,12 +49,7 @@ vec2 autour(vec3 p, vec3 n) {
 }
 `;
 
-const MECHES = /* glsl */ `
-float fibres(vec3 p) {
-  float a = atan(p.x, p.z + 0.03);
-  float proche = 1.0 - smoothstep(0.03, 0.12, fwidth(p.y) * 14.0);
-  return mix(0.5, bruit(vec2(a * 13.0 + sin(p.y * 9.0) * 0.5, p.y * 2.5)) * 0.55 + bruit(vec2(a * 38.0 + sin(p.y * 7.0), p.y * 4.0)) * 0.45, 0.55 + 0.45 * proche);
-}
+const FLEURS = /* glsl */ `
 vec3 fleur(vec3 fond, vec3 vive, vec2 uv) {
   vec2 q = uv / 0.074;
   q.x += mod(floor(q.y), 2.0) * 0.5;
@@ -77,7 +68,7 @@ vec3 fleur(vec3 fond, vec3 vive, vec2 uv) {
 `;
 
 /** À placer avant le programme : le bruit et les fonctions de motif. */
-export const GLSL_MOTIFS = `${BRUIT}${MECHES}${GLSL_VISAGE}`;
+export const GLSL_MOTIFS = `${BRUIT}${FLEURS}${GLSL_BOUILLE}`;
 
 /** Change `diffuseColor` et donne à `relief` la hauteur (mètres) des fibres et des plis. */
 export const GLSL_MOTIF_COULEUR = /* glsl */ `
@@ -85,18 +76,22 @@ float relief = 0.0;
 int motif = int(vMotif.x * 255.0 + 0.5);
 vec3 teinte2 = vMotif.yzw * vMotif.yzw;
 vec3 pb = vBase;
-if (motif == 1 || motif == 2) {
-  float f = fibres(pb);
-  relief = f * 0.014;
-  if (motif == 2) diffuseColor.rgb = mix(diffuseColor.rgb, teinte2, smoothstep(1.86, 1.42, pb.y + (f - 0.5) * 0.42)) * (0.62 + 0.76 * f);
-  else diffuseColor.rgb = mix(diffuseColor.rgb, teinte2, smoothstep(0.42, 0.85, f));
+if (motif == 2) {
+  // grandes mèches franches, plus claires vers les pointes
+  float a = atan(pb.x, pb.z + 0.05);
+  float onde = a * 7.0 + sin(pb.y * 5.0 + a * 3.0) * 0.35;
+  float dehors = smoothstep(0.45, 0.8, abs(dot(normalize(vNormaleLocale.xz + 1e-4), normalize(pb.xz + vec2(0.0, 0.05)))));
+  float dent = abs(fract(onde) - 0.5) * 2.0 * dehors;
+  float vire = pb.y + dent * 0.2 + sin(floor(onde) * 2.4) * 0.09;
+  vec3 mi = mix(diffuseColor.rgb, teinte2, 0.42);
+  float fl = max(fwidth(vire), 0.004);
+  diffuseColor.rgb = mix(diffuseColor.rgb, mi, smoothstep(1.36 + fl, 1.36 - fl, vire));
+  diffuseColor.rgb = mix(diffuseColor.rgb, teinte2, smoothstep(1.09 + fl, 1.09 - fl, vire));
+  float sillon = smoothstep(0.75, 1.0, dent);
+  relief = -sillon * 0.012;
+  diffuseColor.rgb *= 1.0 - 0.35 * sillon;
 } else if (motif == 3) {
-  diffuseColor.rgb = fleur(diffuseColor.rgb, teinte2, autour(pb, vNormaleLocale));
-} else if (motif == 4) {
-  float usure = bruit3(pb * vec3(16.0, 7.0, 16.0)) * 0.6 + bruit3(pb * vec3(60.0, 24.0, 60.0)) * 0.4;
-  float face = smoothstep(0.1, 0.9, vNormaleLocale.z) * smoothstep(0.3, 0.55, pb.y) * smoothstep(0.92, 0.7, pb.y);
-  diffuseColor.rgb = mix(diffuseColor.rgb, teinte2, clamp(usure * 0.55 + face * 0.5 - 0.12, 0.0, 1.0));
-  relief = bruit3(pb * vec3(9.0, 21.0, 9.0)) * 0.014;
+  diffuseColor.rgb = fleur(diffuseColor.rgb, teinte2, autour(pb, vNormaleLocale) * 0.6);
 } else if (motif == 5) {
   float net = 1.0 - smoothstep(0.25, 1.0, fwidth(pb.y) * 300.0);
   float g = mix(0.5, bruit3(pb * vec3(420.0, 170.0, 420.0)), net) * 0.6 + bruit3(pb * vec3(80.0, 45.0, 80.0)) * 0.4;
@@ -123,11 +118,8 @@ if (motif == 1 || motif == 2) {
   float n = bruit(pb.xz * 70.0 + pb.y * 30.0) * 0.5 + bruit(vec2(pb.y * 60.0, pb.z * 25.0 + pb.x * 40.0)) * 0.5;
   diffuseColor.rgb = mix(diffuseColor.rgb, teinte2, smoothstep(0.5, 0.9, n));
   relief = n * 0.012;
-} else if (motif == 10) {
-  diffuseColor.rgb = visage(diffuseColor.rgb, pb);
-}
-if (vMatiere.g > 0.8 && vMatiere.g < 0.88 && motif != 4) {
-  relief += bruit3(pb * vec3(13.0, 7.0, 13.0) + pb.yxy * 5.0) * 0.016;
+} else if (motif == 11) {
+  diffuseColor.rgb = bouille(diffuseColor.rgb, pb);
 }
 `;
 

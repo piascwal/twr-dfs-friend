@@ -9,7 +9,8 @@
 - Les commandes (touches, gestes) sont décrites seulement dans `src/jeu/commandes.ts`.
 - Chaque livraison incrémente `version` dans `package.json` (correctif = patch, nouveauté = mineure).
 - Un changement du protocole réseau incrémente `APP.version` dans `src/reseau/protocole.ts`.
-- Direction artistique : épopée héroïque en vraie 3D stylisée (façon MOBA), jamais de pixel art ; les 14 héros restent
-  fidèles à leurs images de Fighting Friends. Interface nuit et or (`src/ui/base.css`). Textes et commentaires en français.
+- Direction artistique : épopée héroïque en « dessin animé 3D » (façon MOBA), jamais de pixel art ni de visage réaliste ; les 14
+  héros sont des figurines compactes au regard adulte, en aplats cernés d'encre : leurs vêtements d'origine (images de
+  Fighting Friends) et quelques pièces héroïques (`sculpture/figurine/`). Interface nuit et or (`src/ui/base.css`). Textes et commentaires en français.
 - Ce qui se voit dans le monde se sculpte en code (`src/monde/sculpture/`) ou s'écrit en recette d'effet
   (`src/monde/effets/recettes.ts`) ; on ne construit qu'à la base et on se déplace au clic.

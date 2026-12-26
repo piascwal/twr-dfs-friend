@@ -15,7 +15,13 @@ self.onmessage = (e: MessageEvent<Commande>): void => {
     normalise: a.normalized,
   }));
   const index = g.getIndex()?.array as Uint32Array;
-  const livraison: Livraison = { numero, attributs, index, visage: g.userData.visage as Livraison['visage'] };
+  const livraison: Livraison = {
+    numero,
+    attributs,
+    index,
+    visage: g.userData.visage as Livraison['visage'],
+    encre: g.userData.encre === true,
+  };
   const tampons = [...attributs.map((a) => a.valeurs.buffer), index.buffer] as ArrayBuffer[];
   (self as unknown as { postMessage: (m: Livraison, t: ArrayBuffer[]) => void }).postMessage(
     livraison,

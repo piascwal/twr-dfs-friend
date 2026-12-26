@@ -1,7 +1,7 @@
 /* Les bâtiments d'une base, sculptés : pierre sombre, bronze et cristaux de l'équipe. Chacun a une
    silhouette propre, et trois paliers qui le grandissent (niveaux 1, 2-3 et 4-5). L'os « traîne » porte les
    étendards, l'os « flotte » ce qui tourne au-dessus. */
-import { BRONZE } from './armures';
+import { BRONZE } from './teintes';
 import type { V3 } from './formes';
 import { O } from './os';
 import { Sculpture } from './sculpture';

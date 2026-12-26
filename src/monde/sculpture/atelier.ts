@@ -13,6 +13,7 @@ export interface Livraison {
   attributs: { nom: string; valeurs: Float32Array | Uint8Array; taille: number; normalise: boolean }[];
   index: Uint32Array;
   visage: TraitsVisage | undefined;
+  encre: boolean;
 }
 
 const fils: Worker[] = [];
@@ -26,6 +27,7 @@ function recoit(e: MessageEvent<Livraison>): void {
     g.setAttribute(a.nom, new BufferAttribute(a.valeurs, a.taille, a.normalise));
   g.setIndex(new BufferAttribute(e.data.index, 1));
   g.userData.visage = e.data.visage;
+  g.userData.encre = e.data.encre;
   attentes.get(e.data.numero)?.(g);
   attentes.delete(e.data.numero);
 }

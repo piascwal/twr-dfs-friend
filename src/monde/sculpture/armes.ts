@@ -3,8 +3,8 @@
 import type { V3 } from './formes';
 import { O } from './os';
 import type { Sculpture } from './sculpture';
+import { BRONZE } from './teintes';
 
-export const BRONZE = 0xc99a4b;
 const NUIT = 0x2b3142;
 const M = O.mainD;
 const metal = { rigide: true, matiere: 'metal' } as const;

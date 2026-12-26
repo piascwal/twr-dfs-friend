@@ -50,6 +50,15 @@ export const REPERES = { EPAULE, COUDE, POIGNET, HANCHE, GENOU, CHEVILLE: [0.16,
 
 const droite = (v: V3): V3 => [-v[0], v[1], v[2]];
 
+/** Points de repère des figurines : grosse tête, corps court. */
+export const CARTOON = {
+  EPAULE: [0.25, 0.89, 0] as V3,
+  COUDE: [0.395, 0.71, 0] as V3,
+  POIGNET: [0.505, 0.555, 0.045] as V3,
+  HANCHE: [0.12, 0.5, 0] as V3,
+  GENOU: [0.135, 0.31, 0.01] as V3,
+};
+
 export const DEBOUT: readonly Os[] = [
   { parent: -1, pivot: [0, 0.95, 0] },
   { parent: 0, pivot: [0, 1.05, 0] },
@@ -66,6 +75,25 @@ export const DEBOUT: readonly Os[] = [
   { parent: 11, pivot: droite(GENOU) },
   { parent: 1, pivot: [0, 1.4, -0.14] },
   { parent: 1, pivot: [0, 1.3, 0] },
+];
+
+/** Squelette des figurines (héros). */
+export const FIGURINE: readonly Os[] = [
+  { parent: -1, pivot: [0, 0.56, 0] },
+  { parent: 0, pivot: [0, 0.6, 0] },
+  { parent: 1, pivot: [0, 1.02, 0] },
+  { parent: 1, pivot: CARTOON.EPAULE },
+  { parent: 3, pivot: CARTOON.COUDE },
+  { parent: 4, pivot: CARTOON.POIGNET },
+  { parent: 1, pivot: droite(CARTOON.EPAULE) },
+  { parent: 6, pivot: droite(CARTOON.COUDE) },
+  { parent: 7, pivot: droite(CARTOON.POIGNET) },
+  { parent: 0, pivot: CARTOON.HANCHE },
+  { parent: 9, pivot: CARTOON.GENOU },
+  { parent: 0, pivot: droite(CARTOON.HANCHE) },
+  { parent: 11, pivot: droite(CARTOON.GENOU) },
+  { parent: 1, pivot: [0, 0.95, -0.14] },
+  { parent: 1, pivot: [0, 0.85, 0] },
 ];
 
 /** Même numérotation pour les bêtes : pattes avant à la place des bras, queue et mâchoire à la fin. */
