@@ -1,5 +1,5 @@
 /* Les héros : un par personnage de Fighting Friends, avec le kit tiré de son thème (kits.ts) et les
-   statistiques de sa famille. Les images viennent de la banque (fiche du personnage, planche d'attaques). */
+   statistiques de sa famille. Leur apparence est sculptée dans monde/sculpture, leurs effets dans monde/effets. */
 import { KITS, type Famille, type Kit } from './kits';
 
 export type { Capacite, IconeCapacite } from './capacites';
@@ -20,25 +20,22 @@ export const FAMILLES: Record<
 
 export const LISTE_HEROS: readonly DefinitionHeros[] = KITS;
 
-/** Personnages qui ont déjà leur quartier dessiné dans la banque (les autres prennent un quartier neutre). */
-export const HEROS_AVEC_QUARTIER = ['lolo', 'mat', 'bubu', 'roulie', 'mar-1'] as const;
-
 /** Le quartier de chaque héros (thème de ses bâtiments). */
 export const NOMS_QUARTIERS: Record<string, string> = {
-  lolo: 'Le bar du Lez',
-  mat: 'Le festival de glisse',
-  bubu: 'La Tarasque',
-  roulie: 'Le temple des oracles',
-  'mar-1': 'La patinoire',
-  roro: 'Le club de padel',
-  clem: 'Le refuge animalier',
-  elo: "L'école de danse",
-  indianne: 'Le studio de yoga',
-  tom: 'La brasserie',
-  roulian: 'Le camping',
-  soso: "La salle d'escalade",
-  jbg: 'Le dojo',
-  jbm: "L'école d'arts martiaux",
+  lolo: 'Les Rives du Lez',
+  mat: 'Le Fief de la glisse',
+  bubu: 'Le Repaire de la Tarasque',
+  roulie: 'Le Temple des oracles',
+  'mar-1': 'Le Palais de glace',
+  roro: 'Les Arènes du padel',
+  clem: 'La Forêt de la meute',
+  elo: 'Le Palais de minuit',
+  indianne: 'Le Sanctuaire serein',
+  tom: 'La Grande Scène',
+  roulian: "Les Roches de l'Estérel",
+  soso: 'Le Comptoir des voyages',
+  jbg: 'La Tour des comptes',
+  jbm: 'Les Landes de Bretagne',
 };
 
 export const herosParId = (id: string): DefinitionHeros =>
@@ -47,10 +44,10 @@ export const herosParId = (id: string): DefinitionHeros =>
 /** Statistiques de famille d'un héros. */
 export const familleDe = (id: string): (typeof FAMILLES)[Famille] => FAMILLES[herosParId(id).famille];
 
-/** Référence d'une image de la planche d'attaques d'un héros, portée par un projectile ou un éclat. */
+/** Référence d'une attaque d'un héros (0 base, 1 et 2 capacités, 3 ultime), portée par un projectile ou un éclat. */
 export const imageAttaque = (heros: string, ligne: number): string => `${heros}-attaques:${ligne}`;
 
-/** Inverse de imageAttaque (null pour une autre image). */
+/** Inverse de imageAttaque (null pour un tir ordinaire). */
 export function lisImageAttaque(image: string | null): { heros: string; ligne: number } | null {
   const m = image ? /^(.+)-attaques:([0-3])$/.exec(image) : null;
   return m?.[1] && m[2] ? { heros: m[1], ligne: Number(m[2]) } : null;

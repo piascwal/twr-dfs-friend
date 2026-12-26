@@ -2,19 +2,19 @@
    Réglages > Commandes les affiche. */
 
 export type Action =
-  | 'haut'
-  | 'bas'
-  | 'gauche'
-  | 'droite'
+  | 'deplace'
+  | 'suit'
+  | 'cible'
+  | 'arrete'
   | 'capacite1'
   | 'capacite2'
   | 'ultime'
-  | 'quartier'
-  | 'recentre'
   | 'retour'
-  | 'fiche'
-  | 'cible'
+  | 'construit'
+  | 'citadelle'
+  | 'heros'
   | 'vue'
+  | 'recentre'
   | 'pause';
 
 export interface DescriptionCommande {
@@ -22,110 +22,117 @@ export interface DescriptionCommande {
   libelle: string;
   /** Valeurs de KeyboardEvent.code. */
   touches: string[];
-  /** Texte affiché pour le clavier. */
+  /** Texte affiché pour le clavier et la souris. */
   clavier: string;
   /** Équivalent tactile. */
   tactile: string;
+  /** Lettre gravée sur le bouton, s'il y en a un. */
+  lettre?: string;
 }
 
 export const COMMANDES: readonly DescriptionCommande[] = [
   {
-    action: 'haut',
-    libelle: 'Monter',
-    touches: ['KeyW', 'ArrowUp'],
-    clavier: 'Z / ↑',
-    tactile: 'Joystick (pouce gauche)',
-  },
-  {
-    action: 'bas',
-    libelle: 'Descendre',
-    touches: ['KeyS', 'ArrowDown'],
-    clavier: 'S / ↓',
-    tactile: 'Joystick',
-  },
-  {
-    action: 'gauche',
-    libelle: 'Aller à gauche',
-    touches: ['KeyA', 'ArrowLeft'],
-    clavier: 'Q / ←',
-    tactile: 'Joystick',
-  },
-  {
-    action: 'droite',
-    libelle: 'Aller à droite',
-    touches: ['KeyD', 'ArrowRight'],
-    clavier: 'D / →',
-    tactile: 'Joystick',
-  },
-  {
-    action: 'capacite1',
-    libelle: 'Capacité 1',
-    touches: ['KeyQ', 'Digit1', 'KeyJ'],
-    clavier: 'A / 1 / J',
-    tactile: 'Bouton 1 (en bas à droite)',
-  },
-  {
-    action: 'capacite2',
-    libelle: 'Capacité 2',
-    touches: ['KeyE', 'Digit2', 'KeyK'],
-    clavier: 'E / 2 / K',
-    tactile: 'Bouton 2',
-  },
-  {
-    action: 'ultime',
-    libelle: 'Ultime (dès le niveau 6)',
-    touches: ['KeyR', 'Digit3', 'KeyL'],
-    clavier: 'R / 3 / L',
-    tactile: 'Grand bouton',
-  },
-  {
-    action: 'quartier',
-    libelle: 'Quartier : construire, âges, recherches',
-    touches: ['KeyB', 'Tab'],
-    clavier: 'B / Tab',
-    tactile: 'Toucher un emplacement libre (+), ou la fiche du QG',
-  },
-  {
-    action: 'fiche',
-    libelle: "Fiche d'un bâtiment, ou du héros",
+    action: 'deplace',
+    libelle: 'Aller quelque part',
     touches: [],
-    clavier: 'Clic sur un bâtiment, ou sur le portrait',
-    tactile: 'Toucher un bâtiment, ou le portrait',
+    clavier: 'Clic (gauche ou droit) sur la carte',
+    tactile: 'Toucher la carte',
+  },
+  {
+    action: 'suit',
+    libelle: 'Guider le héros en continu',
+    touches: [],
+    clavier: 'Garder le bouton enfoncé et glisser',
+    tactile: 'Garder le doigt posé et glisser',
   },
   {
     action: 'cible',
-    libelle: 'Viser un ennemi en priorité (encore une fois : annuler)',
+    libelle: 'Attaquer cet ennemi',
     touches: [],
     clavier: 'Clic sur un ennemi',
     tactile: 'Toucher un ennemi',
   },
   {
-    action: 'vue',
-    libelle: 'Regarder ailleurs sur la carte',
+    action: 'arrete',
+    libelle: "S'arrêter sur place",
+    touches: ['KeyS'],
+    clavier: 'S',
+    tactile: 'Toucher juste à côté du héros',
+    lettre: 'S',
+  },
+  {
+    action: 'capacite1',
+    libelle: 'Capacité 1 (garder appuyé : voir sa zone)',
+    touches: ['KeyQ', 'Digit1'],
+    clavier: 'A / 1',
+    tactile: 'Bouton 1, en bas à droite',
+    lettre: 'A',
+  },
+  {
+    action: 'capacite2',
+    libelle: 'Capacité 2',
+    touches: ['KeyW', 'Digit2'],
+    clavier: 'Z / 2',
+    tactile: 'Bouton 2',
+    lettre: 'Z',
+  },
+  {
+    action: 'ultime',
+    libelle: 'Ultime (dès le niveau 6)',
+    touches: ['KeyR', 'KeyE', 'Digit3'],
+    clavier: 'E / R / 3',
+    tactile: 'Grand bouton doré',
+    lettre: 'E',
+  },
+  {
+    action: 'retour',
+    libelle: 'Rentrer à la base',
+    touches: ['KeyB', 'KeyT'],
+    clavier: 'B / T',
+    tactile: 'Bouton Base',
+    lettre: 'B',
+  },
+  {
+    action: 'construit',
+    libelle: 'Construire, améliorer (le héros doit être à sa base)',
     touches: [],
-    clavier: 'Clic sur la minicarte',
+    clavier: 'Clic sur un emplacement « + » ou un bâtiment',
+    tactile: 'Toucher un emplacement « + » ou un bâtiment',
+  },
+  {
+    action: 'citadelle',
+    libelle: 'Citadelle : âges et boutique',
+    touches: ['KeyC', 'Tab'],
+    clavier: 'C / Tab',
+    tactile: 'Toucher la citadelle',
+  },
+  {
+    action: 'heros',
+    libelle: 'Fiche du héros : puissance et talents',
+    touches: ['KeyF'],
+    clavier: 'F, ou clic sur le portrait',
+    tactile: 'Toucher le portrait',
+  },
+  {
+    action: 'vue',
+    libelle: 'Regarder ailleurs',
+    touches: [],
+    clavier: 'Clic sur la minicarte (clic droit : y aller)',
     tactile: 'Toucher la minicarte',
   },
   {
     action: 'recentre',
     libelle: 'Revenir sur le héros',
-    touches: ['Space', 'KeyH'],
-    clavier: 'Espace / H (ou se déplacer)',
-    tactile: 'Toucher le portrait, ou se déplacer',
-  },
-  {
-    action: 'retour',
-    libelle: 'Rentrer au QG à pied',
-    touches: ['KeyT'],
-    clavier: 'T',
-    tactile: 'Bouton maison, à droite du portrait',
+    touches: ['Space'],
+    clavier: 'Espace',
+    tactile: "Donner un ordre au héros, ou bouton de l'œil",
   },
   {
     action: 'pause',
     libelle: 'Pause',
     touches: ['Escape', 'KeyP'],
     clavier: 'Échap / P',
-    tactile: 'Bouton pause (en haut)',
+    tactile: 'Bouton pause',
   },
 ];
 
@@ -133,3 +140,5 @@ export const COMMANDES: readonly DescriptionCommande[] = [
 export function actionDeTouche(code: string): Action | null {
   return COMMANDES.find((c) => c.touches.includes(code))?.action ?? null;
 }
+
+export const lettreDe = (action: Action): string => COMMANDES.find((c) => c.action === action)?.lettre ?? '';

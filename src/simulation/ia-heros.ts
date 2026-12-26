@@ -5,6 +5,7 @@ import { HEROS } from '../donnees/reglages';
 import { capaciteDe } from './capacites';
 import { cibleDeRoute, distance, NB_ROUTES, pointSurRoute, positionQg } from './carte';
 import { prochainPas } from './chemins';
+import { devantQg } from './marche';
 import { plusProche } from './combat';
 import { meneur, reglageDifficulte } from './difficulte';
 import { siegesVivants } from './etat';
@@ -46,7 +47,7 @@ function front(etat: Etat, siege: Siege): Vec {
       (!meilleur || distance(u.pos, maison) > distance(meilleur, maison))
     )
       meilleur = u.pos;
-  return meilleur ?? pointSurRoute(siege, route, 26);
+  return meilleur ?? pointSurRoute(siege, route, 37);
 }
 
 /** Un colis ou un camp occupé pas trop loin (camps seulement à partir du niveau 3). */
@@ -89,13 +90,15 @@ function combat(etat: Etat, h: Heros): Commande[] | null {
   return commandes;
 }
 
-export function decisionHeros(etat: Etat, h: Heros): Commande[] {
+/** Ce que fait le héros de l'IA ; `travaux` : il a de quoi bâtir et doit repasser par sa base. */
+export function decisionHeros(etat: Etat, h: Heros, travaux = false): Commande[] {
   if (h.reapparition > 0) return [];
   if (h.pv < h.pvMax * REPLI) {
-    return [marche(h, positionQg(h.siege))];
+    return [marche(h, devantQg(h.siege))];
   }
   const bagarre = combat(etat, h);
   if (bagarre) return bagarre;
+  if (travaux) return [marche(h, devantQg(h.siege))];
   const neutre = detour(etat, h);
   if (neutre) {
     const proche = plusProche(etat, h.siege, h.pos, familleDe(h.perso).portee + 3);

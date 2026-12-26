@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PAS } from '../src/donnees/reglages';
+import { PAS, TAILLE_CARTE } from '../src/donnees/reglages';
 import { compacte, valideInstantane } from '../src/reseau/instantane';
 import {
   valideAnnonce,
@@ -19,13 +19,14 @@ describe('protocole', () => {
       numero: 1,
     });
   });
-  it('borne les directions et refuse les bâtiments inconnus', () => {
-    expect(valideCommande({ type: 'deplace', x: 50, y: -9 }, 1)).toEqual({
-      type: 'deplace',
+  it('borne les destinations et refuse les bâtiments inconnus', () => {
+    expect(valideCommande({ type: 'va', x: 5000, y: -9 }, 1)).toEqual({
+      type: 'va',
       siege: 1,
-      x: 1,
-      y: -1,
+      x: TAILLE_CARTE,
+      y: 0,
     });
+    expect(valideCommande({ type: 'deplace', x: 1, y: 0 }, 1)).toBeNull();
     expect(valideCommande({ type: 'construit', emplacement: 2, batiment: 'qg' }, 1)).toBeNull();
     expect(valideCommande({ type: 'construit', emplacement: 2, batiment: 'atelier' }, 1)).not.toBeNull();
     expect(valideCommande({ type: 'talent', palier: 9, choix: 0 }, 1)).toEqual({

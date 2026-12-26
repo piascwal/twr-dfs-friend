@@ -92,8 +92,8 @@ export function envoieVague(etat: Etat): void {
 /** Annonce l'entrée dans l'heure de pointe puis dans la finale. */
 function annonceMoments(etat: Etat, dt: number): void {
   const passe = (seuil: number): boolean => etat.temps >= seuil && etat.temps - dt < seuil;
-  if (passe(MONTEE.heureDePointe)) annonce(etat, 'Heure de pointe : les recrues cognent fort !');
-  if (passe(MONTEE.finale)) annonce(etat, 'Finale : les bâtiments tombent de plus en plus vite !');
+  if (passe(MONTEE.heureDePointe)) annonce(etat, 'L’heure sombre : les troupes déferlent !');
+  if (passe(MONTEE.finale)) annonce(etat, 'Dernier assaut : les murs tombent de plus en plus vite !');
 }
 
 export function decompteVague(etat: Etat, dt: number): void {

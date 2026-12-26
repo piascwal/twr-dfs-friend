@@ -1,6 +1,6 @@
-/* Icônes de l'interface, sans aucun emoji : celles de la banque (icones/, blanches sur fond
-   transparent) quand elles existent, sinon un dessin vectoriel maison (tracés SVG 24 × 24, utilisables
-   aussi sur le canvas avec Path2D). */
+/* Icônes de l'interface, sans aucun emoji : les dessins du jeu (icones-jeu.ts) et, pour les boutons des
+   menus et les genres de capacité, de simples tracés 24 × 24. */
+import { ICONES_JEU } from './icones-jeu';
 
 const ETOILE = 'M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.2l7.1-.6z';
 const ANNEAU = 'M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20zm0 3a7 7 0 1 1 0 14a7 7 0 1 1 0-14z';
@@ -25,6 +25,7 @@ const TRACES: Record<string, string> = {
   ia: 'M6 8h12v11H6zM11 3h2v5h-2zM8.5 11h2v2.5h-2zM13.5 11h2v2.5h-2zM9 15.5h6V17H9z',
   plus: 'M10 4h4v6h6v4h-6v6h-4v-6H4v-4h6z',
   moins: 'M4 10h16v4H4z',
+  oeil: 'M12 5c5 0 9 4 10.5 7-1.5 3-5.5 7-10.5 7S3 15 1.5 12C3 9 7 5 12 5zm0 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8z',
   verrou: 'M7 10V7a5 5 0 0 1 10 0v3h1v11H6V10zM9.5 10h5V7a2.5 2.5 0 0 0-5 0z',
   construire: 'M5 3h12l3 4H5zM11 8h3v14h-3z',
   ameliorer: 'M12 3l8 9h-5v9H9v-9H4z',
@@ -83,28 +84,10 @@ const TRACES: Record<string, string> = {
   gourde: 'M10 2h4v3h1a3 3 0 0 1 3 3v12a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V8a3 3 0 0 1 3-3h1z',
 };
 
-/** Icônes de la banque disponibles (clé → chemin de l'image). */
-let banque = new Map<string, string>();
-
-export function utiliseIconesBanque(icones: Map<string, string>): void {
-  banque = icones;
-}
-
-/** L'icône en HTML (image de la banque, sinon dessin vectoriel). */
+/** L'icône en HTML : celle du jeu (512 × 512) si elle existe, sinon le tracé simple des menus (24 × 24). */
 export function icone(cle: string, classe = 'ico'): string {
-  const image = banque.get(cle);
-  if (image) return `<img class="${classe}" src="${image}" alt="" draggable="false" />`;
-  const d = TRACES[cle] ?? TRACES.etoile;
-  return `<svg class="${classe}" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="${d}"/></svg>`;
-}
-
-const chemins = new Map<string, Path2D>();
-
-/** Le tracé vectoriel d'une icône, pour le canvas (24 × 24). */
-export function trace(cle: string): Path2D {
-  const connu = chemins.get(cle);
-  if (connu) return connu;
-  const p = new Path2D(TRACES[cle] ?? TRACES.etoile);
-  chemins.set(cle, p);
-  return p;
+  const jeu = ICONES_JEU[cle];
+  const d = jeu ?? TRACES[cle] ?? TRACES.etoile;
+  const cote = jeu ? 512 : 24;
+  return `<svg class="${classe}" viewBox="0 0 ${cote} ${cote}" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="${d}"/></svg>`;
 }

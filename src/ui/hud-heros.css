@@ -1,0 +1,264 @@
+/* Bas du HUD : bouton Base, panneau du héros (portrait, vie, ascension) et capacités. Sur un écran tactile
+   les capacités passent sous le pouce droit, en grand. */
+.socle {
+  --cote: max(74px, calc(var(--u) * 9.6));
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: max(8px, var(--u));
+  padding: 0 var(--bord-d) calc(var(--bord-b) * 0.7) var(--bord-g);
+}
+
+.heros {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+}
+
+.heros-portrait {
+  --xp: 0;
+  position: relative;
+  z-index: 1;
+  width: var(--cote);
+  height: var(--cote);
+  margin-right: calc(var(--cote) * -0.16);
+  padding: 5px;
+  border-radius: 50%;
+  background: conic-gradient(#c78bff calc(var(--xp) * 360deg), #1a2440 0);
+  box-shadow:
+    0 0 0 2px var(--or),
+    0 0 0 4px #0a0f1c,
+    0 6px 18px rgba(0, 0, 0, 0.7);
+}
+
+.heros-portrait .visage {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 2px solid #0a0f1c;
+}
+
+.heros-portrait .niveau {
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  translate: -50% 0;
+  min-width: 1.9em;
+  padding: 0 0.4em;
+  font: 900 max(15px, calc(var(--u) * 1.7)) / 1.45 var(--titres);
+  color: var(--or-clair);
+  background: #0f172a;
+  border: 1.5px solid var(--or);
+}
+
+.heros-portrait .attente {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font: 900 calc(var(--cote) * 0.42) var(--titres);
+  text-shadow: 0 2px 8px #000;
+}
+
+.heros.tombe .visage {
+  filter: grayscale(1) brightness(0.4);
+}
+
+.heros-corps {
+  width: max(270px, calc(var(--u) * 35));
+  padding: 6px 12px 8px calc(var(--cote) * 0.16 + 14px);
+  background: var(--panneau);
+  border: 1px solid var(--filet);
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
+}
+
+.heros-haut {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.heros-stats {
+  display: flex;
+  gap: 0.8em;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.heros-stats .ico {
+  margin-right: 0.25em;
+  color: var(--or);
+}
+
+.heros-objets {
+  display: flex;
+  gap: 4px;
+}
+
+.heros-objets:empty {
+  display: none;
+}
+
+.objet {
+  display: grid;
+  place-items: center;
+  width: 1.9em;
+  height: 1.9em;
+  color: var(--or-clair);
+  background: rgba(5, 8, 16, 0.7);
+  border: 1px solid rgba(147, 167, 203, 0.35);
+}
+
+.barre-vie {
+  position: relative;
+  height: max(18px, calc(var(--u) * 1.9));
+  margin: 5px 0 7px;
+  background: #0a0f1c;
+  border: 1px solid rgba(147, 167, 203, 0.35);
+}
+
+.barre-vie i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: linear-gradient(180deg, #86f09b, #35b354 55%, #1f8a3c);
+  transition: width 0.12s;
+}
+
+.barre-vie span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 0.95em;
+  text-shadow: 0 1px 2px #000;
+}
+
+.heros.critique .barre-vie i {
+  background: linear-gradient(180deg, #ff9b8a, #d63a2b 55%, #96190f);
+  animation: pouls 0.4s infinite alternate;
+}
+
+/* Ascension : les douze niveaux du héros */
+.ascension {
+  display: flex;
+  align-items: center;
+  height: 14px;
+}
+
+.cran {
+  position: relative;
+  flex: 1;
+  height: 4px;
+  margin-right: 2px;
+  background: rgba(147, 167, 203, 0.25);
+}
+
+.cran.fait {
+  background: linear-gradient(90deg, #b87a2b, var(--or-clair));
+}
+
+.cran.talent::after,
+.cran.ultime::after {
+  content: '';
+  position: absolute;
+  right: -5px;
+  top: 50%;
+  z-index: 1;
+  width: 9px;
+  height: 9px;
+  translate: 0 -50%;
+  rotate: 45deg;
+  background: #131d33;
+  border: 1.5px solid var(--acier);
+}
+
+.cran.ultime::after {
+  width: 13px;
+  height: 13px;
+  right: -7px;
+}
+
+.cran.fait::after {
+  background: var(--or-clair);
+  border-color: #fff;
+  box-shadow: 0 0 8px #ffbd4a;
+}
+
+/* Points à placer, au-dessus du panneau */
+.heros-points {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  gap: 8px;
+}
+
+.appel {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  column-gap: 0.5em;
+  min-height: 44px;
+  padding: 0.3em 0.9em;
+  text-align: left;
+  white-space: nowrap;
+  background: var(--panneau);
+  border: 1px solid var(--or);
+  animation: surgit 0.35s ease-out;
+}
+
+.appel .ico {
+  grid-row: span 2;
+  width: 1.7em;
+  height: 1.7em;
+  color: var(--or-clair);
+}
+
+.appel b:last-child {
+  grid-row: span 2;
+}
+
+.appel small {
+  grid-column: 2;
+  color: var(--acier);
+  line-height: 1;
+}
+
+.appel em {
+  position: absolute;
+  right: -7px;
+  top: -9px;
+  padding: 0 0.5em;
+  font-style: normal;
+  font-weight: 700;
+  color: #fff;
+  background: var(--sang);
+}
+
+.appel.puissance {
+  color: #2a1703;
+  background: linear-gradient(180deg, #ffdf94, #d99a35 55%, #b9771d);
+  animation:
+    surgit 0.35s ease-out,
+    appelle 0.9s 0.4s infinite alternate;
+}
+
+.appel.puissance .ico,
+.appel.puissance small {
+  color: #4a2a06;
+}
+
+.appel.talent {
+  background: linear-gradient(180deg, #7a4fd0, #3a1f78);
+}
+
+@keyframes appelle {
+  to {
+    box-shadow: 0 0 20px 3px rgba(255, 180, 70, 0.8);
+  }
+}

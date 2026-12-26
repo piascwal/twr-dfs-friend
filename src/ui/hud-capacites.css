@@ -1,0 +1,203 @@
+/* Boutons de capacité et bouton Base. */
+.capacites {
+  display: flex;
+  align-items: flex-end;
+  gap: max(6px, calc(var(--u) * 0.7));
+}
+
+.capa {
+  --part: 0;
+  --taille: max(56px, calc(var(--u) * 6.2));
+  position: relative;
+  width: var(--taille);
+  height: var(--taille);
+  color: var(--or-clair);
+  background: radial-gradient(circle at 50% 25%, #35497a, #0d1426 80%);
+  border: 2px solid #6d7fa6;
+  box-shadow: 0 0 0 2px #0a0f1c;
+  touch-action: none;
+}
+
+.capa .dessin {
+  display: grid;
+  place-items: center;
+  height: 100%;
+}
+
+.capa .ico {
+  width: 68%;
+  height: 68%;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.7));
+}
+
+.capa.pret {
+  border-color: var(--or);
+}
+
+.capa.ultime {
+  --taille: max(66px, calc(var(--u) * 7.4));
+  background: radial-gradient(circle at 50% 25%, #b8691d, #331304 85%);
+}
+
+.capa.ultime.pret {
+  color: #fff;
+  border-color: var(--or-clair);
+  animation: ultime 1.3s infinite alternate;
+}
+
+.capa.verrou {
+  color: var(--acier);
+  filter: saturate(0.3);
+}
+
+/* Le voile tourne comme une aiguille pendant la recharge. */
+.capa .voile {
+  position: absolute;
+  inset: 0;
+  background: conic-gradient(transparent calc((1 - var(--part)) * 360deg), rgba(5, 8, 16, 0.78) 0);
+}
+
+.capa em {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font:
+    700 calc(var(--taille) * 0.4) 'Barlow Condensed',
+    sans-serif;
+  color: #fff;
+  text-shadow: 0 1px 5px #000;
+}
+
+.capa.verrou em {
+  inset: auto 0 2px;
+  font-size: calc(var(--taille) * 0.23);
+}
+
+.capa kbd,
+.action kbd {
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  min-width: 1.5em;
+  padding: 0 0.3em;
+  font:
+    700 12px/1.5 'Barlow Condensed',
+    sans-serif;
+  text-align: center;
+  color: var(--texte);
+  background: #0a0f1c;
+  border: 1px solid var(--acier);
+}
+
+.capa:active {
+  filter: brightness(1.35);
+}
+
+.capa.eclat::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border: 3px solid #fff;
+  opacity: 0;
+  animation: eclat 0.45s ease-out;
+}
+
+.action.base {
+  width: auto;
+  height: auto;
+  min-width: max(58px, calc(var(--u) * 6.2));
+  padding: 6px 10px 4px;
+  border-radius: 0;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.action.base kbd {
+  top: -5px;
+  bottom: auto;
+}
+
+.action.base .ico {
+  width: 1.9em;
+  height: 1.9em;
+}
+
+.action.base.actif {
+  color: #2a1703;
+  background: linear-gradient(180deg, #ffdf94, #c98a2b);
+}
+
+.action.base.ici {
+  color: #9dffb0;
+  border-color: #6fd98a;
+}
+
+@keyframes ultime {
+  to {
+    box-shadow:
+      0 0 0 2px #0a0f1c,
+      0 0 22px 4px rgba(255, 170, 60, 0.85);
+  }
+}
+
+@keyframes eclat {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.3);
+  }
+}
+
+/* Tactile : les capacités en éventail sous le pouce droit, la base sous le pouce gauche. */
+@media (pointer: coarse) {
+  .capa kbd,
+  .action kbd {
+    display: none;
+  }
+
+  .capacites {
+    position: absolute;
+    right: var(--bord-d);
+    bottom: var(--bord-b);
+    width: max(172px, calc(var(--u) * 25));
+    height: max(158px, calc(var(--u) * 23));
+    pointer-events: none;
+  }
+
+  .capa,
+  .capa .voile,
+  .capa.eclat::after {
+    border-radius: 50%;
+  }
+
+  .capa {
+    --taille: max(64px, calc(var(--u) * 9.4));
+    position: absolute;
+    overflow: visible;
+  }
+
+  .capa.ultime {
+    --taille: max(82px, calc(var(--u) * 12));
+    right: 0;
+    bottom: 0;
+  }
+
+  .capa:nth-child(1) {
+    left: 0;
+    bottom: 0;
+  }
+
+  .capa:nth-child(2) {
+    left: 18%;
+    top: 0;
+  }
+
+  .action.base {
+    position: absolute;
+    left: var(--bord-g);
+    bottom: var(--bord-b);
+  }
+}

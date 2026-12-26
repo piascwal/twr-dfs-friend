@@ -37,7 +37,7 @@ function uniteTombee(etat: Etat, u: Unite): void {
     const j = u.dernierCoup === -1 ? undefined : joueurDe(etat, u.dernierCoup);
     if (j) {
       j.bonusBoss = NEUTRES.dureeBonusBoss;
-      annonce(etat, `${j.nom} a vaincu le boss !`);
+      annonce(etat, `${j.nom} a terrassé le titan !`);
     }
     etat.boss = NEUTRES.retourBoss;
     return;
@@ -58,7 +58,13 @@ function campLibere(etat: Etat, u: Unite): void {
   const j = u.dernierCoup === -1 ? undefined : joueurDe(etat, u.dernierCoup);
   if (j) {
     j.bonusCamp = NEUTRES.dureeBonusCamp;
-    annonce(etat, camp.bonus === 'force' ? 'Bonus de force !' : 'Bonus de vitesse !', j.siege);
+    annonce(
+      etat,
+      camp.bonus === 'force'
+        ? 'Rage de la tanière : +25 % de dégâts'
+        : 'Souffle de la tanière : +25 % de vitesse',
+      j.siege,
+    );
   }
 }
 
@@ -87,7 +93,7 @@ function superRecrues(etat: Etat, siege: Siege, victime: Siege): void {
   const vivants = siegesVivants(etat);
   for (let r = 0; r < NB_ROUTES; r++)
     if (cibleDeRoute(siege, r, vivants) === victime) j.superRoutes[r] = true;
-  annonce(etat, 'Super-recrues débloquées !', siege);
+  annonce(etat, 'Les colosses marchent avec toi !', siege);
 }
 
 function elimine(etat: Etat, siege: Siege, tueur: Camp): void {

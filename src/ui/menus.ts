@@ -23,19 +23,15 @@ export function bandeauMiseAJour(version: string | null): HTMLElement | null {
 export function ecranTitre(actions: ActionsTitre, nouvelleVersion: string | null): HTMLElement {
   return el(
     'div',
-    { class: 'ecran' },
-    el('div', { class: 'titre' }, 'Tower Defense', el('small', {}, 'Friends')),
+    { class: 'ecran accueil' },
+    el('div', { class: 'enseigne' }, el('small', {}, 'Tower Defense'), el('b', {}, 'Friends')),
     el(
       'div',
-      { class: 'rangee' },
-      boutonIcone('jouer', 'Solo', actions.solo, 'btn principal'),
-      boutonIcone('wifi', 'Wi-Fi', actions.wifi),
-    ),
-    el(
-      'div',
-      { class: 'coin-haut-gauche rangee' },
-      boutonIcone('reglages', '', actions.reglages, 'rond', 'Réglages'),
-      boutonIcone('plein-ecran', '', pleinEcran, 'rond', 'Plein écran'),
+      { class: 'menu' },
+      boutonIcone('jouer', 'Partir au combat', actions.solo, 'btn principal grand'),
+      boutonIcone('wifi', 'Jouer en Wi-Fi', actions.wifi, 'btn grand'),
+      boutonIcone('reglages', 'Réglages', actions.reglages, 'btn discret'),
+      boutonIcone('plein-ecran', 'Plein écran', pleinEcran, 'btn discret'),
     ),
     el('div', { class: 'version' }, `v${__VERSION__}`),
     bandeauMiseAJour(nouvelleVersion),
@@ -79,7 +75,7 @@ export function ecranFin(
   return el(
     'div',
     { class: 'ecran transparent' },
-    el('div', { class: 'titre' }, victoire ? 'Victoire !' : 'QG détruit'),
+    el('div', { class: `titre ${victoire ? 'victoire' : 'defaite'}` }, victoire ? 'Victoire' : 'Défaite'),
     blocBilan(bilan),
     el(
       'div',

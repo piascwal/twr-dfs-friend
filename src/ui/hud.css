@@ -1,282 +1,270 @@
-/* Interface pendant la partie (voir la maquette validée) : ressources en haut à gauche, horloge au
-   centre, minicarte et pause à droite, joystick en bas à gauche, capacités en bas à droite, bouton
-   Quartier en bas au centre. */
+/* Le HUD : le héros au centre du bas, le reste discret autour. Rien ne gêne les clics sur le monde. */
 .hud {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  --marge: max(8px, calc(var(--u) * 1));
-  --haut: calc(env(safe-area-inset-top) + var(--marge));
-  --gauche: calc(env(safe-area-inset-left) + var(--marge));
-  --droite: calc(env(safe-area-inset-right) + var(--marge));
-  --bas: calc(env(safe-area-inset-bottom) + var(--marge));
 }
 
-.hud > * {
+.hud > *:not(.socle, .exploit, .annonces, .tableau),
+.socle button {
   pointer-events: auto;
 }
 
-.zone-tactile {
+.zone-ordres {
   position: absolute;
   inset: 0;
+  touch-action: none;
 }
 
+.hud.mort::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse, rgba(20, 24, 34, 0.25), rgba(8, 9, 14, 0.8));
+}
+
+/* Haut : ressources, équipes, horloge */
 .ressources {
   position: absolute;
-  top: var(--haut);
-  left: var(--gauche);
+  top: var(--marge);
+  left: var(--bord-g);
   display: flex;
-  gap: 6px;
+  background: var(--panneau);
+  border: 1px solid var(--filet);
 }
 
 .ressource {
-  display: grid;
-  grid-template-columns: auto auto;
-  column-gap: 6px;
+  display: flex;
   align-items: center;
-  background: var(--panneau);
-  border-radius: 10px;
-  padding: 4px 10px 4px 8px;
-  font-size: max(15px, calc(var(--u) * 2.1));
-  pointer-events: none;
+  gap: 0.35em;
+  padding: 0.25em 0.7em;
 }
 
-.ressource .ico {
-  grid-row: span 2;
-  width: 1.5em;
-  height: 1.5em;
-  color: var(--accent);
+.ressource + .ressource {
+  border-left: 1px solid rgba(147, 167, 203, 0.2);
 }
 
-.ressource:nth-child(1) .ico {
-  color: #e8a36a;
-}
-
-.ressource:nth-child(3) .ico {
-  color: #b99aff;
+.ressource b {
+  font-size: 1.2em;
+  min-width: 1.9em;
 }
 
 .ressource small {
-  font-size: 0.65em;
-  opacity: 0.7;
+  color: var(--acier);
+  font-size: 0.8em;
 }
 
-.carte-joueur {
+.ressource.materiaux .ico {
+  color: #b9c6de;
+}
+
+.ressource.argent .ico {
+  color: #ffcf5a;
+}
+
+.ressource.reputation .ico {
+  color: #ff9d6e;
+}
+
+.tableau {
   position: absolute;
-  top: calc(var(--haut) + max(52px, calc(var(--u) * 7)));
-  left: var(--gauche);
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  pointer-events: none;
-}
-
-.carte-joueur .portrait {
-  width: max(46px, calc(var(--u) * 6));
-  height: max(46px, calc(var(--u) * 6));
-  border-radius: 50%;
-  background: #2a3345 center 20% / 150% no-repeat;
-  border: 3px solid var(--accent);
-  position: relative;
-}
-
-.jauges {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  width: max(90px, calc(var(--u) * 13));
-}
-
-.jauges i {
-  display: block;
-  height: 7px;
-  border-radius: 4px;
-  background: #4ee36b;
-  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.45);
-}
-
-.jauges i.xp {
-  height: 5px;
-  background: #ffcf3d;
-}
-
-.objets {
-  display: flex;
-  gap: 4px;
-}
-
-.objet {
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
-  background: var(--panneau);
-  display: grid;
-  place-items: center;
-  color: #9fe8ff;
-}
-
-.chrono {
-  position: absolute;
-  top: var(--haut);
+  top: 0;
   left: 50%;
-  transform: translateX(-50%);
+  translate: -50% 0;
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  pointer-events: none;
-}
-
-.chrono .temps {
-  display: flex;
+  align-items: flex-start;
   gap: 8px;
-  align-items: center;
+}
+
+.horloge {
+  min-width: 5.4em;
+  padding: 0.25em 0.8em 0.35em;
+  text-align: center;
   background: var(--panneau);
-  border-radius: 999px;
-  padding: 4px 14px;
-  font-size: max(15px, calc(var(--u) * 2.1));
+  border: 1px solid var(--filet);
+  border-top: none;
 }
 
-.chrono .vague {
-  display: inline-flex;
-  gap: 4px;
-  align-items: center;
-  opacity: 0.8;
-  font-size: 0.85em;
+.horloge > b {
+  display: block;
+  font-size: 1.45em;
+  line-height: 1.05;
 }
 
-.pastilles {
-  display: flex;
-  gap: 6px;
+.horloge .vague {
+  color: var(--acier);
 }
 
-.pastille {
-  display: inline-flex;
-  gap: 4px;
-  align-items: center;
-  background: #2f7d4a;
-  border-radius: 999px;
-  padding: 2px 10px;
-  font-size: 13px;
+.horloge .vague.proche {
+  color: var(--or-clair);
+  animation: pouls 0.5s infinite alternate;
+}
+
+.horloge .bonus {
+  color: #ffb06b;
+  white-space: nowrap;
+}
+
+.horloge .alerte {
+  color: #ff7a66;
   font-weight: 700;
 }
 
-.pastille.rouge {
-  background: #c43a3a;
+.horloge .titan {
+  color: #cf9bff;
 }
 
-.pastille.or {
-  background: #b8860b;
+.equipes {
+  display: flex;
+  gap: 5px;
+  padding-top: 6px;
+}
+
+.equipes .equipe {
+  position: relative;
+  width: max(36px, calc(var(--u) * 3.5));
+}
+
+.equipes .equipe .visage {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border: 2px solid var(--camp);
+}
+
+.equipes .equipe b {
+  position: absolute;
+  left: -3px;
+  top: -3px;
+  padding: 0 0.35em;
+  font-size: 0.8em;
+  background: #0a0f1c;
+  color: var(--or-clair);
+}
+
+.equipes .equipe u {
+  display: block;
+  height: 5px;
+  margin-top: 2px;
+  background: rgba(5, 8, 16, 0.85);
+}
+
+.equipes .equipe u i {
+  display: block;
+  height: 100%;
+  background: var(--camp);
+}
+
+.equipes .equipe.tombe .visage,
+.equipes .equipe.eliminee {
+  filter: grayscale(1) brightness(0.55);
+}
+
+.equipes .equipe em {
+  font-style: normal;
+  font-weight: 700;
+  font-size: 1.3em;
+}
+
+.minicarte {
+  position: absolute;
+  top: calc(var(--marge) * 0.4);
+  right: calc(var(--bord-d) * 0.5);
+  width: max(130px, calc(var(--u) * 19));
+  aspect-ratio: 1;
+  pointer-events: none !important;
+  filter: drop-shadow(0 0 1px var(--or)) drop-shadow(0 0 1px var(--or))
+    drop-shadow(0 4px 12px rgba(0, 0, 0, 0.7));
+}
+
+.minicarte canvas {
+  width: 100%;
+  height: 100%;
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.action.pause,
+.action.oeil {
+  position: absolute;
+  top: var(--marge);
+  right: calc(var(--bord-d) + max(130px, calc(var(--u) * 19)));
+}
+
+.action.oeil {
+  top: calc(var(--marge) + max(52px, calc(var(--u) * 4.6)));
 }
 
 .annonces {
   position: absolute;
-  top: calc(var(--haut) + max(70px, calc(var(--u) * 9)));
+  top: max(84px, calc(var(--u) * 9));
   left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  pointer-events: none;
+  translate: -50% 0;
+  display: grid;
+  gap: 4px;
+  justify-items: center;
 }
 
 .annonce {
-  background: rgba(0, 0, 0, 0.65);
-  border-radius: 10px;
-  padding: 6px 14px;
+  padding: 0.25em 2.2em;
   font-weight: 700;
-  font-size: max(14px, calc(var(--u) * 1.9));
-  white-space: nowrap;
+  font-size: 1.1em;
+  text-shadow: 0 1px 4px #000;
+  background: linear-gradient(90deg, transparent, rgba(8, 12, 23, 0.85) 20% 80%, transparent);
 }
 
-.bouton-pause {
+.exploit {
   position: absolute;
-  top: var(--haut);
-  width: 36px;
-  height: 36px;
+  top: 24%;
+  left: 50%;
+  translate: -50% 0;
+  text-align: center;
+  opacity: 0;
 }
 
-.capacites {
-  position: absolute;
-  right: var(--droite);
-  bottom: var(--bas);
-  display: grid;
-  grid-template-columns: auto auto;
-  grid-template-rows: auto auto;
-  gap: 10px;
-  align-items: end;
+.exploit b {
+  display: block;
+  font: 900 max(32px, calc(var(--u) * 5)) / 1.05 var(--titres);
+  background: linear-gradient(180deg, #fff6d8, #e3b45c 55%, #a8702a);
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 
-.capacites .capa {
-  width: var(--bouton);
-  height: var(--bouton);
-  border-radius: 50%;
-  background: var(--panneau);
-  border: 3px solid rgba(255, 255, 255, 0.3);
-  position: relative;
-  overflow: hidden;
-  display: grid;
-  place-items: center;
-  font-size: calc(var(--bouton) * 0.42);
-  color: #ffffff;
+.exploit small {
+  font-size: 1.25em;
+  font-weight: 700;
+  text-shadow: 0 1px 5px #000;
 }
 
-.capacites .capa.ultime {
-  grid-column: 2;
-  grid-row: 1 / span 2;
-  width: calc(var(--bouton) * 1.35);
-  height: calc(var(--bouton) * 1.35);
-  border-color: var(--accent);
-  color: var(--accent);
+.exploit.visible {
+  filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.85));
+  animation: exploit 2.4s both;
 }
 
-.capacites .capa.verrouille {
-  opacity: 0.6;
+.exploit.chute b {
+  background: linear-gradient(180deg, #f3c1b8, #c2392c 60%, #6d1710);
+  background-clip: text;
 }
 
-.capacites .capa .voile {
-  position: absolute;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.6);
-  transform-origin: bottom;
-  pointer-events: none;
-}
-
-.capacites .capa em {
-  position: absolute;
-  font-style: normal;
-  font-weight: 800;
-  font-size: 0.5em;
-  bottom: 12%;
-  pointer-events: none;
-}
-
-.reapparition {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  pointer-events: none;
-}
-
-.reapparition:empty {
-  display: none;
-}
-
-.reapparition span {
-  background: rgba(0, 0, 0, 0.65);
-  padding: 10px 22px;
-  border-radius: 999px;
-  font-size: max(18px, calc(var(--u) * 3));
-  font-weight: 800;
-}
-
-@media (max-height: 500px) {
-  .carte-joueur .jauges {
-    width: 80px;
+@keyframes exploit {
+  0% {
+    opacity: 0;
+    transform: scale(1.7);
   }
-  .annonce {
-    font-size: 13px;
+  12%,
+  78% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-18px);
+  }
+}
+
+@keyframes pouls {
+  to {
+    filter: brightness(1.6);
   }
 }

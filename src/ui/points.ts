@@ -38,7 +38,7 @@ export function htmlPoints(etat: Etat, j: Joueur, h: Heros | undefined): string 
       <div class="detail-titre">${icone('etoile')}<b>${titre}</b></div>
       <div class="choix-points">
         ${h ? bouton(etat, j, 'heros', 'Héros', 'poing', gainHeros(h)) : ''}
-        ${bouton(etat, j, 'qg', 'QG', 'qg', gainQg(j))}
+        ${bouton(etat, j, 'qg', 'Citadelle', 'qg', gainQg(j))}
       </div>
     </div>`;
 }

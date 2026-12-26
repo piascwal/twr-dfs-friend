@@ -8,15 +8,21 @@ import {
   remiseLabo,
 } from '../donnees/batiments';
 import { AGE_MAX, RECHERCHES, coutEntrainement, coutRecherche } from '../donnees/progression';
-import { NEUTRES, REVENU_QG } from '../donnees/reglages';
+import { BASE, NEUTRES, REVENU_QG } from '../donnees/reglages';
 import { bonusDe, bonusJoueur } from './bonus';
-import { NB_EMPLACEMENTS } from './carte';
+import { distance, NB_EMPLACEMENTS, positionQg } from './carte';
 import { eclat } from './combat';
 import { facteurProduction } from './difficulte';
-import { batimentSur, creeBatiment, joueurDe, positionEmplacement, qgDe } from './etat';
+import { batimentSur, creeBatiment, herosDe, joueurDe, positionEmplacement, qgDe } from './etat';
 import type { Etat, Joueur, Siege, Stock, TypeBatiment } from './types';
 
 const RESSOURCES = ['materiaux', 'argent', 'reputation'] as const;
+
+/** Le héros est debout à sa base : la seule façon de construire, d'améliorer, de rechercher et d'entraîner. */
+export function heroALaBase(etat: Etat, siege: Siege): boolean {
+  const h = herosDe(etat, siege);
+  return !!h && h.reapparition <= 0 && distance(h.pos, positionQg(siege)) <= BASE.rayon;
+}
 
 /** Applique la remise sur les coûts (recherche « Bons plans »). */
 export function coutReel(etat: Etat, siege: Siege, cout: Stock): Stock {
@@ -89,6 +95,7 @@ export function emplacementDispo(etat: Etat, siege: Siege, emplacement: number):
 export function construit(etat: Etat, siege: Siege, emplacement: number, type: TypeBatiment): void {
   const j = joueurDe(etat, siege);
   const pos = positionEmplacement(siege, emplacement);
+  if (!heroALaBase(etat, siege)) return;
   if (!j || !j.vivant || !pos || emplacement < 0 || emplacement >= NB_EMPLACEMENTS) return;
   if (!peutConstruire(etat, siege, type) || !emplacementDispo(etat, siege, emplacement)) return;
   if (!paie(j, coutReel(etat, siege, BATIMENTS[type].cout))) return;
@@ -101,7 +108,7 @@ export function construit(etat: Etat, siege: Siege, emplacement: number, type: T
 export function ameliore(etat: Etat, siege: Siege, emplacement: number): void {
   const j = joueurDe(etat, siege);
   const b = batimentSur(etat, siege, emplacement);
-  if (!j || !b || b.niveau >= niveauMaxPourAge(j.age)) return;
+  if (!j || !b || !heroALaBase(etat, siege) || b.niveau >= niveauMaxPourAge(j.age)) return;
   if (!paie(j, coutReel(etat, siege, coutAmelioration(b.type, b.niveau)))) return;
   b.niveau++;
   const pvMax = pvMaxAvecBonus(etat, siege, b.type, b.niveau);
@@ -145,7 +152,7 @@ export function recherche(etat: Etat, siege: Siege, paire: number, choix: number
   const p = RECHERCHES[paire];
   const cout = coutDeRecherche(etat, siege, paire);
   if (!j || !p || !cout || j.age < p.age || j.recherches[paire] !== -1) return;
-  if (choix !== 0 && choix !== 1) return;
+  if (!heroALaBase(etat, siege) || (choix !== 0 && choix !== 1)) return;
   if (!paie(j, cout)) return;
   j.recherches[paire] = choix;
   // les PV des bâtiments suivent tout de suite un bonus de PV
@@ -161,7 +168,8 @@ export function recherche(etat: Etat, siege: Siege, paire: number, choix: number
 /** Une séance d'entraînement : toutes les futures recrues sont plus fortes. */
 export function entraine(etat: Etat, siege: Siege): void {
   const j = joueurDe(etat, siege);
-  if (!j || !j.vivant || !paie(j, coutReel(etat, siege, coutEntrainement(j.entrainement)))) return;
+  if (!j || !j.vivant || !heroALaBase(etat, siege)) return;
+  if (!paie(j, coutReel(etat, siege, coutEntrainement(j.entrainement)))) return;
   j.entrainement++;
   etat.sons.push('niveau');
 }

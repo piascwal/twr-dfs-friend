@@ -5,14 +5,15 @@ import { lanceCapacite } from './capacites';
 import { achete, vend } from './boutique';
 import { ameliore, construit, entraine, produit, recherche } from './economie';
 import { herosDe } from './etat';
-import { agitLesHeros, prendPose, retourAuQg } from './heros';
+import { agitLesHeros, prendPose } from './heros';
+import { retourAuQg, sArrete, vaVers } from './marche';
 import { agitMascotte } from './mascottes';
 import { agitNeutres } from './neutres';
 import { agitPlantes } from './plantes';
 import { choisitTalent, gagneXp, placePoint } from './progression';
 import { retireLesMorts } from './recompenses';
 import { avanceProjectiles, tirsDesBatiments } from './tirs';
-import type { Commande, Etat } from './types';
+import type { Commande, Etat, Heros } from './types';
 import { agitUnites } from './unites';
 import { decompteVague } from './vagues';
 
@@ -21,23 +22,35 @@ function normaliseDirection(x: number, y: number): { x: number; y: number } {
   return l > 1 ? { x: x / l, y: y / l } : { x, y };
 }
 
+/** Désigner un ennemi : le héros le poursuit et le frappe en priorité. */
+function designe(h: Heros, id: number | null): void {
+  sArrete(h);
+  h.cible = id;
+  h.recalcul = 0;
+}
+
 export function appliqueCommande(etat: Etat, c: Commande): void {
   const h = herosDe(etat, c.siege);
   switch (c.type) {
     case 'deplace':
       if (!h) break;
-      // diriger soi-même le héros interrompt le retour au QG (relâcher le joystick, non)
-      if (c.x !== 0 || c.y !== 0) h.rentre = false;
-      if (!h.rentre) h.direction = normaliseDirection(c.x, c.y);
+      if (c.x !== 0 || c.y !== 0) sArrete(h);
+      h.direction = normaliseDirection(c.x, c.y);
+      break;
+    case 'va':
+      if (h) vaVers(etat, h, c);
+      break;
+    case 'arrete':
+      if (h) sArrete(h);
       break;
     case 'capacite':
       if (h) lanceCapacite(etat, h, c.numero);
       break;
     case 'cible':
-      if (h) h.cible = c.id;
+      if (h) designe(h, c.id);
       break;
     case 'retour':
-      if (h) retourAuQg(h);
+      if (h) retourAuQg(etat, h);
       break;
     case 'talent':
       if (h) choisitTalent(etat, h, c.palier, c.choix);
@@ -83,7 +96,7 @@ function verifieVictoire(etat: Etat): void {
   const vivants = etat.joueurs.filter((j) => j.vivant);
   if (etat.gagnant !== null || vivants.length !== 1 || etat.joueurs.length < 2) return;
   etat.gagnant = vivants[0]?.siege ?? null;
-  // le héros gagnant fête la victoire (planche iso_course, ligne victoire)
+  // le héros gagnant fête la victoire
   for (const h of etat.heros)
     if (h.siege === etat.gagnant && h.reapparition <= 0) prendPose(h, 'victoire', HEROS.dureeVictoire);
 }

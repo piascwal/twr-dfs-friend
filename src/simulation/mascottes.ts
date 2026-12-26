@@ -1,4 +1,4 @@
-/* Mascottes géantes : une à la fois sur la scène, tour à tour flamant rose, taureau en peluche et cigale.
+/* Gardiens géants : un à la fois sur son autel, tour à tour phénix, taureau de Camargue et cigale d'or.
    L'équipe qui l'abat gagne pour toute la partie un bonus cumulable (dégâts, PV ou vitesse). */
 import { MASCOTTES, PRIMES, TAILLE_CARTE } from '../donnees/reglages';
 import { eclat, oublieCibles } from './combat';
@@ -7,14 +7,14 @@ import { SCENES_MASCOTTE, sceneDe } from './lieux';
 import { recompense } from './recompenses';
 import type { Etat, Unite, Vec } from './types';
 
-/** Les trois sortes, dans l'ordre des images de la banque (quartiers/mascotte). */
+/** Les trois sortes, dans l'ordre des modèles (monde/acteurs/modeles.ts). */
 export const MASCOTTES_SORTES = [
-  { id: 'flamant', nom: 'Le flamant rose géant', bonus: 'dégâts' },
-  { id: 'taureau', nom: 'Le taureau en peluche', bonus: 'PV' },
-  { id: 'cigale', nom: 'La cigale géante', bonus: 'vitesse' },
+  { id: 'phenix', nom: 'Le phénix de l’aube', bonus: 'dégâts' },
+  { id: 'taureau', nom: 'Le taureau de Camargue', bonus: 'PV' },
+  { id: 'cigale', nom: 'La cigale d’or', bonus: 'vitesse' },
 ] as const;
 
-/** La scène de la mascotte est derrière elle : la mascotte se tient un peu en avant, vers le centre. */
+/** L'autel de la mascotte est derrière elle : la mascotte se tient un peu en avant, vers le centre. */
 export function posteMascotte(etat: Etat): Vec {
   const s = sceneDe(etat);
   const vers = s.x > TAILLE_CARTE / 2 ? -3 : 3;
@@ -29,7 +29,7 @@ export function agitMascotte(etat: Etat, dt: number): void {
   if (etat.mascotte.retour > 0) return;
   etat.unites.push(creeUnite(etat, -1, 'mascotte', posteMascotte(etat)));
   oublieCibles(etat);
-  annonce(etat, `${sorte(etat).nom} est sur la scène !`);
+  annonce(etat, `${sorte(etat).nom} se dresse sur son autel !`);
 }
 
 /** La mascotte tombe : prime, bonus définitif à l'équipe et retour de la suivante plus tard. */
@@ -39,7 +39,7 @@ export function mascotteTombee(etat: Etat, u: Unite): void {
   const s = sorte(etat);
   if (j) {
     j.mascottes[etat.mascotte.sorte] = (j.mascottes[etat.mascotte.sorte] ?? 0) + 1;
-    annonce(etat, `${j.nom} a battu ${s.nom.toLowerCase()} : ${s.bonus} +${MASCOTTES.bonus * 100} %`);
+    annonce(etat, `${j.nom} a terrassé ${s.nom.toLowerCase()} : ${s.bonus} +${MASCOTTES.bonus * 100} %`);
     for (const h of etat.heros)
       if (h.siege === j.siege && h.reapparition <= 0) eclat(etat, 'mascotte', h.pos, 1.6, '#ff7ab8', 1.2);
   }

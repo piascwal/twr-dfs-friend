@@ -4,10 +4,11 @@ import { herosParId, imageAttaque, type Capacite } from '../donnees/heros';
 import { HEROS } from '../donnees/reglages';
 import { distance } from './carte';
 import { cibleDesignee, eclat, frappeZone, plusProche } from './combat';
-import { avanceLibre, prendPose } from './heros';
+import { prendPose } from './heros';
+import { avanceLibre } from './marche';
 import { statsHeros, type StatsHeros } from './progression';
 import { tire } from './tirs';
-import type { Etat, Heros, Vec } from './types';
+import type { Eclat, Etat, Heros, Vec } from './types';
 
 const POSES = ['capacite_1', 'capacite_2', 'ultime'];
 
@@ -26,10 +27,12 @@ export function visee(etat: Etat, h: Heros, portee: number): Vec {
   return cible ? { x: cible.pos.x - h.pos.x, y: cible.pos.y - h.pos.y } : h.regard;
 }
 
-/** Effet de la capacité : sa ligne de la planche d'attaques du héros (1 et 2 capacités, 3 ultime). */
-function effet(etat: Etat, h: Heros, ligne: number, genre: 'onde' | 'soin', rayon: number): void {
+/** Effet de la capacité : son rang dans la recette du héros (1 et 2 capacités, 3 ultime). */
+function effet(etat: Etat, h: Heros, ligne: number, genre: 'onde' | 'soin', rayon: number): Eclat {
   const couleur = genre === 'soin' ? '#7dffa0' : COULEURS[h.siege];
-  eclat(etat, genre, h.pos, rayon, couleur, DUREE_EFFET).attaque = { heros: h.perso, ligne, de: 0 };
+  const e = eclat(etat, genre, h.pos, rayon, couleur, DUREE_EFFET);
+  e.attaque = { heros: h.perso, ligne, de: 0 };
+  return e;
 }
 
 const DUREE_EFFET = 0.6;
@@ -54,6 +57,7 @@ function ruee(
   const d = cible ? { x: cible.pos.x - h.pos.x, y: cible.pos.y - h.pos.y } : h.regard;
   const l = Math.hypot(d.x, d.y) || 1;
   const longueur = cible ? Math.max(0, l - 1) : c.distance;
+  const depart = { ...h.pos };
   const pas = 0.5;
   for (let fait = 0; fait < longueur; fait += pas)
     h.pos = avanceLibre(
@@ -62,7 +66,9 @@ function ruee(
       (d.x / l) * Math.min(pas, longueur - fait),
       (d.y / l) * Math.min(pas, longueur - fait),
     );
-  effet(etat, h, ligne, 'onde', c.rayon);
+  h.regard = d;
+  h.chemin = [];
+  effet(etat, h, ligne, 'onde', c.rayon).depart = depart;
   return frappeZone(etat, h.siege, h.pos, c.rayon, { degats: c.degats * f, etourdit: c.etourdit });
 }
 

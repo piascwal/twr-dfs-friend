@@ -1,9 +1,9 @@
 {
   "name": "twr-dfs-friend",
-  "version": "0.24.0",
+  "version": "0.25.0",
   "private": true,
   "type": "module",
-  "description": "Tower Defense Friends : village à faire grandir, soldats automatiques et héros Fighting Friends, en Wi-Fi.",
+  "description": "Tower Defense Friends : bataille de héros en 3D, trois avenues et une citadelle à défendre, en solo ou en Wi-Fi.",
   "scripts": {
     "sprites": "node scripts/sprites.mjs",
     "predev": "npm run sprites",
@@ -21,6 +21,7 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@types/node": "^26.6.12",
+    "@types/three": "^0.188.0",
     "eslint": "^10.16.0",
     "eslint-config-prettier": "^10.2.0",
     "globals": "^17.15.0",
@@ -31,6 +32,9 @@
     "vitest": "^5.1.2"
   },
   "dependencies": {
-    "@piascwal/lan-kit": "github:piascwal/lan-kit#v0.2.1"
+    "@fontsource/barlow-condensed": "^6.0.0",
+    "@fontsource/cinzel": "^6.0.0",
+    "@piascwal/lan-kit": "github:piascwal/lan-kit#v0.2.1",
+    "three": "^0.188.0"
   }
 }

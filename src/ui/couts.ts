@@ -5,9 +5,9 @@ import { icone } from './icones';
 export const RESSOURCES = ['materiaux', 'argent', 'reputation'] as const;
 
 export const NOMS_RESSOURCES: Record<(typeof RESSOURCES)[number], string> = {
-  materiaux: 'Matériaux',
-  argent: 'Argent',
-  reputation: 'Réputation',
+  materiaux: 'Pierre',
+  argent: 'Or',
+  reputation: 'Gloire',
 };
 
 /** Nombre court : 1234 → « 1,2 k ». */

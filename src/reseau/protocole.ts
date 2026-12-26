@@ -3,12 +3,13 @@
 import { TEXTE_SUR, type AppLan } from '@piascwal/lan-kit';
 import { LISTE_HEROS } from '../donnees/heros';
 import { CHOIX_PAR_PALIER, OBJETS, RECHERCHES, PALIERS_TALENTS } from '../donnees/progression';
+import { TAILLE_CARTE } from '../donnees/reglages';
 import { NB_EMPLACEMENTS } from '../simulation/carte';
 import { CONSTRUCTIBLES } from '../donnees/batiments';
 import type { Commande, Siege, TypeBatiment } from '../simulation/types';
 
 /** Augmenter `version` à chaque changement de protocole : deux versions différentes ne se voient pas. */
-export const APP: AppLan = { id: 'twr-dfs-friend', version: 15 };
+export const APP: AppLan = { id: 'twr-dfs-friend', version: 16 };
 export const JOUEURS_MAX = 4;
 
 export interface ContenuAnnonce {
@@ -58,10 +59,10 @@ const choixSur = (v: unknown, max: number): number | null =>
 export function valideCommande(o: unknown, siege: Siege): Commande | null {
   const c = objet(o);
   if (!c) return null;
-  if (c.type === 'deplace') {
-    const x = nombreBorne(c.x, -1, 1);
-    const y = nombreBorne(c.y, -1, 1);
-    return x === null || y === null ? null : { type: 'deplace', siege, x, y };
+  if (c.type === 'va') {
+    const x = nombreBorne(c.x, 0, TAILLE_CARTE);
+    const y = nombreBorne(c.y, 0, TAILLE_CARTE);
+    return x === null || y === null ? null : { type: 'va', siege, x, y };
   }
   if (c.type === 'capacite' && (c.numero === 0 || c.numero === 1 || c.numero === 2))
     return { type: 'capacite', siege, numero: c.numero };
@@ -71,7 +72,7 @@ export function valideCommande(o: unknown, siege: Siege): Commande | null {
       ? null
       : { type: 'cible', siege, id: id === null ? null : Math.round(id) };
   }
-  if (c.type === 'entraine' || c.type === 'retour') return { type: c.type, siege };
+  if (c.type === 'entraine' || c.type === 'retour' || c.type === 'arrete') return { type: c.type, siege };
   if (c.type === 'point' && (c.voie === 'heros' || c.voie === 'qg'))
     return { type: 'point', siege, voie: c.voie };
   if ((c.type === 'achete' || c.type === 'vend') && OBJETS.some((x) => x.id === c.objet))
