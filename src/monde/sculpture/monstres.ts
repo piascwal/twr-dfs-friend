@@ -1,6 +1,6 @@
 /* Les créatures de la carte : rôdeurs des camps, leur chef, le titan du centre et les trois gardiens
    géants (phénix, taureau d'airain, cigale de foudre). */
-import { BRONZE } from './armures';
+import { BRONZE } from './teintes';
 import type { V3 } from './formes';
 import { O, osMiroir, REPERES } from './os';
 import { Sculpture, type Teinte } from './sculpture';

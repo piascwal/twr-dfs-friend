@@ -32,8 +32,10 @@ ou en multijoueur sur le même Wi-Fi grâce à [lan-kit](https://github.com/pias
 - Moteur **three.js** (`monde/moteur.ts`) : lumière du soir, ombres, lueur, et une qualité qui baisse toute seule si
   l'appareil peine.
 - Héros, troupes, créatures et bâtiments sont **sculptés en code** (`monde/sculpture/` : formes fondues, transformées en
-  maillage dans des workers), articulés (`acteurs/pose.ts`, `gestes.ts`) et dessinés en foule (`foule.ts`). Les 14 héros suivent leurs images
-  de Fighting Friends : visage, coiffure, tenue.
+  maillage dans des workers), articulés (`acteurs/pose.ts`, `gestes.ts`) et dessinés en foule (`foule.ts`). Les 14 héros sont des
+  figurines (`sculpture/figurine/`) d'après leurs images de Fighting Friends : visage, coiffure, tenue, plus une panoplie héroïque.
+- **Dessin animé 3D** : personnages et créatures sont peints en trois tons francs et cernés d'un trait d'encre (`encre.ts`) ; les
+  visages sont peints par la carte graphique (`traits-cartoon.ts`).
 - **Effets** (`monde/effets/`) : marques au sol, particules, faisceaux et solides dessinés par la carte graphique ; chaque
   héros a sa recette (`recettes.ts`) pour l'attaque de base, les deux capacités et l'ultime.
 - **Menus** : le héros choisi vit sur son socle (`vitrine.ts`), les portraits en sont des photos (`portraits.ts`).

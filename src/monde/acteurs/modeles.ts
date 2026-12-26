@@ -1,6 +1,6 @@
 /* Quel modèle, à quelle taille et avec quels gestes, pour chaque personnage du jeu. */
 import type { GenreUnite } from '../../simulation/types';
-import { AILE, DEBOUT, QUADRUPEDE, type Os } from '../sculpture/os';
+import { AILE, DEBOUT, FIGURINE, QUADRUPEDE, type Os } from '../sculpture/os';
 import type { Style } from './gestes';
 
 export interface Modele {
@@ -46,13 +46,16 @@ const STYLES: Record<string, Style> = {
   indianne: 'orbe',
 };
 
-export const TAILLE_HEROS = 1.45;
+/** Les héros sont des figurines : courts sur pattes, mais bien lisibles à l'écran. */
+export const TAILLE_HEROS = 1.62;
 
-/** Le héros en jeu : assez fin pour sa taille à l'écran. */
-export const modeleHeros = (perso: string): Modele =>
-  perso === 'mar-1'
-    ? { ...debout(perso, 'lance', TAILLE_HEROS * 0.82, 0.021, 4), tete: 1.28 }
-    : debout(perso, STYLES[perso] ?? 'lourd', TAILLE_HEROS, 0.021, 4);
+export const modeleHeros = (perso: string): Modele => ({
+  ...debout(perso, STYLES[perso] ?? 'lourd', TAILLE_HEROS, 0.021, 4),
+  squelette: FIGURINE,
+  foulee: 1.7,
+  // le petit gardien : plus court, et la tête d'autant plus grosse
+  ...(perso === 'mar-1' ? { taille: TAILLE_HEROS * 0.86, tete: 1.1 } : {}),
+});
 
 const bete = (id: string, taille: number, pas: number, max: number): Modele => ({
   id,
@@ -70,9 +73,12 @@ const aile = (id: string, taille: number): Modele => ({
   famille: 'aile',
 });
 
-const GARDE = debout('garde', 'lourd', 0.92, 0.042, 90);
-const ARCANISTE = debout('arcaniste', 'baton', 0.92, 0.042, 60);
-const COLOSSE = debout('colosse', 'colosse', 1.4, 0.042, 30);
+/** Les sentinelles : grosse tête, comme les figurines des héros. */
+const trapu = (...a: Parameters<typeof debout>): Modele => ({ ...debout(...a), tete: 1.45 });
+
+const GARDE = trapu('garde', 'lourd', 0.92, 0.042, 90);
+const ARCANISTE = trapu('arcaniste', 'baton', 0.92, 0.042, 60);
+const COLOSSE = trapu('colosse', 'colosse', 1.4, 0.042, 30);
 const RODEUR = bete('rodeur', 1.15, 0.036, 30);
 const BRUTE = debout('brute', 'lourd', 1.95, 0.032, 6);
 const TITAN = bete('titan', 2.7, 0.028, 1);
@@ -110,4 +116,5 @@ export const MODELES_UNITES: readonly Modele[] = [
 
 /** Hauteur de la tête d'un modèle, pour y poser sa barre de vie. */
 export const sommetModele = (m: Modele): number =>
-  m.taille * (m.famille === 'debout' ? 2.25 : m.famille === 'aile' ? 2.6 : 1.85);
+  m.taille *
+  (m.squelette === FIGURINE ? 1.95 : m.famille === 'debout' ? 2.25 : m.famille === 'aile' ? 2.6 : 1.85);

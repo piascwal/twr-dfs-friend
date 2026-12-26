@@ -1,6 +1,6 @@
 /* Le petit patrimoine de la carte : ponts, lanternes, clôtures, ruines, campements, chargements oubliés.
    Rien ici ne compte pour la partie : c'est ce qui fait que le monde a l'air habité. */
-import { BRONZE } from './armures';
+import { BRONZE } from './teintes';
 import type { V3 } from './formes';
 import { C, CLAIR, metal, OMBRE, PIERRE, roc, ronde } from './maconnerie';
 import { O } from './os';

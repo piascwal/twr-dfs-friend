@@ -11,7 +11,7 @@ import { recetteDe } from './effets/recettes';
 import { Foule } from './foule';
 import { eclaire, type Moteur } from './moteur';
 import { sculpte } from './sculpture/atelier';
-import { DEBOUT } from './sculpture/os';
+import { DEBOUT, FIGURINE } from './sculpture/os';
 import { UNIFORMES } from './uniformes';
 
 /** Hauteur du dessus du socle, et place des héros secondaires (titre) de part et d'autre. */
@@ -109,7 +109,7 @@ export class Vitrine {
       else invoque(this.geste, t);
       this.pose.melange(this.geste, Math.min(1, Math.sin(t * Math.PI) * 2.2));
     }
-    this.pose.calcule(DEBOUT, x, rang ? -0.28 : SOCLE, z, cap - x * 0.12, m.taille / 1.45, m.tete);
+    this.pose.calcule(m.squelette, x, rang ? -0.28 : SOCLE, z, cap - x * 0.12, m.taille / 1.45, m.tete);
     f.ajoute(this.pose.matrices, { couleur: EQUIPE });
   }
 
@@ -187,13 +187,13 @@ export class Vitrine {
     for (const g of this.foules.values()) g.commence();
     this.pose.efface();
     repos(this.pose, m.style, 0.6);
-    this.pose.calcule(DEBOUT, 0, 0, 0, 0.42, m.taille / 1.45, m.tete);
+    this.pose.calcule(m.squelette, 0, 0, 0, 0.42, m.taille / 1.45, m.tete);
     f.ajoute(this.pose.matrices, { couleur: EQUIPE });
     for (const g of this.foules.values()) g.finit();
     this.effets.tour(0, this.temps);
     this.halo.color.set(recetteDe(id).theme.forte);
-    const tete = 1.5 * (m.taille / 1.45);
-    const c = new PerspectiveCamera(19, 1, 0.1, 60);
+    const tete = (m.squelette === FIGURINE ? 1.3 : 1.5) * (m.taille / 1.45);
+    const c = new PerspectiveCamera(m.squelette === FIGURINE ? 20 : 19, 1, 0.1, 60);
     c.position.set(0, tete + 0.2, 3.1);
     c.lookAt(0, tete + 0.08, 0);
     return this.moteur.photo(this.scene, c, cote);

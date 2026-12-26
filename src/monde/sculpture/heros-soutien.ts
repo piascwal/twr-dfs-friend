@@ -1,84 +1,87 @@
-/* Les héros de soutien, d'après leurs personnages d'origine. */
+/* Les héros de soutien en figurines, d'après leurs personnages d'origine. */
 import { lotus, pin, sceau } from './armes';
-import { courts, longs } from './coiffures';
-import { corps } from './corps';
-import { chemise } from './heros-distance';
-import { capuche } from './heros-melee';
-import { O } from './os';
+import { enMain, figurine } from './figurine/corps';
+import { pieces, type Alliage } from './figurine/parures';
+import { barbe, bouille, courts, torsades } from './figurine/tete';
+import { capuche, chemise, echarpe } from './figurine/vetements';
+import { CARTOON as R, O } from './os';
 import type { Sculpture } from './sculpture';
-import { tete } from './visage';
+
+const REGISTRE: Alliage = { plaque: 0x3a4d70, bord: 0xf0c050, cristal: 0xffd24a };
+const PORPHYRE: Alliage = { plaque: 0x9a3e28, bord: 0xe0a850, cristal: 0xff9a2a };
+const LOTUS: Alliage = { plaque: 0x8a4226, bord: 0xecbc5a, cristal: 0x35d08a };
 
 /** JBG : cheveux auburn, barbe rousse, grande écharpe grise, sweat bleu gris, jean clair, baskets marine. */
 export function jbg(): Sculpture {
-  const peau = 0xd58a66;
-  const gris = 0x46566a;
-  const s = corps({ peau, carrure: 1.14, haut: gris, manches: 2, ample: true, bas: 0x5a8fb8, motifBas: { genre: 'jean', teinte: 0xa9cde4 }, jambes: 2, chaussures: 0x1a2a4a, semelle: 0xc4c8cc }); // prettier-ignore
-  tete(s, {
+  const peau = 0xe49c74;
+  const gris = 0x5a6e8a;
+  const s = figurine({ peau, carrure: 1.12, haut: gris, manches: 2, bas: 0x6ba4d0, jambes: 2, revers: 0xa9cde4, chaussures: 0x223a68, semelle: 0xe6e8ea }); // prettier-ignore
+  bouille(s, {
     peau,
-    yeux: 0x2f4a66,
-    sourcils: 0x4a2214,
-    barbe: { couleur: 0x6b2c12, mele: 0xb0562a, longueur: 0.4 },
+    yeux: 0x3a5a78,
+    sourcils: 0x5a2a16,
+    epais: 1.05,
+    fronce: 0.75,
+    rase: 0x8f3f1c,
+    dense: 1,
   });
-  courts(s, { sombre: 0x38190f, clair: 0x70371f, long: 0.05, sens: 0.6, fou: 0.7 });
+  barbe(s, 0x8f3f1c, 0xa04a22, 0x7a3416, -0.02);
+  courts(s, { sombre: 0x4a2415, clair: 0x7a3f24, long: 0.12, sens: 0.5, fou: 0.6 });
   capuche(s, gris);
-  s.bloc(O.torse, [0, 1.06, 0.13], [0.11, 0.062, 0.05], 0.02, gris, { fond: 0.012 });
-  const laine = 0x2b2d32;
-  s.anneau(O.torse, [0, 1.51, 0.015], 0.092, 0.042, laine, { rot: [0.25, 0, 0] });
-  s.anneau(O.torse, [0, 1.555, 0.02], 0.084, 0.034, laine, { rot: [0.05, 0, 0.08], fond: 0.01 });
-  for (const x of [0.03, 0.062])
-    s.membre(O.torse, [x, 1.48, 0.15], [x * 1.15, 1.16, 0.18], 0.028, 0.026, laine, { fond: 0.02 });
-  sceau(s);
+  echarpe(s, 0x3a3d45);
+  pieces(s, REGISTRE, { carrure: 1.08 });
+  enMain(s, sceau);
   return s;
 }
 
 /** ROULIAN : cheveux noirs en bataille, bouc et moustache, chemise bordeaux aux manches retroussées. */
 export function roulian(): Sculpture {
-  const peau = 0xcb8a62;
-  const bordeaux = 0x5c1424;
-  const s = corps({ peau, carrure: 1.08, haut: bordeaux, manches: 1, ample: true, col: 1.41, bas: 0x2f5a86, motifBas: { genre: 'jean', teinte: 0x5f8fbe }, jambes: 2, chaussures: 0x6a1a26, semelle: 0xc4c8cc }); // prettier-ignore
-  tete(s, {
+  const peau = 0xdb9a6e;
+  const bordeaux = 0x8a1c34;
+  const s = figurine({ peau, carrure: 1.08, haut: bordeaux, manches: 1, col: 1.25, bas: 0x3a6fa8, jambes: 2, revers: 0x6d9fd0, chaussures: 0x8a2430, semelle: 0xe6e8ea }); // prettier-ignore
+  bouille(s, {
     peau,
-    yeux: 0x1f1510,
-    sourcils: 0x15100e,
-    epais: 1.15,
-    barbe: { couleur: 0x2a1e18, mele: 0x6b4c3a, moustache: 0x181210, longueur: 0.12 },
+    yeux: 0x2c1d14,
+    sourcils: 0x1c1614,
+    epais: 1.05,
+    fronce: 0.5,
+    rase: 0x33261f,
+    dense: 0.55,
   });
-  courts(s, { sombre: 0x0f0f12, clair: 0x3a3c44, long: 0.085, sens: 0.1, cote: 0.5, fou: 1.1 });
+  s.boule(O.tete, [0, 1.09, 0.235], [0.075, 0.06, 0.045], 0x211916, { matiere: 'poil', fond: 0.02 });
+  courts(s, { sombre: 0x18181c, clair: 0x3a3c46, long: 0.14, sens: 0.1, cote: 0.25, fou: 1.2 });
   chemise(s, bordeaux);
-  // manches retroussées au coude
-  s.membre(O.brasG, [0.35, 1.27, 0], [0.425, 1.16, 0], 0.074, 0.07, bordeaux, { miroir: true, fond: 0.02 });
-  s.membre(O.brasG, [0.42, 1.17, 0], [0.44, 1.14, 0], 0.078, 0.078, bordeaux, { miroir: true, fond: 0.006 });
-  pin(s);
+  s.membre(O.brasG, [0.34, 0.8, 0], R.COUDE, 0.112, 0.104, bordeaux, { miroir: true, fond: 0.02 });
+  pieces(s, PORPHYRE, { carrure: 1.05, harnais: 0x5a3220 });
+  enMain(s, pin);
   return s;
 }
 
-/** INDIANNE : longues boucles auburn, kimono bordeaux brodé, haut lacé, bracelets de jade, sarouel, pieds nus. */
+/** INDIANNE : longues boucles auburn, kimono bordeaux brodé, bracelets de jade, sarouel, pieds nus. */
 export function indianne(): Sculpture {
-  const peau = 0xd9966c;
-  const kimono = 0x5a1a2a;
-  const brode = { genre: 'frises', teinte: 0xb8824a } as const;
-  const saroual = { genre: 'frises', teinte: 0xd8a070 } as const;
-  const s = corps({ peau, carrure: 0.97, fine: true, haut: 0xb08a58, manches: 0, col: 1.42, bas: 0x8a3a26, motifBas: saroual, jambes: 2, chaussures: peau, pieds: 'nus' }); // prettier-ignore
-  tete(s, { peau, yeux: 0x4a6a3a, sourcils: 0x5a2c16, levres: 0xb05a4c, fin: true, fronce: 0.35 });
-  s.boule(O.tete, [0.016, 1.709, 0.178], 0.0045, 0xe0c070, { matiere: 'metal', rigide: true });
-  // sarouel ample, serré aux chevilles
+  const peau = 0xe8a878;
+  const kimono = 0x7a2238;
+  const brode = { genre: 'frises', teinte: 0xd8a050 } as const;
+  const saroual = { genre: 'frises', teinte: 0xe8b480 } as const;
+  const s = figurine({ peau, carrure: 1, fine: true, haut: 0xc8a068, manches: 0, col: 1.3, bas: 0xb0482c, motifBas: saroual, jambes: 2, chaussures: peau, semelle: peau, pieds: 'nus' }); // prettier-ignore
+  bouille(s, { peau, yeux: 0x5a7a44, sourcils: 0x6a3418, levres: 0xb85c4c, fin: true, epais: 0.58, fronce: 0.1, sourire: 0.45 }); // prettier-ignore
   const ample = { fond: 0.06, miroir: true, motif: saroual } as const;
-  s.membre(O.cuisseG, [0.11, 0.8, 0], [0.17, 0.46, 0.01], 0.14, 0.15, 0x8a3a26, ample);
-  s.membre(O.molletG, [0.17, 0.46, 0.01], [0.165, 0.22, -0.01], 0.15, 0.075, 0x8a3a26, ample);
-  s.anneau(O.molletG, [0.162, 0.17, -0.02], 0.052, 0.014, 0xb08a58, { miroir: true, plat: 0.012 });
-  s.boule(O.bassin, [0, 0.72, 0], [0.12, 0.12, 0.12], 0x8a3a26, { fond: 0.07, motif: saroual });
-  s.anneau(O.bassin, [0, 1.0, 0], 0.135, 0.02, 0xb08a58, { plat: 0.02, fond: 0.01 });
+  s.membre(O.cuisseG, [0.1, 0.5, 0], [0.145, 0.32, 0.01], 0.135, 0.15, 0xb0482c, ample);
+  s.membre(O.molletG, [0.145, 0.32, 0.01], [0.147, 0.17, 0], 0.15, 0.085, 0xb0482c, ample);
+  s.anneau(O.molletG, [0.147, 0.135, 0], 0.075, 0.022, LOTUS.bord, {
+    miroir: true,
+    plat: 0.015,
+    matiere: 'metal',
+  });
   // kimono ouvert : manches larges et pans
   const k = { fond: 0.03, miroir: true, motif: brode } as const;
-  s.membre(O.brasG, [0.21, 1.47, -0.02], [0.4, 1.2, 0], 0.088, 0.115, kimono, k);
-  s.membre(O.brasG, [0.4, 1.2, 0], [0.44, 1.13, 0.01], 0.115, 0.13, kimono, k);
-  s.membre(O.torse, [0.13, 1.46, 0.06], [0.15, 1.05, 0.1], 0.04, 0.045, kimono, k);
-  s.membre(O.torse, [0.1, 1.45, -0.1], [0.11, 1.02, -0.13], 0.075, 0.075, kimono, k);
-  for (const y of [1.36, 1.3, 1.24, 1.18]) for (const c of [1, -1]) s.membre(O.torse, [-0.022 * c, y, 0.152], [0.022 * c, y - 0.045, 0.145], 0.006, 0.006, 0x4a2a1a, {}); // prettier-ignore
-  for (const [t, c] of [[0.55, 0x1f8a5a], [0.68, 0x35b07a], [0.8, 0x1f8a5a]] as const) s.anneau(O.avantG, [0.44 + 0.14 * t, 1.14 - 0.27 * t, 0.06 * t], 0.044, 0.011, c, { miroir: true, rot: [0.2, 0, 0.48], matiere: 'laque' }); // prettier-ignore
-  s.ruban(O.torse, [[-0.07, 1.48, 0.07], [-0.03, 1.42, 0.13], [0.03, 1.42, 0.13], [0.07, 1.48, 0.07]], 0.007, 0.007, 0x1f8a5a, { matiere: 'laque' }); // prettier-ignore
-  s.boule(O.torse, [0, 1.4, 0.143], [0.016, 0.022, 0.012], 0x35d08a, { matiere: 'lueur' });
-  longs(s, { racine: 0x4a1e0e, pointe: 0xb05a28, bas: 1.14, onde: 0.026 });
-  lotus(s);
+  s.membre(O.brasG, [0.2, 0.92, -0.01], [0.37, 0.74, 0], 0.095, 0.135, kimono, k);
+  s.membre(O.torse, [0.14, 0.95, 0.09], [0.175, 0.6, 0.12], 0.05, 0.06, kimono, k);
+  s.membre(O.torse, [0.1, 0.94, -0.08], [0.11, 0.58, -0.12], 0.09, 0.09, kimono, k);
+  s.ruban(O.torse, [[0, 0.84, 0.195], [0.07, 0.9, 0.165], [0.1, 0.98, 0.09]], 0.013, 0.013, 0x2bb377, { miroir: true, matiere: 'laque' }); // prettier-ignore
+  s.boule(O.torse, [0, 0.825, 0.205], [0.03, 0.038, 0.02], 0x35d08a, { matiere: 'lueur' });
+  torsades(s, 0x6b2e16, 0xa8562a, 0.76, 0.055);
+  pieces(s, LOTUS, { fine: true, genoux: false });
+  enMain(s, lotus);
   return s;
 }

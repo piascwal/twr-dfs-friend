@@ -1,5 +1,5 @@
 /* La maçonnerie commune aux bâtiments : pierres, socles, étendards, contreforts, portes et cristaux. */
-import { BRONZE } from './armures';
+import { BRONZE } from './teintes';
 import { O } from './os';
 import { Sculpture, type Teinte } from './sculpture';
 

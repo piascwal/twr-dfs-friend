@@ -3,6 +3,7 @@
 import { Color } from 'three';
 import { MOTIFS, type Motif } from '../motifs';
 import type { TraitsVisage } from '../traits-visage';
+import { osMiroir } from './os';
 import { anneau, bloc, cristal, disque, ellipse, evide, membre, type Forme, type V3 } from './formes';
 
 /** Couleur d'une forme : code hexadécimal, ou la couleur de l'équipe. */
@@ -18,6 +19,8 @@ export interface Matiere {
 export const MATIERES: Record<string, Matiere> = {
   tissu: { metal: 0, rugosite: 0.85, lueur: 0 },
   peau: { metal: 0, rugosite: 0.62, lueur: 0 },
+  /** Cheveux et barbe des figurines : mats, en gros volumes. */
+  poil: { metal: 0, rugosite: 0.7, lueur: 0 },
   cheveux: { metal: 0, rugosite: 0.5, lueur: 0 },
   cuir: { metal: 0.05, rugosite: 0.55, lueur: 0 },
   metal: { metal: 0.9, rugosite: 0.32, lueur: 0 },
@@ -64,6 +67,23 @@ const aPlat = (f: Forme): Forme => ({
   distance: (x, y, z) => (z > 0.03 ? f.distance(x, y, f.centre[2]) : 1),
 });
 
+/** Déplace et met à l'échelle ce qu'on sculpte : le point `de` arrive en `vers`. */
+export interface Cadre {
+  de: V3;
+  vers: V3;
+  taille: number;
+}
+
+function place(f: Forme, { de, vers, taille }: Cadre): Forme {
+  const va = (v: number, a: 0 | 1 | 2): number => (v - de[a]) * taille + vers[a];
+  const vient = (v: number, a: 0 | 1 | 2): number => (v - vers[a]) / taille + de[a];
+  return {
+    centre: [va(f.centre[0], 0), va(f.centre[1], 1), va(f.centre[2], 2)],
+    portee: f.portee * taille,
+    distance: (x, y, z) => f.distance(vient(x, 0), vient(y, 1), vient(z, 2)) * taille,
+  };
+}
+
 const enMiroir = (v: V3): V3 => [-v[0], v[1], v[2]];
 const tourneMiroir = (r: V3 | undefined): V3 | undefined => (r ? [r[0], -r[1], -r[2]] : undefined);
 
@@ -72,9 +92,23 @@ export class Sculpture {
   /** Traits peints sur le visage, s'il y en a un. */
   visage?: TraitsVisage;
   private readonly tampon = new Color();
+  private cadre: ((os: number) => Cadre) | null = null;
 
-  /** `symetrique` : l'os droit qui répond à un os gauche. */
-  constructor(private readonly symetrique: (os: number) => number = (o) => o) {}
+  /** Personnage ou créature : dessiné en aplats, cerné d'un trait d'encre. */
+  readonly encre: boolean;
+
+  /** `symetrique` : l'os droit qui répond à un os gauche (créatures seulement). */
+  constructor(private readonly symetrique: (os: number) => number = (o) => o) {
+    this.encre = symetrique === osMiroir;
+  }
+
+  /** Sculpte `f` dans un autre repère (une arme conçue pour un corps plus grand). */
+  dansCadre(cadre: (os: number) => Cadre, f: () => void): this {
+    this.cadre = cadre;
+    f();
+    this.cadre = null;
+    return this;
+  }
 
   private pose(
     fabrique: (m: (v: V3) => V3, rot: V3 | undefined) => Forme,
@@ -105,7 +139,7 @@ export class Sculpture {
     ] as const;
     t.set(c === 'equipe' ? 0xffffff : c);
     this.traits.push({
-      forme,
+      forme: this.cadre ? place(forme, this.cadre(os)) : forme,
       os,
       couleur: [t.r, t.g, t.b],
       motif,

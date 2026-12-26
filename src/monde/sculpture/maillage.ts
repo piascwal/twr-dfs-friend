@@ -136,5 +136,6 @@ export function maille(s: Sculpture, pas: number): BufferGeometry {
   tisse(g, sommets, peau);
   const geometrie = peau.geometrie();
   geometrie.userData.visage = s.visage;
+  geometrie.userData.encre = s.encre;
   return geometrie;
 }

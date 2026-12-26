@@ -16,9 +16,11 @@ import {
   type Texture,
   type WebGLProgramParametersWithUniforms,
 } from 'three';
+import { SOLEIL } from './soleil';
 import { habille } from './materiaux';
 import { GLSL_MOTIF_COULEUR, GLSL_MOTIF_RELIEF, GLSL_MOTIFS } from './motifs';
 import { uniformesVisage, type TraitsVisage } from './traits-visage';
+import { GLSL_APLATS, contour } from './encre';
 import { NOMBRE_OS } from './sculpture/os';
 
 const IDENTITE = new Matrix4();
@@ -68,9 +70,9 @@ uniform sampler2D uPierre;
 ${GLSL_MOTIFS}`;
 
 /** Matière des personnages : couleur et matière par sommet, tissu d'équipe, éclair de coup, transparence. */
-function matiere(os: DataTexture, visage: TraitsVisage | undefined): MeshStandardMaterial {
+function matiere(os: DataTexture, visage: TraitsVisage | undefined, encre: boolean): MeshStandardMaterial {
   const m = habille(new MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1 }), {
-    lisere: 0.5,
+    lisere: encre ? 0.22 : 0.5,
   });
   const avant = m.onBeforeCompile.bind(m);
   m.onBeforeCompile = (s, r): void => {
@@ -87,6 +89,8 @@ function matiere(os: DataTexture, visage: TraitsVisage | undefined): MeshStandar
         '#include <uv_vertex>',
         '#include <uv_vertex>\nvMatiere = aMatiere;\nvEquipe = aEquipe;\nvEtat = aEtat;\nvMotif = aMotif;\nvBase = position;',
       );
+    if (visage) s.vertexShader = s.vertexShader.replace('#include <shadowmap_vertex>', SANS_OMBRE_PROPRE);
+    if (encre) s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', GLSL_APLATS);
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', `#include <common>\n${FRAGMENTS}`)
       .replace(
@@ -102,7 +106,7 @@ function matiere(os: DataTexture, visage: TraitsVisage | undefined): MeshStandar
           diffuseColor.rgb *= mix(vec3(1.0), pierre * 2.7, 0.75) * 0.8;
         }
         float or = 1.0 - vEquipe.a;
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.95, 0.62, 0.2) * (0.55 + 0.6 * dot(vColor.rgb, vec3(0.34))), or);
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.95, 0.62, 0.2) * (0.3 + 1.05 * sqrt(dot(diffuseColor.rgb, vec3(0.34)))), or);
         float grainT = fract(52.9829189 * fract(dot(floor(gl_FragCoord.xy), vec2(0.06711056, 0.00583715))));
         if (vEtat.y < 0.99 && grainT > vEtat.y) discard;`,
       )
@@ -126,7 +130,8 @@ function matiere(os: DataTexture, visage: TraitsVisage | undefined): MeshStandar
       );
   };
   const cle = m.customProgramCacheKey.bind(m);
-  m.customProgramCacheKey = (): string => `foule/${cle()}`;
+  m.customProgramCacheKey = (): string =>
+    `foule/${encre ? 'encre' : ''}/${visage ? 'figurine' : ''}/${cle()}`;
   return m;
 }
 
@@ -136,6 +141,11 @@ function profondeur(os: DataTexture): Material {
   m.customProgramCacheKey = (): string => 'foule-ombre';
   return m;
 }
+
+/** Une figurine lit l'ombre un pas plus près du soleil : celle des murs l'atteint, jamais celle de sa coiffure. */
+const [SX, SY, SZ] = SOLEIL.clone().normalize().toArray();
+const SANS_OMBRE_PROPRE = `worldPosition.xyz += vec3(${SX.toFixed(3)}, ${SY.toFixed(3)}, ${SZ.toFixed(3)}) * 1.1;
+#include <shadowmap_vertex>`;
 
 /** Texture des pierres, partagée par toutes les foules (donnée une fois les images chargées). */
 const PIERRE: { value: Texture | null } = { value: null };
@@ -158,6 +168,8 @@ export class Foule {
   private readonly donnees: Float32Array;
   private readonly equipe: InstancedBufferAttribute;
   private readonly etat: InstancedBufferAttribute;
+  /** Trait d'encre autour des personnages dessinés. */
+  private readonly trait: InstancedMesh | null = null;
   private n = 0;
 
   constructor(
@@ -168,19 +180,21 @@ export class Foule {
     this.os = new DataTexture(this.donnees, LARGEUR, max, RGBAFormat, FloatType);
     this.equipe = new InstancedBufferAttribute(new Float32Array(max * 4), 4);
     this.etat = new InstancedBufferAttribute(new Float32Array(max * 2), 2);
+    const visage = geometrie.userData.visage as TraitsVisage | undefined;
+    const encre = geometrie.userData.encre === true;
     const g = geometrie.clone();
     g.setAttribute('aEquipe', this.equipe);
     g.setAttribute('aEtat', this.etat);
-    this.mesh = new InstancedMesh(
-      g,
-      matiere(this.os, geometrie.userData.visage as TraitsVisage | undefined),
-      max,
-    );
+    this.mesh = new InstancedMesh(g, matiere(this.os, visage, encre), max);
     for (let i = 0; i < max; i++) this.mesh.setMatrixAt(i, IDENTITE);
     this.mesh.customDepthMaterial = profondeur(this.os);
     this.mesh.castShadow = this.mesh.receiveShadow = true;
     this.mesh.frustumCulled = false;
     this.mesh.count = 0;
+    if (encre) {
+      this.trait = contour(g, max, (s) => plie(s, this.os));
+      this.mesh.add(this.trait);
+    }
   }
 
   commence(): void {
@@ -202,6 +216,7 @@ export class Foule {
 
   finit(): void {
     this.mesh.count = this.n;
+    if (this.trait) this.trait.count = this.n;
     this.mesh.visible = this.n > 0;
     if (!this.n) return;
     this.os.needsUpdate = this.equipe.needsUpdate = this.etat.needsUpdate = true;

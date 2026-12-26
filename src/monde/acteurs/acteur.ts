@@ -5,6 +5,10 @@ import { ailee, quadrupede } from './betes';
 import * as gestes from './gestes';
 import type { Modele } from './modeles';
 import type { Pose } from './pose';
+import { FIGURINE, O } from '../sculpture/os';
+
+/** Inclinaison de la tête des figurines vers la caméra (radians). */
+const LEVE = -0.34;
 
 /** Durée de chaque geste à l'écran, en secondes (un peu plus long que dans les règles : il se finit). */
 const DUREES: Record<string, number> = {
@@ -121,6 +125,8 @@ export class Acteur {
       if (m.famille === 'aile') ailee(p, a, m.id === 'cigale');
       else quadrupede(p, a);
     }
+    // la caméra plonge : les figurines à grosse tête lèvent un peu le menton, qu'on voie leur visage
+    if (m.squelette === FIGURINE) p.tourne(O.tete, LEVE);
     p.calcule(m.squelette, this.pos.x, hauteur, this.pos.y, this.cap, m.taille, m.tete);
   }
 

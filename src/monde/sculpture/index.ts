@@ -10,10 +10,11 @@ import {
   tresor,
   type Palier,
 } from './batiments';
-import { lolo, marin, roro, roulie, soso, tom } from './heros-distance';
+import { lolo, roro, roulie, soso, tom } from './heros-distance';
 import { bubu, clem, elo, jbm, mat } from './heros-melee';
 import * as decor from './decor';
 import { indianne, jbg, roulian } from './heros-soutien';
+import { marin } from './marin';
 import { brute, cigale, phenix, rodeur, taureau, titan } from './monstres';
 import {
   autel,
