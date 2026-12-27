@@ -14,17 +14,25 @@
 .vitrine .figure {
   position: absolute;
   left: var(--place, 50%);
-  bottom: 9%;
 }
 
 .vitrine.cote {
   --place: 68%;
 }
 
+/* Le sol s'assombrit sous les héros : ils sont devant la base, pas posés sur les toits. */
+.vitrine::after {
+  content: '';
+  position: absolute;
+  inset: 55% 0 0;
+  background: linear-gradient(transparent, rgba(6, 10, 20, 0.82));
+}
+
 .vitrine .halo {
-  width: 90vh;
-  height: 90vh;
-  margin: 0 0 -8vh -45vh;
+  bottom: 0;
+  width: 100vh;
+  height: 100vh;
+  margin-left: -50vh;
   background: radial-gradient(
     closest-side,
     color-mix(in srgb, var(--lueur) 34%, transparent),
@@ -33,19 +41,22 @@
   );
 }
 
+/* Tous sur la même ligne de sol ; les compagnons juste derrière, à l'épaule du héros. */
 .vitrine .figure {
-  height: 70%;
+  z-index: 2;
+  bottom: 7%;
+  height: 76%;
   transform: translateX(-50%);
 }
 
 .vitrine .figure::before {
   content: '';
   position: absolute;
-  left: -12%;
-  right: -12%;
-  bottom: -5%;
-  height: 12%;
-  background: radial-gradient(closest-side, rgba(4, 7, 14, 0.75), transparent);
+  left: -6%;
+  right: -6%;
+  bottom: -3.5%;
+  height: 9%;
+  background: radial-gradient(closest-side, rgba(3, 5, 11, 0.95), rgba(3, 5, 11, 0.55) 60%, transparent);
 }
 
 .vitrine .figure img {
@@ -58,17 +69,25 @@
 
 .vitrine .rang-1,
 .vitrine .rang-2 {
-  height: 56%;
-  bottom: 15%;
-  margin-left: -33vh;
+  z-index: 1;
+  bottom: 10%;
+  height: 68%;
+  margin-left: -36vh;
+  filter: brightness(0.82);
 }
 
 .vitrine .rang-2 {
-  margin-left: 33vh;
+  margin-left: 36vh;
 }
 
 .vitrine .rang-2 img {
   animation-delay: -1.3s;
+}
+
+/* Choix du héros : les réglages occupent le bas de l'écran. */
+.vitrine:not(.cote) .figure {
+  bottom: 19%;
+  height: 68%;
 }
 
 @keyframes respire {

@@ -162,8 +162,8 @@
     position: absolute;
     right: var(--bord-d);
     bottom: var(--bord-b);
-    width: max(172px, calc(var(--u) * 25));
-    height: max(158px, calc(var(--u) * 23));
+    width: max(142px, calc(var(--u) * 20.5));
+    height: max(132px, calc(var(--u) * 19));
     pointer-events: none;
   }
 
@@ -174,13 +174,13 @@
   }
 
   .capa {
-    --taille: max(64px, calc(var(--u) * 9.4));
+    --taille: max(54px, calc(var(--u) * 7.8));
     position: absolute;
     overflow: visible;
   }
 
   .capa.ultime {
-    --taille: max(82px, calc(var(--u) * 12));
+    --taille: max(68px, calc(var(--u) * 9.8));
     right: 0;
     bottom: 0;
   }
@@ -196,6 +196,8 @@
   }
 
   .action.base {
+    min-width: 50px;
+    padding: 4px 8px 2px;
     position: absolute;
     left: var(--bord-g);
     bottom: var(--bord-b);

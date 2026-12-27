@@ -2,12 +2,14 @@
    l'écran et le sol (toucher la carte, barres de vie au-dessus des têtes). */
 import { OrthographicCamera, Vector3 } from 'three';
 import { TAILLE_CARTE } from '../donnees/reglages';
-import { positionQg } from '../simulation/carte';
+import { borneCarte, positionQg } from '../simulation/carte';
 import type { Siege, Vec } from '../simulation/types';
 import { aPlat, auSol, axesDe, COS, LOIN, PRES, RECUL, SIN, type Axes } from './projection';
 
 /** Mètres d'écran visibles de haut en bas. */
 const HAUTEUR_VUE = 19;
+/** Du plus près au plus loin, autour de la vue normale. */
+export const ZOOM = { pres: 0.75, loin: 1.9 };
 /** On vise un peu plus bas que le héros : le HUD occupe le bas de l'écran. */
 const DECALAGE = 1.1;
 /** Vitesse à laquelle la caméra rattrape ce qu'elle suit. */
@@ -35,6 +37,23 @@ export class CameraJeu {
   taille(l: number, h: number): void {
     this.largeur = l;
     this.hauteur = h;
+  }
+
+  /** Glisse la vue avec le doigt (pixels), sans sortir de la carte. */
+  glisse(dx: number, dy: number): void {
+    const p = aPlat(this.axes, this.centre);
+    const c = auSol(this.axes, { x: p.x - dx / this.echelle, y: p.y + dy / this.echelle });
+    this.centre.x = borneCarte(c.x);
+    this.centre.y = borneCarte(c.y);
+  }
+
+  /** Rapproche (facteur < 1) ou éloigne ; `ancre` : point de l'écran qui reste en place. */
+  zoome(facteur: number, ancre: Vec | null = null): void {
+    const avant = this.echelle;
+    this.recul = Math.min(ZOOM.loin, Math.max(ZOOM.pres, this.recul * facteur));
+    if (!ancre) return;
+    const ecart = this.echelle / avant - 1;
+    this.glisse((this.largeur / 2 - ancre.x) * ecart, (this.hauteur / 2 - ancre.y) * ecart);
   }
 
   /** Pixels par mètre d'écran. */

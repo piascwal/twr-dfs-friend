@@ -4,6 +4,7 @@ import { nomHeros } from '../donnees/noms';
 import type { Audio } from '../moteur/audio';
 import { Boucle } from '../moteur/boucle';
 import { Musique, type Intensite } from '../moteur/musique';
+import { ecris, lis } from '../moteur/stockage';
 import { Alertes } from '../monde/dessus/alertes';
 import { Dessus } from '../monde/dessus/dessus';
 import { Minicarte } from '../monde/dessus/minicarte';
@@ -20,6 +21,9 @@ import { cibleSous, solSous } from './visee';
 const MUSIQUE_MONTE = 4 * 60;
 const intensite = (temps: number): Intensite =>
   temps < MUSIQUE_MONTE ? 0 : temps < MONTEE.heureDePointe ? 1 : 2;
+
+/** Sur un petit écran tactile, on part d'un peu plus loin. */
+const ZOOM_TACTILE = 1.2;
 
 export interface FinDePartie {
   victoire: boolean;
@@ -45,9 +49,13 @@ export class EcranPartie {
   private readonly memoire: MemoireHeros = new Map();
   private readonly musique = new Musique();
   private readonly fin: FinPartie;
+  /** Zoom choisi par le joueur, retrouvé à la partie suivante. */
+  private zoom: number;
 
   constructor(private readonly o: OptionsPartie) {
     const { session, monde } = o;
+    monde.camera.recul = lis('zoom', matchMedia('(pointer: coarse)').matches ? ZOOM_TACTILE : 1);
+    this.zoom = monde.camera.recul;
     this.dessus = new Dessus(o.dessus, monde, session.siege, nomHeros);
     this.minicarte = new Minicarte(monde, session.siege);
     this.fin = new FinPartie(session.siege, monde, (victoire) =>
@@ -67,8 +75,17 @@ export class EcranPartie {
       minicarte: this.minicarte.toile,
       depuisMinicarte: (u, v) => monde.camera.depuisMinicarte(u, v),
       regarde: (p) => {
-        if (!this.fin.finie) monde.vueLibre = p;
+        if (!this.fin.finie) monde.regarde(p);
       },
+      glisse: (dx, dy) => {
+        if (!this.fin.finie) monde.glisse(dx, dy);
+      },
+      zoome: (facteur, ancre) => {
+        if (this.fin.finie) return;
+        monde.zoome(facteur, ancre);
+        this.zoom = monde.camera.recul;
+      },
+      attendHeros: () => (monde.attendHeros = monde.vueLibre !== null),
       vueLibre: () => monde.vueLibre !== null,
       surChoix: (s) => this.choisit(s),
       portrait: o.portrait,
@@ -108,6 +125,7 @@ export class EcranPartie {
   }
 
   arrete(): void {
+    ecris('zoom', this.zoom);
     this.boucle.arrete();
     this.hud.detache();
     this.dessus.efface();
