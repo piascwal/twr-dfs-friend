@@ -2,8 +2,9 @@
    entre deux pas de la simulation ; une troupe vaincue s'écroule avant de disparaître. */
 import { COULEURS } from '../../donnees/equipes';
 import type { Etat, Heros, Siege, Unite, Vec } from '../../simulation/types';
-import type { Axes } from '../projection';
+import { COS, type Axes } from '../projection';
 import { hauteurMarche } from '../relief';
+import { allure, EN_RELIEF, pivote } from './allure';
 import { Figures, PEINTURES } from './figures';
 import {
   estMonstre,
@@ -14,8 +15,9 @@ import {
   TAILLE_HEROS,
   tailleUnite,
 } from './gabarits';
+import { contourDe, lampePour } from './lueurs';
 import { plancheHeros, plancheUnite, textureOmbres, type Animation, type Planche } from './planches';
-import { imageHeros, imageUnite, type Image } from './poses';
+import { enAction, imageHeros, imageUnite, type Image } from './poses';
 
 type Couleur = readonly [number, number, number];
 const rvb = (c: string): Couleur => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16) / 255) as unknown as Couleur; // prettier-ignore
@@ -26,6 +28,10 @@ const RATTRAPE = 16;
 /** Au-delà, il a été déplacé d'un coup (réapparition) : on ne glisse pas. */
 const SAUT = 16;
 const ECLAIR = 0.13;
+/** Noirceur de l'ombre portée d'un héros en relief. */
+const OMBRE = 0.5;
+/** Secondes entre deux flashs blancs. */
+const REPIT_BLANC = 0.6;
 /** Une troupe continue sa marche ce temps après son dernier pas : l'image ne tressaute pas. */
 const ELAN_MARCHE = 0.18;
 /** Secondes de chute d'une troupe vaincue. */
@@ -50,9 +56,13 @@ export interface Statue {
 interface Suivi {
   pos: Vec;
   gauche: boolean;
+  /** Demi-tour en cours (personnages en relief). */
+  tour: number;
   pv: number;
   bougeLe: number;
   toucheLe: number;
+  /** Dernier coup qui l'a fait blanchir (personnages en relief). */
+  blancLe: number;
   vuLe: number;
   pose: string | null;
   poseLe: number;
@@ -77,7 +87,7 @@ export class Troupe {
     this.figures = new Figures(axes);
     const image = textureOmbres();
     this.ombre = { image, u: 0, v: 0, du: 0.5, dv: 1, parLigne: 2, debut: 0, images: 2, fps: 1, largeur: 1, hauteur: 1, pied: 0.5 }; // prettier-ignore
-    this.figures.declare(image, 400, true);
+    this.figures.declare(image, 400, 'sol');
   }
 
   /** Charge les images des héros de la partie, de leurs troupes et des créatures. */
@@ -94,6 +104,8 @@ export class Troupe {
     ];
     let faites = 0;
     await Promise.all(taches.map((t) => t.then(() => avance(++faites / taches.length))));
+    for (const id of EN_RELIEF)
+      for (const a of this.heros.get(id)?.values() ?? []) this.figures.declare(a.image, 8, 'relief');
     for (const p of [...this.heros.values(), ...this.troupes.values()])
       for (const a of p.values()) this.figures.declare(a.image);
   }
@@ -110,7 +122,7 @@ export class Troupe {
 
   tour(etat: Etat, temps: number, dt: number, visible: Visible): void {
     this.coups.length = 0;
-    for (const h of etat.heros) this.unHeros(h, temps, dt, visible);
+    for (const h of etat.heros) this.unHeros(h, etat, temps, dt, visible);
     for (const u of etat.unites) this.uneUnite(u, etat, temps, dt, visible);
     this.oublie(temps, visible);
     for (const s of this.statues) this.statue(s);
@@ -120,7 +132,7 @@ export class Troupe {
   private suit(id: number, pos: Vec, pv: number, temps: number, dt: number, taille: number): Suivi {
     let s = this.suivis.get(id);
     if (!s) {
-      s = { pos: { ...pos }, gauche: false, pv, bougeLe: -9, toucheLe: -9, vuLe: temps, pose: null, poseLe: temps, unite: null }; // prettier-ignore
+      s = { pos: { ...pos }, gauche: false, tour: 0, pv, bougeLe: -9, toucheLe: -9, blancLe: -9, vuLe: temps, pose: null, poseLe: temps, unite: null }; // prettier-ignore
       this.suivis.set(id, s);
     }
     const [dx, dy] = [pos.x - s.pos.x, pos.y - s.pos.y];
@@ -145,7 +157,7 @@ export class Troupe {
     if (Math.abs(cote) > 0.08 * Math.hypot(vers.x, vers.y)) s.gauche = cote < 0;
   }
 
-  private unHeros(h: Heros, temps: number, dt: number, visible: Visible): void {
+  private unHeros(h: Heros, etat: Etat, temps: number, dt: number, visible: Visible): void {
     if (h.reapparition > 0 && h.pose !== 'ko') {
       this.suivis.delete(h.id);
       return;
@@ -158,7 +170,47 @@ export class Troupe {
     const haut = h.regard.x * devant.x + h.regard.y * devant.y > 0.05;
     const bouge = temps - s.bougeLe < ELAN_MARCHE;
     const i = imageHeros(this.heros.get(h.perso) ?? new Map(), h, haut, bouge, temps, temps - s.poseLe);
-    if (i) this.pose(s, i, TAILLE_HEROS, h.siege, temps, 0);
+    if (!i) return;
+    if (EN_RELIEF.has(h.perso)) this.enRelief(s, i, h, etat, bouge, temps, dt);
+    else this.pose(s, i, TAILLE_HEROS, h.siege, temps, 0);
+  }
+
+  /** Un héros de papier dans un monde en relief : il pivote, rebondit, s'étire, et la lumière le modèle. */
+  private enRelief(
+    s: Suivi,
+    i: Image,
+    h: Heros,
+    etat: Etat,
+    bouge: boolean,
+    temps: number,
+    dt: number,
+  ): void {
+    s.tour = pivote(s.tour, s.gauche, dt);
+    // sous une pluie de coups, il ne clignote pas
+    if (s.toucheLe - s.blancLe > REPIT_BLANC) s.blancLe = s.toucheLe;
+    const agit = enAction(h.pose);
+    const a = allure({
+      tour: s.tour,
+      marche: bouge && !agit ? ((temps * i.anim.fps) / i.anim.images) % 1 : null,
+      frappe: agit ? { depuis: temps - s.poseLe, force: h.pose === 'attaque' ? 1 : 1.3 } : null,
+      touche: temps - s.blancLe,
+      aTerre: h.pose === 'ko',
+    });
+    const { x, y } = s.pos;
+    const z = hauteurMarche(x, y);
+    const teinte = EQUIPES[h.siege] ?? NEUTRE;
+    const commun = { x, y, taille: TAILLE_HEROS, image: i.image, teinte, tour: a.tour, etirement: a.etirement, penche: a.penche }; // prettier-ignore
+    const pres = 1 - a.saut * 4;
+    this.figures.montre(this.ombre, { x, y, z: z + 0.04, plat: true, taille: TAILLE_HEROS * 0.5 * pres, image: 0, opacite: i.opacite * 0.9 }); // prettier-ignore
+    this.figures.porte(i.anim, { ...commun, z: z + 0.05, opacite: i.opacite * OMBRE });
+    this.figures.montre(i.anim, {
+      ...commun,
+      z: z + (a.saut * TAILLE_HEROS) / COS,
+      eclair: a.eclair,
+      opacite: i.opacite,
+      contour: contourDe(h, teinte),
+      lampe: lampePour(etat, s.pos, this.axes),
+    });
   }
 
   private uneUnite(u: Unite, etat: Etat, temps: number, dt: number, visible: Visible): void {
