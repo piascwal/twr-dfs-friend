@@ -1,5 +1,6 @@
 /* Contenu des fiches : celle d'un bâtiment (son rôle, son niveau, ce qu'il fait) et celle du héros du
    joueur (niveau, caractéristiques du moment, capacités, talents, objets). */
+import { texteAvantage } from '../donnees/avantages';
 import { BATIMENTS, effet, niveauMaxPourAge, NIVEAU_MAX } from '../donnees/batiments';
 import { FAMILLES, herosParId, NOMS_QUARTIERS } from '../donnees/heros';
 import { nomHeros } from '../donnees/noms';
@@ -62,6 +63,7 @@ function ceQuIlFait(b: Batiment, mien: boolean): string {
   const suivant = mien && b.niveau < NIVEAU_MAX && b.type !== 'qg' ? effet(b.type, b.niveau + 1) : '';
   return (
     (actuel ? ligne('etoile', actuel) : '') +
+    (b.type === 'qg' ? '' : ligne('poing', `Héros : ${texteAvantage(b.type, b.niveau)}`)) +
     (suivant ? `<div class="suivant">Niveau ${b.niveau + 1} : ${suivant}</div>` : '')
   );
 }
@@ -87,12 +89,14 @@ export function htmlFicheBatiment(etat: Etat, b: Batiment, siege: Siege): string
   // au QG, ses onglets (âge, boutique) passent en tête : c'est ce qu'on vient y faire
   const onglets = mien && j && b.type === 'qg' ? htmlOngletsQg(etat, j) : '';
   const gestion = mien && !onglets ? gestionBatiment(etat, b) : '';
+  // l'amélioration montre déjà « avant → après »
+  const peutMonter = !!gestion && b.niveau < niveauMaxPourAge(j?.age ?? 1);
   return `<div class="fiche-titre">${icone(b.type)}<b>${nomBatiment(b)}</b></div>
     ${onglets}
     ${proprietaire(etat, b, siege)}
     <p class="role">${ROLES[b.type]}</p>
     ${niveauBatiment(etat, b)}
-    ${ceQuIlFait(b, mien && !gestion && !onglets)}
+    ${peutMonter ? '' : ceQuIlFait(b, mien && !gestion && !onglets)}
     ${ligne('pv', `${Math.round(b.pv)} / ${b.pvMax} PV`)}${jauge(b.pv / b.pvMax, 'pv')}
     ${gestion}`;
 }

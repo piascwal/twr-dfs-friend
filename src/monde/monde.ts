@@ -23,15 +23,12 @@ import type { FicheCarte } from './plan';
 import { hauteurSol } from './relief';
 import { Reperes } from './reperes';
 import { UNIFORMES } from './uniformes';
-import { ELANS, OBJETS, palierDe } from './vignettes';
+import { ELANS, OBJETS, statueDe } from './vignettes';
 
 /** Perte de PV du héros du joueur (part de ses PV) qui fait trembler la vue. */
 const GROS_COUP = 0.08;
 /** Le héros est « entré » dans la vue quand il a passé son bord de cette distance (mètres). */
 const ENTREE = 3;
-/** Hauteur du dessus d'un piédestal, et taille de la statue selon son palier. */
-const PIEDESTAL = 1.7;
-const STATUE = [2.4, 2.9, 3.4] as const;
 
 let ficheCarte: Promise<FicheCarte | null> | null = null;
 /** La fiche de la carte peinte (chargée une seule fois). */
@@ -92,7 +89,7 @@ export class Monde {
     const { largeur, hauteur, echelle } = this.camera;
     await Promise.all([
       this.carte.prepare(depart, largeur / echelle + 8, hauteur / echelle + 8, suis(0)),
-      this.vignettes.prepare([...OBJETS, 'citadelle-0'], suis(1)),
+      this.vignettes.prepare([...OBJETS, 'citadelle-n1'], suis(1)),
       this.troupe.prepare(heros, suis(2)),
     ]);
     await this.prepareSolides();
@@ -159,8 +156,8 @@ export class Monde {
       .map((b) => ({
         perso: herosDe(etat, b.siege)?.perso ?? 'mat',
         pos: b.pos,
-        hauteur: hauteurSol(b.pos.x, b.pos.y) + PIEDESTAL,
-        taille: STATUE[palierDe(b.niveau)],
+        hauteur: hauteurSol(b.pos.x, b.pos.y) + statueDe(b.niveau)[0],
+        taille: statueDe(b.niveau)[1],
       }));
   }
 

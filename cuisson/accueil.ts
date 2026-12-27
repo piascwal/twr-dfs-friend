@@ -10,7 +10,7 @@ const [LARGEUR, HAUTEUR] = [1600, 900];
 /** Pixels calculés par pixel gardé, sur un côté. */
 const LISSAGE = 2;
 const HORIZON = 0xf3b27a;
-const BATIMENTS = ['tresor-2', 'forge-2', 'halle-1', 'vigie-1', 'observatoire-2', 'portail-1'];
+const BATIMENTS = ['tresor-n4', 'forge-n4', 'halle-n4', 'vigie-n3', 'observatoire-n4', 'portail-n3'];
 
 /** Où se place l'œil : devant la citadelle, à hauteur d'un cavalier. */
 const OEIL = { recul: 25, haut: 4.4, vise: 6.6, cote: -3 };
@@ -37,18 +37,18 @@ function ciel(c: CanvasRenderingContext2D): void {
 /** Dresse la base du premier joueur ; les noms de bâtiments sont ceux des vignettes. */
 export async function dresseBase(sculptures: Figurants, garnit: (centre: Vec) => void): Promise<void> {
   const qg = positionQg(0);
-  await sculptures.prepare(['citadelle-2', ...BATIMENTS]);
+  await sculptures.prepare(['citadelle-n3', ...BATIMENTS]);
   garnit(qg);
   const cap = versNous(axesDe(0));
   const pose = (id: string, p: Vec): void =>
     sculptures.montre(id, p, hauteurSol(p.x, p.y), { cap, taille: 1, couleur: couleurCamp(0) });
   sculptures.commence();
-  pose('citadelle-2', qg);
+  pose('citadelle-n3', qg);
   // le devant de la place reste libre : c'est là que se tiennent les héros
   const { devant } = axesDe(0);
   positionsEmplacements(0)
     .filter((p) => (p.x - qg.x) * devant.x + (p.y - qg.y) * devant.y > -DEVANT)
-    .forEach((p, i) => pose(BATIMENTS[i % BATIMENTS.length] ?? 'forge-2', p));
+    .forEach((p, i) => pose(BATIMENTS[i % BATIMENTS.length] ?? 'forge-n4', p));
   sculptures.finit();
 }
 

@@ -14,11 +14,13 @@ import { distance, NB_EMPLACEMENTS, positionQg } from './carte';
 import { eclat } from './combat';
 import { facteurProduction } from './difficulte';
 import { batimentSur, creeBatiment, herosDe, joueurDe, positionEmplacement, qgDe } from './etat';
-import type { Etat, Joueur, Siege, Stock, TypeBatiment } from './types';
+import { ajustePv } from './progression';
+import type { Batiment, Etat, Joueur, Siege, Stock, TypeBatiment } from './types';
 
 const RESSOURCES = ['materiaux', 'argent', 'reputation'] as const;
 
-/** Le héros est debout à sa base : la seule façon de construire, d'améliorer, de rechercher et d'entraîner. */
+/** Le héros est debout à sa base : la seule façon de construire. Améliorer, rechercher et entraîner se font
+    de n'importe où. */
 export function heroALaBase(etat: Etat, siege: Siege): boolean {
   const h = herosDe(etat, siege);
   return !!h && h.reapparition <= 0 && distance(h.pos, positionQg(siege)) <= BASE.rayon;
@@ -81,6 +83,12 @@ export function produit(etat: Etat, dt: number): void {
 const pvMaxAvecBonus = (etat: Etat, siege: Siege, type: TypeBatiment, niveau: number): number =>
   Math.round(pvAuNiveau(type, niveau) * (1 + bonusDe(etat, siege).batimentsPv));
 
+/** Le héros profite tout de suite de ce que son bâtiment lui apporte. */
+function renforceHeros(etat: Etat, siege: Siege): void {
+  const h = herosDe(etat, siege);
+  if (h && h.reapparition <= 0) ajustePv(etat, h);
+}
+
 export function peutConstruire(etat: Etat, siege: Siege, type: TypeBatiment): boolean {
   const j = joueurDe(etat, siege);
   return !!j && type !== 'qg' && type !== 'tour' && j.age >= BATIMENTS[type].age;
@@ -101,20 +109,29 @@ export function construit(etat: Etat, siege: Siege, emplacement: number, type: T
   if (!paie(j, coutReel(etat, siege, BATIMENTS[type].cout))) return;
   const b = creeBatiment(etat, siege, type, emplacement, { ...pos });
   b.pv = b.pvMax = pvMaxAvecBonus(etat, siege, type, 1);
+  renforceHeros(etat, siege);
   eclat(etat, 'chantier', pos, 2.5, '#ffffff', 0.9);
   etat.sons.push('construction');
+}
+
+/** Ce bâtiment peut monter d'un niveau, et le joueur a de quoi payer. */
+export function ameliorable(etat: Etat, j: Joueur, b: Batiment): boolean {
+  if (b.siege !== j.siege || b.emplacement < 0 || b.niveau >= niveauMaxPourAge(j.age)) return false;
+  return peutPayer(j, coutReel(etat, j.siege, coutAmelioration(b.type, b.niveau)));
 }
 
 export function ameliore(etat: Etat, siege: Siege, emplacement: number): void {
   const j = joueurDe(etat, siege);
   const b = batimentSur(etat, siege, emplacement);
-  if (!j || !b || !heroALaBase(etat, siege) || b.niveau >= niveauMaxPourAge(j.age)) return;
+  if (!j || !b || b.niveau >= niveauMaxPourAge(j.age)) return;
   if (!paie(j, coutReel(etat, siege, coutAmelioration(b.type, b.niveau)))) return;
   b.niveau++;
   const pvMax = pvMaxAvecBonus(etat, siege, b.type, b.niveau);
   b.pv += pvMax - b.pvMax;
   b.pvMax = pvMax;
+  renforceHeros(etat, siege);
   eclat(etat, 'chantier', b.pos, 2.5, '#ffd23d', 0.9);
+  eclat(etat, 'niveau', b.pos, 2.4, '#ffd23d', 1.1);
   etat.sons.push('construction');
 }
 
@@ -152,7 +169,7 @@ export function recherche(etat: Etat, siege: Siege, paire: number, choix: number
   const p = RECHERCHES[paire];
   const cout = coutDeRecherche(etat, siege, paire);
   if (!j || !p || !cout || j.age < p.age || j.recherches[paire] !== -1) return;
-  if (!heroALaBase(etat, siege) || (choix !== 0 && choix !== 1)) return;
+  if (choix !== 0 && choix !== 1) return;
   if (!paie(j, cout)) return;
   j.recherches[paire] = choix;
   // les PV des bâtiments suivent tout de suite un bonus de PV
@@ -168,7 +185,7 @@ export function recherche(etat: Etat, siege: Siege, paire: number, choix: number
 /** Une séance d'entraînement : toutes les futures recrues sont plus fortes. */
 export function entraine(etat: Etat, siege: Siege): void {
   const j = joueurDe(etat, siege);
-  if (!j || !j.vivant || !heroALaBase(etat, siege)) return;
+  if (!j || !j.vivant) return;
   if (!paie(j, coutReel(etat, siege, coutEntrainement(j.entrainement)))) return;
   j.entrainement++;
   etat.sons.push('niveau');

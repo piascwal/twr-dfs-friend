@@ -63,12 +63,13 @@ function emplacementLibre(etat: Etat, siege: Siege): number {
 const peut = (etat: Etat, j: Joueur, cout: Parameters<typeof coutReel>[2]): boolean =>
   peutPayer(j, coutReel(etat, j.siege, cout));
 
-function construction(etat: Etat, j: Joueur, nb: number): Commande | null {
+/** Le bâtiment que l'IA veut ensuite, s'il lui reste une place et que son âge le permet. */
+function prochainBatiment(etat: Etat, j: Joueur, nb: number): Commande | null {
   const plan = PLANS[profilDe(etat, j.siege)];
-  const prochain = plan.find((t, i) => i >= nb && j.age >= BATIMENTS[t].age);
-  const libre = emplacementLibre(etat, j.siege);
-  if (!prochain || libre < 0 || !peut(etat, j, BATIMENTS[prochain].cout)) return null;
-  return { type: 'construit', siege: j.siege, emplacement: libre, batiment: prochain };
+  const batiment = plan.find((t, i) => i >= nb && j.age >= BATIMENTS[t].age);
+  const emplacement = emplacementLibre(etat, j.siege);
+  if (!batiment || emplacement < 0) return null;
+  return { type: 'construit', siege: j.siege, emplacement, batiment };
 }
 
 /** Point de niveau : vers le QG une fois le quartier assez rempli pour l'âge suivant (le profil attaque
@@ -109,11 +110,9 @@ function amelioration(etat: Etat, j: Joueur): Commande | null {
 const nbBatiments = (etat: Etat, j: Joueur): number =>
   etat.batiments.filter((b) => b.siege === j.siege && b.emplacement >= 0).length;
 
-/** Ce que l'IA voudrait faire à sa base, si elle en a les moyens. */
-function travaux(etat: Etat, j: Joueur): Commande | null {
-  const nb = nbBatiments(etat, j);
-  return construction(etat, j, nb) ?? rechercheIA(etat, j) ?? amelioration(etat, j) ?? entrainement(etat, j);
-}
+/** Ce que l'IA peut lancer de n'importe où, si elle en a les moyens. */
+const gestion = (etat: Etat, j: Joueur): Commande | null =>
+  rechercheIA(etat, j) ?? amelioration(etat, j) ?? entrainement(etat, j);
 
 /** Le surplus part dans l'entraînement des recrues (une fois le quartier bien lancé). */
 function entrainement(etat: Etat, j: Joueur): Commande | null {
@@ -135,6 +134,8 @@ function talent(etat: Etat, siege: Siege): Commande | null {
 
 /** Réserve à partir de laquelle un aller-retour à la base vaut le coup (elle monte avec l'âge). */
 const RESERVE_RETOUR = 260;
+/** Au-delà, l'IA améliore ce qu'elle a même s'il lui reste à bâtir. */
+const SURPLUS = 420;
 const assezRiche = (j: Joueur): boolean => j.stock.materiaux + j.stock.argent >= RESERVE_RETOUR * j.age;
 
 /** Commandes de l'IA qui tient ce siège pour ce pas. */
@@ -142,10 +143,14 @@ export function decideIA(etat: Etat, siege: Siege): Commande[] {
   const j = joueurDe(etat, siege);
   const h = herosDe(etat, siege);
   if (!j?.vivant) return [];
-  const travail = travaux(etat, j);
+  const chantier = prochainBatiment(etat, j, nbBatiments(etat, j));
   const base = heroALaBase(etat, siege);
-  const commandes = h ? decisionHeros(etat, h, !!travail && !base && assezRiche(j)) : [];
-  if (travail && base) commandes.push(travail);
+  const pret = chantier?.type === 'construit' && peut(etat, j, BATIMENTS[chantier.batiment].cout);
+  const commandes = h ? decisionHeros(etat, h, pret && !base && assezRiche(j)) : [];
+  if (chantier && pret && base) commandes.push(chantier);
+  // tant qu'il reste à bâtir, l'argent est mis de côté, sauf le surplus
+  const autre = !chantier || j.stock.materiaux + j.stock.argent > SURPLUS * j.age ? gestion(etat, j) : null;
+  if (autre) commandes.push(autre);
   const p = point(etat, j, nbBatiments(etat, j));
   if (p) commandes.push(p);
   const t = talent(etat, siege);

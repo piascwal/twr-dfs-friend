@@ -1,6 +1,7 @@
 /* Icônes de l'interface, sans aucun emoji : les dessins du jeu (icones-jeu.ts) et, pour les boutons des
    menus et les genres de capacité, de simples tracés 24 × 24. */
 import { ICONES_JEU } from './icones-jeu';
+import { ICONES_TALENTS } from './icones-talents';
 
 const ETOILE = 'M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.2l7.1-.6z';
 const ANNEAU = 'M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20zm0 3a7 7 0 1 1 0 14a7 7 0 1 1 0-14z';
@@ -86,7 +87,7 @@ const TRACES: Record<string, string> = {
 
 /** L'icône en HTML : celle du jeu (512 × 512) si elle existe, sinon le tracé simple des menus (24 × 24). */
 export function icone(cle: string, classe = 'ico'): string {
-  const jeu = ICONES_JEU[cle];
+  const jeu = ICONES_JEU[cle] ?? ICONES_TALENTS[cle];
   const d = jeu ?? TRACES[cle] ?? TRACES.etoile;
   const cote = jeu ? 512 : 24;
   return `<svg class="${classe}" viewBox="0 0 ${cote} ${cote}" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="${d}"/></svg>`;

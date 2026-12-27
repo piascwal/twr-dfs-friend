@@ -6,7 +6,7 @@ import { RAYON_PASTILLE } from '../monde/dessus/pastilles';
 import type { Monde } from '../monde/monde';
 import { sommet, TAILLE_HEROS, tailleUnite } from '../monde/personnages/gabarits';
 import { hauteurSol } from '../monde/relief';
-import { ALLURES } from '../monde/vignettes';
+import { toitDe } from '../monde/vignettes';
 import { positionsEmplacements } from '../simulation/carte';
 import { emplacementDispo, heroALaBase } from '../simulation/economie';
 import type { Batiment, Etat, Vec } from '../simulation/types';
@@ -73,7 +73,7 @@ function batimentSous(m: Monde, etat: Etat, x: number, y: number): Batiment | un
     if (b.siege !== m.siege && !m.brume.estExplore(b.pos)) return false;
     const sol = hauteurSol(b.pos.x, b.pos.y);
     const pied = m.camera.versEcran(b.pos, sol);
-    const toit = m.camera.versEcran(b.pos, sol + ALLURES[b.type].haut * PRISE_TOIT);
+    const toit = m.camera.versEcran(b.pos, sol + toitDe(b.type, b.niveau) * PRISE_TOIT);
     const t = Math.max(0, Math.min(1, (y - pied.y) / (toit.y - pied.y || 1)));
     const large = rayon(b) * m.camera.echelle * (1 - t * 0.35);
     return Math.hypot(x - (pied.x + (toit.x - pied.x) * t), y - (pied.y + (toit.y - pied.y) * t)) < large;

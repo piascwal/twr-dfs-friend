@@ -13,14 +13,16 @@ ou en multijoueur sur le même Wi-Fi grâce à [lan-kit](https://github.com/pias
   (`simulation/chemins.ts`, `marche.ts`) ; toucher un ennemi l'attaque. Pas de joystick.
 - **Vue libre** : glisser le doigt déplace la carte, pincer zoome (molette et bouton du milieu à la souris). Après un ordre
   donné au loin, la vue reste en place et reprend le héros quand il y arrive.
-- **Construire à la base** : on ne bâtit, n'améliore, ne recherche et n'entraîne que si le héros est près de sa
-  citadelle (`BASE.rayon`). Le bouton Base (B) l'y ramène à pied ; diriger le héros annule le retour.
+- **Construire à la base** : un bâtiment neuf demande que le héros soit près de sa citadelle (`BASE.rayon`) ; améliorer,
+  rechercher et entraîner se font de n'importe où, en touchant le bâtiment. Le bouton Base (B) l'y ramène à pied ; diriger le héros annule le retour.
 - **Montée en puissance** : le HUD est centré sur le héros (portrait et XP, vie, statistiques, objets, douze niveaux
   d'ascension avec talents et ultime). Chaque niveau donne un point, à placer sur le héros ou sur la citadelle
   (3 points : âge suivant). Talents aux niveaux pairs (3 cartes), ultime au niveau 6, trois objets de boutique.
 - **Ressources** : pierre (Forge), or (Trésor), gloire (combat et Statue du héros ; elle paie la boutique).
 - **Base** : 9 emplacements : Forge, Trésor, Salle d'armes, Vigie, puis Portail des arcanes et Observatoire (âge 2),
   Statue du héros (âge 3). **Âges** : Avant-poste, Bastion, Forteresse, Légende. **Recherches** par paires exclusives.
+- **Le village sert le héros** : chaque sorte de bâtiment lui donne un avantage par niveau (`donnees/avantages.ts`), le plus
+  haut de chaque sorte compte. Chaque niveau a son allure, et des maisons s'ajoutent à chaque âge (`simulation/village.ts`).
 - **Avenues** : une tour par avenue ; l'abattre donne des colosses. À 15 min l'**heure sombre** durcit les
   vagues ; à 25 min la **finale** renforce les dégâts contre les bâtiments, pour qu'une partie finisse toujours.
 - **Entre les avenues** : tanières, deux repaires gardés par un chef, boss central, gardiens géants sur leur autel (flamant,
@@ -98,4 +100,4 @@ La version (`package.json`) et le commit sont affichés sur l'écran titre et da
 ## Crédits
 
 Icônes : [game-icons.net](https://game-icons.net) (Lorc, Delapouite et contributeurs, CC BY 3.0), dans
-`src/ui/icones-jeu.ts`. Matières : Poly Haven (CC0). Végétation : Quaternius (CC0). Polices : Skranji et Barlow Condensed (OFL).
+`src/ui/icones-jeu.ts` et `icones-talents.ts`. Matières : Poly Haven (CC0). Végétation : Quaternius (CC0). Polices : Skranji et Barlow Condensed (OFL).

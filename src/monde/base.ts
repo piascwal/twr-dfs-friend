@@ -1,18 +1,23 @@
 /* Le décor vivant de la partie : bâtiments qui sortent de terre, s'effondrent et clignotent quand on les
    frappe, emplacements libres, tanières, obélisques, coffres, plantes et autels. */
+import { AGE_MAX } from '../donnees/progression';
 import { cabaneCamp, positionsEmplacements } from '../simulation/carte';
 import { batimentSur } from '../simulation/etat';
 import { SCENES_MASCOTTE } from '../simulation/lieux';
-import type { Batiment, Etat, Siege, Vec } from '../simulation/types';
+import { maisonsDe } from '../simulation/village';
+import type { Batiment, Etat, Joueur, Siege, Vec } from '../simulation/types';
 import type { Brume } from './brume';
 import type { Vignettes } from './peint/vignettes';
 import type { Coup } from './personnages/troupe';
 import { hauteurSol } from './relief';
-import { ALLURES, vignetteDe } from './vignettes';
+import { maisonDe, toitDe, vignetteDe } from './vignettes';
 
 /** Secondes pour qu'un bâtiment neuf sorte de terre, et durée de l'éclair d'un coup. */
 const CHANTIER = 0.9;
 const ECLAIR = 0.12;
+/** Écart entre deux maisons quand le village passe à un nouvel âge, et hauteur d'une maison. */
+const VAGUE_MAISONS = 0.14;
+const TOIT_MAISON = 4;
 const MEME_PLACE = 1.2;
 
 interface Suivi {
@@ -28,6 +33,7 @@ const PLANTES = { soin: 'floraison', phare: 'phare', petard: 'epineux' } as cons
 export class Base {
   readonly coups: Coup[] = [];
   private readonly suivis = new Map<number, Suivi>();
+  private readonly villages = new Map<Siege, { age: number; depuis: number }>();
   private ruines: Batiment[] = [];
 
   constructor(private readonly vignettes: Vignettes) {}
@@ -37,6 +43,7 @@ export class Base {
     this.coups.length = 0;
     f.commence();
     for (const b of etat.batiments) this.batiment(b, siege, brume, temps);
+    for (const j of etat.joueurs) this.village(j, siege, brume, temps);
     this.tombes(etat, brume);
     this.emplacements(etat, brume);
     this.lieux(etat, brume);
@@ -52,20 +59,40 @@ export class Base {
     if (s.niveau !== b.niveau) [s.niveau, s.depuis] = [b.niveau, temps - CHANTIER * 0.55];
     if (b.pv < s.pv - 1 && temps - s.touche > ECLAIR) {
       if (brume.estVisible(b.pos))
-        this.coups.push({ id: b.id, pos: b.pos, perte: s.pv - b.pv, hauteur: ALLURES[b.type].haut * 0.75 });
+        this.coups.push({
+          id: b.id,
+          pos: b.pos,
+          perte: s.pv - b.pv,
+          hauteur: toitDe(b.type, b.niveau) * 0.75,
+        });
       s.touche = temps;
       s.pv = b.pv;
     } else if (b.pv > s.pv) s.pv = b.pv;
     s.b = b;
     if (b.siege !== siege && !brume.estExplore(b.pos)) return;
+    this.vignettes.prevois(vignetteDe(b.type, b.niveau + 1));
     const k = Math.min(1, (temps - s.depuis) / CHANTIER);
     const sorti = 1 - (1 - k) ** 3;
     this.vignettes.montre(vignetteDe(b.type, b.niveau), b.pos, hauteurSol(b.pos.x, b.pos.y), {
       camp: b.siege,
      
-      enfonce: (1 - sorti) * ALLURES[b.type].haut,
+      enfonce: (1 - sorti) * toitDe(b.type, b.niveau),
       eclair: Math.max(0, 1 - (temps - s.touche) / ECLAIR) * 0.3,
-    }, b.type === 'qg' ? 'citadelle-0' : 'gravats'); // prettier-ignore
+    }, b.niveau > 1 ? vignetteDe(b.type, b.niveau - 1) : 'gravats'); // prettier-ignore
+  }
+
+  /** Les maisons autour de la citadelle : à chaque âge, elles sortent de terre l'une après l'autre. */
+  private village(j: Joueur, siege: Siege, brume: Brume, temps: number): void {
+    let v = this.villages.get(j.siege);
+    if (v?.age !== j.age) this.villages.set(j.siege, (v = { age: j.age, depuis: temps < 1 ? -9 : temps }));
+    const { depuis } = v;
+    if (j.age < AGE_MAX) this.vignettes.prevois(maisonDe(j.age + 1));
+    maisonsDe(j).forEach((p, i) => {
+      if (j.siege !== siege && !brume.estExplore(p)) return;
+      const k = Math.min(1, Math.max(0, (temps - depuis - i * VAGUE_MAISONS) / CHANTIER));
+      const enfonce = (1 - k) ** 3 * TOIT_MAISON;
+      if (k > 0) this.vignettes.montre(maisonDe(j.age), p, hauteurSol(p.x, p.y), { camp: j.siege, enfonce });
+    });
   }
 
   /** Les bâtiments disparus de l'état laissent leurs gravats jusqu'à ce qu'on rebâtisse par-dessus. */

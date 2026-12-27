@@ -196,29 +196,31 @@ export const CHOIX_PAR_PALIER = 3;
 
 export const TALENTS: readonly [Talent, Talent, Talent][] = [
   [
-    t('attaque', 'degats', 'Force brute', 'Dégâts +15 %', { herosDegats: 0.15 }),
-    t('defense', 'pv', 'Colossal', 'PV +15 %', { herosPv: 0.15 }),
-    t('equipe', 'caserne', 'Bannière', 'Gardes : PV +15 %', { recruesPv: 0.15 }),
+    t('attaque', 'talent-force', 'Force brute', 'Dégâts +15 %', { herosDegats: 0.15 }),
+    t('defense', 'talent-colossal', 'Colossal', 'PV +15 %', { herosPv: 0.15 }),
+    t('equipe', 'talent-banniere', 'Bannière', 'Gardes : PV +15 %', { recruesPv: 0.15 }),
   ],
   [
-    t('attaque', 'vitesse', 'Foulée du vent', 'Vitesse +15 %', { herosVitesse: 0.15 }),
-    t('defense', 'soin', 'Second souffle', 'Régénère 1 % PV/s', { herosRegen: 0.01 }),
-    t('equipe', 'tour', 'Tours enflammées', 'Tours : dégâts +20 %', { toursDegats: 0.2 }),
+    t('attaque', 'talent-foulee', 'Foulée du vent', 'Vitesse +15 %', { herosVitesse: 0.15 }),
+    t('defense', 'talent-souffle', 'Second souffle', 'Régénère 1 % PV/s', { herosRegen: 0.01 }),
+    t('equipe', 'talent-fleches', 'Tours enflammées', 'Tours : dégâts +20 %', { toursDegats: 0.2 }),
   ],
   [
-    t('attaque', 'recharge', 'Esprit clair', 'Recharges −20 %', { herosRecharge: 0.2 }),
-    t('defense', 'gants', 'Soif de vie', 'Soigne 15 % des dégâts', { herosVol: 0.15 }),
-    t('equipe', 'caserne', 'Meneur', 'Gardes : dégâts +15 %', { recruesDegats: 0.15 }),
+    t('attaque', 'talent-esprit', 'Esprit clair', 'Recharges −20 %', { herosRecharge: 0.2 }),
+    t('defense', 'talent-soif', 'Soif de vie', 'Soigne 15 % des dégâts', { herosVol: 0.15 }),
+    t('equipe', 'talent-meneur', 'Meneur', 'Gardes : dégâts +15 %', { recruesDegats: 0.15 }),
   ],
   [
-    t('attaque', 'qg', 'Démolisseur', 'Dégâts aux bâtiments +40 %', { herosContreBatiments: 0.4 }),
-    t('defense', 'horloge', 'Phénix', 'Réapparition −30 %', { reapparition: 0.3 }),
-    t('equipe', 'ameliorer', 'Remparts', 'Bâtiments : PV +20 %', { batimentsPv: 0.2 }),
+    t('attaque', 'talent-demolisseur', 'Démolisseur', 'Dégâts aux bâtiments +40 %', {
+      herosContreBatiments: 0.4,
+    }),
+    t('defense', 'talent-phenix', 'Phénix', 'Réapparition −30 %', { reapparition: 0.3 }),
+    t('equipe', 'talent-remparts', 'Remparts', 'Bâtiments : PV +20 %', { batimentsPv: 0.2 }),
   ],
   [
-    t('attaque', 'etoile', 'Puissance absolue', 'Ultime : recharge −40 %', { ultimeRecharge: 0.4 }),
-    t('defense', 'pv', 'Immortel', 'PV +30 %', { herosPv: 0.3 }),
-    t('equipe', 'caserne', 'Frères d’armes', '+1 garde par avenue', { recruesEnPlus: 1 }),
+    t('attaque', 'talent-puissance', 'Puissance absolue', 'Ultime : recharge −40 %', { ultimeRecharge: 0.4 }),
+    t('defense', 'talent-immortel', 'Immortel', 'PV +30 %', { herosPv: 0.3 }),
+    t('equipe', 'talent-freres', 'Frères d’armes', '+1 garde par avenue', { recruesEnPlus: 1 }),
   ],
 ];
 

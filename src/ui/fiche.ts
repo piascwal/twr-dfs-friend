@@ -86,11 +86,9 @@ export class Fiche {
     return b ? htmlFicheBatiment(etat, b, this.o.siege) : null;
   }
 
-  /** Rien ne se bâtit à distance : la fiche le rappelle quand le héros est loin de sa base. */
+  /** On ne construit pas à distance : la fiche le rappelle quand le héros est loin de sa base. */
   private loin(etat: Etat): boolean {
-    const s = this.sujet;
-    if (!s || s.genre === 'heros' || heroALaBase(etat, this.o.siege)) return false;
-    return s.genre === 'emplacement' || etat.batiments.some((b) => b.id === s.id && b.siege === this.o.siege);
+    return this.sujet?.genre === 'emplacement' && !heroALaBase(etat, this.o.siege);
   }
 
   /** À appeler à chaque image. */
@@ -104,7 +102,7 @@ export class Fiche {
     const loin = this.loin(etat);
     this.element.classList.toggle('loin', loin);
     const rappel = loin
-      ? `<p class="rappel">${icone('qg')}Ramène ton héros à la base pour bâtir et améliorer.</p>`
+      ? `<p class="rappel">${icone('qg')}Ramène ton héros à la base pour construire.</p>`
       : '';
     const html = `<button class="rond fermer" data-fiche="fermer" title="Fermer">${icone('fermer')}</button>${rappel}${contenu}`;
     if (this.element.dataset.h === html) return;

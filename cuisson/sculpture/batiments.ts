@@ -1,285 +1,218 @@
-/* Les bâtiments d'une base, sculptés : pierre sombre, bronze et cristaux de l'équipe. Chacun a une
-   silhouette propre, et trois paliers qui le grandissent (niveaux 1, 2-3 et 4-5). L'os « traîne » porte les
-   étendards, l'os « flotte » ce qui tourne au-dessus. */
-import { BRONZE } from './teintes';
+/* Les bâtiments d'une base, sculptés. Chacun garde son emblème à tous les niveaux (marteau et braises, pièce
+   d'or, boucliers et lames) ; sa matière, sa taille et ses ailes disent son niveau (niveaux.ts). L'os « flotte »
+   porte ce qui tourne au-dessus. */
 import type { V3 } from './formes';
+import { C, coeur, contreforts, etendard, metal, porte, roc, ronde } from './maconnerie';
+import { assise, fleche, pignon, prestige, STYLES, tourelle, type Niveau } from './niveaux';
 import { O } from './os';
 import { Sculpture } from './sculpture';
-import {
-  PIERRE,
-  CLAIR,
-  OMBRE,
-  C,
-  metal,
-  roc,
-  ronde,
-  socle,
-  etendard,
-  contreforts,
-  porte,
-  coeur,
-} from './maconnerie';
 
-export type Palier = 0 | 1 | 2;
 const { PI, cos, sin } = Math;
+const BRAISE = 0xff7a1f;
+const ACIER = 0x59637a;
+const OR = 0xffc23c;
 
-/** Citadelle : le cœur de la base. */
-export function citadelle(p: Palier): Sculpture {
+/** Citadelle, un visage par âge : fort de rondins, donjon de pierre, forteresse, palais de légende. */
+export function citadelle(age: Niveau): Sculpture {
   const s = new Sculpture();
-  const h = 3 + p * 0.75;
-  socle(s, 3.5, 0.6);
-  s.disque(C, [0, 1.5, 0], 2.6, 2.2, 1.1, PIERRE, roc);
-  s.anneau(C, [0, 2.6, 0], 2.2, 0.13, BRONZE, metal);
-  s.disque(C, [0, 2.4 + h / 2, 0], 1.75, 1.15, h / 2, CLAIR, roc);
-  s.anneau(C, [0, 2.2 + h * 0.62, 0], 1.42, 0.09, BRONZE, metal);
-  s.disque(C, [0, 2.45 + h, 0], 1.3, 1.6, 0.24, OMBRE, roc);
-  s.anneau(C, [0, 2.65 + h, 0], 1.55, 0.1, BRONZE, metal);
-  ronde(
-    8,
-    1.5,
-    (x, z, a) =>
-      void s.bloc(C, [x, 2.95 + h, z], [0.24, 0.24, 0.16], 0.05, PIERRE, { ...roc, rot: [0, a, 0] }),
-  );
-  ronde(
-    6,
-    1.36,
-    (x, z, a) =>
-      void s.bloc(C, [x, 2.3 + h * 0.36, z], [0.13, 0.48, 0.2], 0.08, 'equipe', {
-        rot: [0, a, 0],
-        matiere: 'lueur',
-      }),
-    PI / 6,
-  );
-  porte(s, 2.45, 0.62, 1.7, 'equipe');
-  contreforts(s, 4, 2.85, 2.6 + p * 0.55, 0.42, PI / 4);
-  for (const x of [-1.35, 1.35]) etendard(s, x, 2.75, 3.1, 0, 0.36, 1.7);
-  if (p > 0) contreforts(s, 4, 2.6, 3.2 + p * 0.4, 0.26, 0);
-  if (p > 1)
-    ronde(
-      4,
-      2.1,
-      (x, z) => {
-        s.ruban(C, [[x, 3, z], [x * 1.35, 4.6, z * 1.35], [x * 1.1, 6.2, z * 1.1]], 0.3, 0.05, BRONZE, metal); // prettier-ignore
-      },
-      PI / 4,
-    );
-  coeur(s, 3.4 + h, 0.55 + p * 0.1, 0.95 + p * 0.2);
-  return s;
-}
-
-/** Forge : foyer de lave, cheminée et marteau géant. */
-export function forge(p: Palier): Sculpture {
-  const s = new Sculpture();
-  socle(s, 2.3);
-  s.bloc(C, [0, 1.15, -0.2], [1.55, 0.95, 1.25], 0.22, PIERRE, roc);
-  s.bloc(C, [0, 2.05, -0.2], [1.75, 0.2, 1.45], 0.12, OMBRE, roc);
-  s.bloc(C, [0, 2.4, -0.2], [1.2, 0.3, 1.0], 0.16, 'equipe', { matiere: 'laque' });
-  porte(s, 1.0, 0.7, 1.15, 0xff7a1f);
-  const h = 3.1 + p * 0.5;
-  s.disque(C, [-0.95, h / 2 + 0.6, -0.75], 0.6, 0.38, h / 2, CLAIR, roc);
-  s.anneau(C, [-0.95, h + 0.6, -0.75], 0.42, 0.1, BRONZE, metal);
-  s.boule(C, [-0.95, h + 0.68, -0.75], [0.3, 0.18, 0.3], 0xff7a1f, { matiere: 'lueur' });
-  if (p > 0) {
-    s.disque(C, [0.4, 2.1 + p * 0.2, -0.95], 0.46, 0.3, 1.2, CLAIR, roc);
-    s.boule(C, [0.4, 3.35 + p * 0.2, -0.95], [0.24, 0.16, 0.24], 0xff7a1f, { matiere: 'lueur' });
-  }
-  // enclume et marteau
-  s.bloc(C, [1.45, 0.72, 1.15], [0.24, 0.3, 0.2], 0.06, 0x2a2f3d, metal);
-  s.bloc(C, [1.45, 1.08, 1.15], [0.5, 0.13, 0.26], 0.06, 0x59637a, metal);
-  s.membre(C, [0.9, 2.55, 0.15], [1.75, 3.55 + p * 0.3, 0.2], 0.09, 0.1, 0x4a3022, roc);
-  s.bloc(C, [1.82, 3.62 + p * 0.3, 0.2], [0.52, 0.32, 0.34], 0.07, 0x59637a, { ...metal, rot: [0, 0, 0.87] });
-  s.bloc(C, [1.82, 3.62 + p * 0.3, 0.2], [0.12, 0.35, 0.37], 0.03, BRONZE, { ...metal, rot: [0, 0, 0.87] });
-  if (p > 1) contreforts(s, 4, 2.05, 2.1, 0.26, PI / 4);
-  return s;
-}
-
-/** Trésor : une rotonde d'or, ses coffres et ses piles de pièces. */
-export function tresor(p: Palier): Sculpture {
-  const s = new Sculpture();
-  const or = 0xe3ad45;
-  socle(s, 2.3);
-  s.disque(C, [0, 1.05, 0], 1.35, 1.3, 0.8, OMBRE, roc);
-  ronde(
-    8,
-    1.62,
-    (x, z) => {
-      s.membre(C, [x, 0.5, z], [x, 1.95, z], 0.17, 0.14, CLAIR, roc);
-      s.boule(C, [x, 1.95, z], [0.21, 0.1, 0.21], BRONZE, metal);
-    },
-    PI / 8,
-  );
-  s.disque(C, [0, 2.12, 0], 1.9, 1.85, 0.16, PIERRE, roc);
-  s.boule(C, [0, 2.2, 0], [1.55, 1.05 + p * 0.2, 1.55], or, {
-    ...metal,
-    sans: { c: [0, 1.1, 0], r: [2, 1.05, 2], bloc: true },
-  });
-  ronde(
-    8,
-    1.2,
-    (x, z) =>
-      void s.membre(
-        C,
-        [x * 1.28, 2.3, z * 1.28],
-        [x * 0.1, 3.27 + p * 0.2, z * 0.1],
-        0.07,
-        0.06,
-        0x7a4a1c,
-        metal,
-      ),
-  );
-  porte(s, 1.35, 0.5, 1.05, 0xffd24a);
-  const tas: V3[] = [[1.5, 0.55, 1.35], [-1.5, 0.55, 1.35], [1.05, 0.5, 1.75]]; // prettier-ignore
-  for (const [x, y, z] of tas.slice(0, p + 1)) {
-    s.boule(C, [x, y, z], [0.5, 0.36, 0.44], or, metal);
-    for (let i = 0; i < 5; i++)
-      s.disque(
-        C,
-        [x + sin(i * 2.4) * 0.3, y + 0.26 + (i % 2) * 0.08, z + cos(i * 2.4) * 0.26],
-        0.15,
-        0.15,
-        0.035,
-        0xffd76a,
-        { ...metal, rot: [0.4 * i, 0, 0.5] },
-      );
-  }
-  s.disque(O.flotte, [0, 4.05 + p * 0.3, 0], 0.5, 0.5, 0.09, 0xffd24a, { rot: [PI / 2, 0, 0], ...metal });
-  s.cristal(O.flotte, [0, 4.05 + p * 0.3, 0], [0.2, 0.28, 0.16], 'equipe');
-  if (p > 1) ronde(4, 1.95, (x, z, a) => etendard(s, x, z, 2.7, a, 0.24, 1.1), PI / 4);
-  return s;
-}
-
-/** Salle d'armes : halle massive, deux boucliers et des lames croisées. */
-export function halle(p: Palier): Sculpture {
-  const s = new Sculpture();
-  socle(s, 2.3);
-  s.bloc(C, [0, 1.2, -0.1], [1.75, 0.95, 1.3], 0.16, PIERRE, roc);
-  for (const [y, l] of [
-    [2.2, 1.95],
-    [2.6, 1.5],
-    [3.0, 1.0],
-  ] as const)
-    // prettier-ignore
-    s.bloc(C, [0, y, -0.1], [l, 0.24, 1.5 - (2 - l) * 0.35], 0.12, y > 2.8 ? 'equipe' : OMBRE, y > 2.8 ? { matiere: 'laque' } : roc);
-  s.bloc(C, [0, 3.3, -0.1], [0.75, 0.1, 1.15], 0.06, BRONZE, metal);
-  porte(s, 1.18, 0.62, 1.25, 'equipe');
-  for (const x of [-1.32, 1.32]) {
-    s.disque(C, [x, 1.4, 1.26], 0.44, 0.44, 0.09, 'equipe', {
-      rot: [PI / 2, 0, 0],
-      matiere: 'laque',
-      rigide: true,
+  if (age === 1) return fort(s);
+  const n = (age === 4 ? 5 : age + (age === 3 ? 1 : 0)) as Niveau;
+  const t = STYLES[n];
+  const r = [0, 0, 3.2, 3.7, 4.1][age] ?? 3.2;
+  const h = [0, 0, 3.1, 4.5, 5.8][age] ?? 3;
+  assise(s, n, r);
+  s.disque(C, [0, 1.5, 0], r * 0.76, r * 0.66, 1.15, t.mur, roc);
+  s.anneau(C, [0, 2.65, 0], r * 0.66, 0.13, t.bord, t.cercle);
+  s.disque(C, [0, 2.5 + h / 2, 0], r * 0.5, r * 0.36, h / 2, t.clair, roc);
+  s.anneau(C, [0, 2.4 + h * 0.6, 0], r * 0.44, 0.1, t.bord, t.cercle);
+  s.disque(C, [0, 2.6 + h, 0], r * 0.38, r * 0.48, 0.26, t.sombre, roc);
+  s.anneau(C, [0, 2.84 + h, 0], r * 0.47, 0.1, t.bord, t.cercle);
+  const creneau = (x: number, z: number, a: number): void =>
+    void s.bloc(C, [x, 3.1 + h, z], [0.24, 0.26, 0.17], 0.05, t.mur, { ...roc, rot: [0, a, 0] });
+  ronde(8, r * 0.45, creneau);
+  const vitrail = (x: number, z: number, a: number): void =>
+    void s.bloc(C, [x, 2.6 + h * 0.36, z], [0.16, 0.5, 0.2], 0.08, 'equipe', {
+      rot: [0, a, 0],
+      matiere: 'lueur',
     });
-    s.anneau(C, [x, 1.4, 1.3], 0.44, 0.07, BRONZE, { ...metal, rot: [PI / 2, 0, 0] });
-    s.boule(C, [x, 1.4, 1.36], 0.13, BRONZE, metal);
-    s.membre(C, [x * 0.75, 2.75, 1.35], [x * -0.45, 4.35 + p * 0.25, 1.35], 0.11, 0.02, 0xc8d0de, metal);
-    s.membre(C, [x * 1.0, 2.75, 1.35], [x * 0.55, 2.98, 1.35], 0.07, 0.07, BRONZE, metal);
+  ronde(6, r * 0.41, vitrail, PI / 6);
+  porte(s, r * 0.72, 0.62, 1.7, 'equipe');
+  for (const x of [-1.35, 1.35]) etendard(s, x, r * 0.8, 3.1, 0, 0.38, 1.7);
+  if (age === 2) contreforts(s, 4, r * 0.82, 2.6, 0.4, PI / 4);
+  // les tours d'angle : quatre à l'âge 3, huit à l'âge 4
+  if (age > 2) ronde(4, r * 0.84, (x, z) => tourelle(s, n, x, z, 0.62, 3.2 + age * 0.3), PI / 4);
+  if (age > 3) {
+    ronde(4, r * 0.62, (x, z) => tourelle(s, n, x, z, 0.44, 6.2), 0);
+    const griffe = (x: number, z: number): void =>
+      void s.ruban(C, [[x, 5, z], [x * 1.5, 7.4, z * 1.5], [x * 1.15, 9.8, z * 1.15]], 0.3, 0.05, t.bord, metal); // prettier-ignore
+    ronde(4, r * 0.5, griffe, PI / 4);
+    s.anneau(O.flotte, [0, 6.6, 0], r * 0.86, 0.07, t.bord, metal);
+    ronde(8, r * 0.86, (x, z) => void s.cristal(O.flotte, [x, 6.6, z], [0.17, 0.46, 0.17], 'equipe'));
   }
-  if (p > 0) for (const x of [-1.9, 1.9]) etendard(s, x, 1.45, 2.8, 0, 0.3, 1.3);
-  if (p > 1) contreforts(s, 4, 2.1, 2.6, 0.28, PI / 4);
+  coeur(s, 3.55 + h, 0.42 + age * 0.13, 0.75 + age * 0.26);
   return s;
 }
 
-/** Portail des arcanes : un anneau dressé où tourne l'énergie. */
-export function portail(p: Palier): Sculpture {
+/** Premier âge : une palissade, un donjon de bois et un feu d'alarme. */
+function fort(s: Sculpture): Sculpture {
+  const t = STYLES[1];
+  assise(s, 1, 2.9);
+  const pieu = (x: number, z: number, a: number): void => {
+    if (cos(a) > 0.86) return;
+    s.membre(C, [x, 0, z], [x, 1.35 + (sin(a * 9) + 1) * 0.1, z], 0.2, 0.17, t.mur, roc);
+    s.disque(C, [x, 1.62 + (sin(a * 9) + 1) * 0.1, z], 0.17, 0.02, 0.2, t.clair, roc);
+  };
+  ronde(26, 2.75, pieu);
+  s.bloc(C, [0, 1.5, 0], [1.25, 1.5, 1.25], 0.08, t.mur, roc);
+  for (const y of [0.7, 1.7, 2.7]) s.bloc(C, [0, y, 0], [1.32, 0.09, 1.32], 0.04, t.bord, roc);
+  s.bloc(C, [0, 3.15, 0], [1.6, 0.13, 1.6], 0.05, t.sombre, roc);
+  for (const x of [-1.4, 1.4])
+    for (const z of [-1.4, 1.4]) s.membre(C, [x, 3.2, z], [x, 4.5, z], 0.1, 0.09, t.bord, roc);
+  fleche(s, 1, [0, 4.4, 0], 2.25, 1.7);
+  porte(s, 1.2, 0.5, 1.4, 'equipe');
+  for (const x of [-1.7, 1.7]) etendard(s, x, 2.6, 2.9, 0, 0.36, 1.5);
+  s.cristal(O.flotte, [0, 7.05, 0], [0.34, 0.62, 0.34], 'equipe');
+  return s;
+}
+
+function cheminee(s: Sculpture, n: Niveau, x: number, z: number, r: number, h: number): void {
+  const t = STYLES[n];
+  s.disque(C, [x, h / 2 + 0.4, z], r * 1.35, r, h / 2, t.clair, roc);
+  s.anneau(C, [x, h + 0.4, z], r * 1.08, 0.09, t.bord, t.cercle);
+  s.boule(C, [x, h + 0.46, z], [r * 0.78, r * 0.5, r * 0.78], BRAISE, { matiere: 'lueur' });
+}
+
+/** Forge : foyer, cheminées et marteau géant. */
+export function forge(n: Niveau): Sculpture {
   const s = new Sculpture();
-  const r = 1.2 + p * 0.12;
-  socle(s, 1.65);
-  const y = 0.9 + r;
-  s.anneau(C, [0, y, 0], r, 0.24, PIERRE, { ...roc, rot: [PI / 2, 0, 0] });
-  s.anneau(C, [0, y, 0], r * 0.86, 0.075, BRONZE, { ...metal, rot: [PI / 2, 0, 0] });
-  s.disque(C, [0, y, 0], r * 0.82, r * 0.82, 0.05, 'equipe', { rot: [PI / 2, 0, 0], matiere: 'lueur' });
-  ronde(
-    6,
-    r,
-    (x, z, a) => void s.cristal(C, [x, y + z, 0], [0.13, 0.34, 0.2], 'equipe', { rot: [0, 0, -a] }),
-    PI / 6,
-  );
+  const t = STYLES[n];
+  const e = 0.72 + n * 0.085;
+  const h = [0, 0.7, 0.85, 1.05, 1.55, 1.8][n] ?? 1;
+  assise(s, n, 1.95 + n * 0.14);
+  if (n === 1) {
+    // un simple auvent au-dessus du foyer
+    for (const x of [-1.25, 1.25]) for (const z of [-1, 0.9]) s.membre(C, [x, 0, z], [x, 1.8, z], 0.11, 0.1, t.bord, roc); // prettier-ignore
+    s.bloc(C, [-0.35, 0.5, -0.35], [0.62, 0.45, 0.5], 0.12, 0x8d8272, roc);
+    s.boule(C, [-0.35, 0.98, -0.35], [0.45, 0.2, 0.34], BRAISE, { matiere: 'lueur' });
+    pignon(s, 1, 1.75, 1.6, 1.4, 0.75, -0.05);
+  } else {
+    s.bloc(C, [0, 0.3 + h, -0.2], [1.55 * e, h, 1.25 * e], 0.14, t.mur, roc);
+    porte(s, 1.05 * e, 0.62 * e, 1.1, BRAISE);
+    pignon(s, n, 0.25 + h * 2, 1.7 * e, 1.45 * e, 0.62 + n * 0.09, -0.2);
+    cheminee(s, n, -1.0 * e, -0.75, 0.32 + n * 0.02, 2.3 + n * 0.42);
+  }
+  if (n > 2) cheminee(s, n, 0.75, -1.05, 0.3, 2.5 + n * 0.36);
+  if (n > 3) cheminee(s, n, -0.1, -1.4, 0.34, 3.3 + n * 0.42);
+  // l'enclume, puis le marteau, l'emblème : il grossit et finit en or
+  const [x, z] = [1.05 + n * 0.1, 0.95 + n * 0.08];
+  s.bloc(C, [x, 0.62, z], [0.24, 0.32, 0.2], 0.06, 0x2a2f3d, metal);
+  s.bloc(C, [x, 0.98, z], [0.46, 0.13, 0.26], 0.06, ACIER, metal);
+  const g = 0.62 + n * 0.13;
+  const y = 0.9 + h * 1.5;
+  const bout: V3 = [x + 0.55 * g, y + 1.35 * g, z - 0.5];
+  s.membre(C, [x - 0.35 * g, y - 0.2 * g, z - 0.5], bout, 0.09 * g, 0.1 * g, 0x4a3022, roc);
+  s.bloc(C, bout, [0.54 * g, 0.34 * g, 0.36 * g], 0.07, n > 4 ? OR : ACIER, { ...metal, rot: [0, 0, 0.87] });
+  s.bloc(C, bout, [0.13 * g, 0.37 * g, 0.39 * g], 0.03, n > 4 ? 'equipe' : t.bord, {
+    ...metal,
+    rot: [0, 0, 0.87],
+  });
+  prestige(s, n, 2.15 + (n - 4) * 0.15, 0.9 + h * 2);
+  return s;
+}
+
+/** Tas de pièces au pied du trésor. */
+function pieces(s: Sculpture, x: number, z: number, g: number): void {
+  s.boule(C, [x, 0.5, z], [0.5 * g, 0.36 * g, 0.44 * g], 0xe3ad45, metal);
+  for (let i = 0; i < 5; i++) {
+    const c: V3 = [
+      x + sin(i * 2.4) * 0.3 * g,
+      0.5 + (0.26 + (i % 2) * 0.08) * g,
+      z + cos(i * 2.4) * 0.26 * g,
+    ];
+    s.disque(C, c, 0.15 * g, 0.15 * g, 0.035, 0xffd76a, { ...metal, rot: [0.4 * i, 0, 0.5] });
+  }
+}
+
+/** Trésor : du coffre sous un abri à la rotonde d'or, sa pièce géante au-dessus. */
+export function tresor(n: Niveau): Sculpture {
+  const s = new Sculpture();
+  const t = STYLES[n];
+  const r = 0.95 + n * 0.13;
+  const h = [0, 1.3, 1.6, 1.75, 2.2, 2.5][n] ?? 1.7;
+  assise(s, n, 1.9 + n * 0.14);
+  let sommet: number;
+  if (n === 1) {
+    for (const x of [-1, 1]) for (const z of [-0.8, 0.8]) s.membre(C, [x, 0, z], [x, 1.6, z], 0.1, 0.09, t.bord, roc); // prettier-ignore
+    s.bloc(C, [0, 0.45, 0], [0.7, 0.36, 0.46], 0.08, 0x7a4a26, roc);
+    s.bloc(C, [0, 0.62, 0], [0.74, 0.06, 0.5], 0.03, OR, metal);
+    fleche(s, 1, [0, 1.55, 0], 1.75, 0.95);
+    sommet = 2.6;
+  } else {
+    s.disque(C, [0, 0.3 + h / 2, 0], r, r * 0.95, h / 2, n > 2 ? t.sombre : t.mur, roc);
+    if (n > 2) {
+      const colonne = (x: number, z: number): void => {
+        s.membre(C, [x, 0.4, z], [x, 0.25 + h, z], 0.17, 0.14, t.clair, roc);
+        s.boule(C, [x, 0.25 + h, z], [0.21, 0.1, 0.21], t.bord, t.cercle);
+      };
+      ronde(8, r * 1.22, colonne, PI / 8);
+    }
+    s.disque(C, [0, 0.42 + h, 0], r * 1.42, r * 1.38, 0.16, t.mur, roc);
+    if (n === 2) fleche(s, 2, [0, 0.5 + h, 0], r * 1.45, 1.25);
+    else s.boule(C, [0, 0.5 + h, 0], [r * 1.18, r * (0.72 + n * 0.05), r * 1.18], OR, metal);
+    porte(s, r * 0.98, 0.45, 1.0, 0xffd24a);
+    sommet = 0.5 + h + (n === 2 ? 1.25 : r * (0.72 + n * 0.05));
+    if (n > 3) {
+      // lanterneau, et petits dômes tout autour
+      s.disque(C, [0, sommet + 0.2, 0], 0.5, 0.42, 0.34, t.clair, roc);
+      s.boule(C, [0, sommet + 0.5, 0], [0.5, 0.42, 0.5], OR, metal);
+      sommet += 0.9;
+    }
+    if (n > 4)
+      ronde(4, r * 1.32, (x, z) => void s.boule(C, [x, 0.75 + h, z], [0.44, 0.5, 0.44], OR, metal), PI / 4);
+  }
+  const tas: V3[] = [[1.5, 0, 1.35], [-1.5, 0, 1.35], [1.0, 0, 1.95], [-0.95, 0, 1.95]]; // prettier-ignore
+  for (const [x, , z] of tas.slice(0, n - 1)) pieces(s, x, z, 0.7 + n * 0.1);
+  const g = 0.34 + n * 0.075;
+  s.disque(O.flotte, [0, sommet + 0.3 + g, 0], g, g, 0.09, 0xffd24a, { rot: [PI / 2, 0, 0], ...metal });
+  s.cristal(O.flotte, [0, sommet + 0.3 + g, 0], [g * 0.4, g * 0.56, 0.16], 'equipe');
+  prestige(s, n, 2.3 + (n - 4) * 0.15, 0.6 + h);
+  return s;
+}
+
+/** Bouclier d'équipe et lames croisées : l'emblème de la salle d'armes. */
+function armes(s: Sculpture, n: Niveau, y: number, z: number, g: number): void {
+  const t = STYLES[n];
+  s.disque(C, [0, y, z], 0.5 * g, 0.5 * g, 0.1, 'equipe', { rot: [PI / 2, 0, 0], matiere: 'laque', rigide: true }); // prettier-ignore
+  s.anneau(C, [0, y, z + 0.05], 0.5 * g, 0.075, t.bord, { ...t.cercle, rot: [PI / 2, 0, 0] });
+  s.boule(C, [0, y, z + 0.12], 0.14 * g, t.bord, t.cercle);
   for (const x of [-1, 1]) {
-    s.membre(C, [x * 1.35, 0.4, 0], [x * 1.1, 1.7, 0], 0.32, 0.2, CLAIR, roc);
-    if (p > 0) s.ruban(C, [[x * 1.3, 1.4, 0], [x * 1.75, 2.4, 0], [x * 1.45, 3.4 + p * 0.2, 0]], 0.17, 0.03, BRONZE, metal); // prettier-ignore
+    s.membre(C, [x * 0.75 * g, y - 0.75 * g, z - 0.08], [x * -0.8 * g, y + 1.05 * g, z - 0.08], 0.1 * g, 0.03, 0xd5dce8, metal); // prettier-ignore
+    s.membre(C, [x * 0.82 * g, y - 0.36 * g, z - 0.08], [x * 0.36 * g, y - 0.6 * g, z - 0.08], 0.06, 0.06, t.bord, t.cercle); // prettier-ignore
   }
-  s.cristal(O.flotte, [0, y + r + 0.75, 0], [0.22, 0.42, 0.22], 'equipe');
-  return s;
 }
 
-/** Observatoire : une sphère armillaire au-dessus d'un dôme d'étoiles. */
-export function observatoire(p: Palier): Sculpture {
+/** Salle d'armes : de la tente de campagne au château à quatre tours. */
+export function halle(n: Niveau): Sculpture {
   const s = new Sculpture();
-  socle(s, 2.3);
-  s.disque(C, [0, 1.3, 0], 1.6, 1.35, 1.05, PIERRE, roc);
-  ronde(
-    6,
-    1.5,
-    (x, z, a) =>
-      void s.bloc(C, [x, 1.35, z], [0.17, 0.5, 0.16], 0.12, 'equipe', { rot: [0, a, 0], matiere: 'lueur' }),
-    PI / 6,
-  );
-  s.anneau(C, [0, 2.32, 0], 1.4, 0.13, BRONZE, metal);
-  s.boule(C, [0, 2.3, 0], [1.3, 1.0, 1.3], 0x34406e, { matiere: 'laque', rigide: true });
-  porte(s, 1.45, 0.42, 1.0, 'equipe');
-  const y = 4.15 + p * 0.25;
-  const r = 0.85 + p * 0.14;
-  s.membre(C, [0, 3.1, 0], [0, y - r - 0.1, 0], 0.2, 0.1, BRONZE, metal);
-  s.anneau(O.flotte, [0, y, 0], r, 0.065, BRONZE, { ...metal, rot: [0.4, 0, 0.2] });
-  s.anneau(O.flotte, [0, y, 0], r * 0.82, 0.055, BRONZE, { ...metal, rot: [1.5, 0, 0.5] });
-  if (p > 0) s.anneau(O.flotte, [0, y, 0], r * 1.2, 0.06, BRONZE, { ...metal, rot: [0.9, 0, 1.2] });
-  s.boule(O.flotte, [0, y, 0], 0.36, 'equipe', { matiere: 'lueur' });
-  s.boule(O.flotte, [r, y + 0.1, 0.2], 0.14, 0xffd24a, { matiere: 'lueur' });
-  if (p > 1) contreforts(s, 4, 1.95, 2.3, 0.26, PI / 4);
-  return s;
-}
-
-/** Tour de défense : fût cerclé, couronne de griffes et cristal qui tire. `grande` : tour d'avenue. */
-export function tour(p: Palier, grande: boolean): Sculpture {
-  const s = new Sculpture();
-  const h = grande ? 4.3 : 2.7 + p * 0.45;
-  const e = grande ? 1.15 : 0.85;
-  socle(s, 1.5, 0.45);
-  contreforts(s, 4, e * 1.15, grande ? 1.7 : 1.2, e * 0.26, PI / 4);
-  s.disque(C, [0, 0.4 + h / 2, 0], e, e * 0.62, h / 2, PIERRE, roc);
-  s.anneau(C, [0, 0.4 + h * 0.4, 0], e * 0.86, 0.09, BRONZE, metal);
-  ronde(
-    4,
-    e * 0.76,
-    (x, z, a) =>
-      void s.bloc(C, [x, 0.4 + h * 0.66, z], [0.11, h * 0.14, 0.16], 0.08, 'equipe', {
-        rot: [0, a, 0],
-        matiere: 'lueur',
-      }),
-  );
-  s.disque(C, [0, 0.55 + h, 0], e * 0.7, e * 1.12, 0.26, OMBRE, roc);
-  s.anneau(C, [0, 0.8 + h, 0], e * 1.08, 0.1, BRONZE, metal);
-  coeur(s, 1.05 + h, grande ? 0.44 : 0.32 + p * 0.05, grande ? 0.78 : 0.55 + p * 0.1);
-  if (grande || p > 1)
-    ronde(
-      4,
-      e * 0.98,
-      (x, z, a) => void s.bloc(C, [x, h * 0.78, z], [0.26, 0.62, 0.04], 0.03, 'equipe', { rot: [0, a, 0] }),
-      PI / 4,
-    );
-  return s;
-}
-
-/** Piédestal de la statue du héros. */
-export function piedestal(p: Palier): Sculpture {
-  const s = new Sculpture();
-  socle(s, 2.2);
-  s.disque(C, [0, 0.95, 0], 1.45, 1.25, 0.55, CLAIR, roc);
-  s.anneau(C, [0, 1.5, 0], 1.22, 0.1, BRONZE, metal);
-  s.disque(C, [0, 1.62, 0], 1.12, 1.05, 0.14, OMBRE, roc);
-  ronde(
-    4,
-    1.36,
-    (x, z, a) =>
-      void s.bloc(C, [x, 0.98, z], [0.34, 0.3, 0.08], 0.05, 'equipe', { rot: [0, a, 0], matiere: 'lueur' }),
-  );
-  ronde(
-    4,
-    1.85,
-    (x, z) => {
-      s.disque(C, [x, 0.75, z], 0.22, 0.32, 0.3, OMBRE, roc);
-      s.cristal(C, [x, 1.3 + p * 0.12, z], [0.18, 0.42 + p * 0.12, 0.18], 'equipe');
-    },
-    PI / 4,
-  );
+  const t = STYLES[n];
+  const e = 0.72 + n * 0.085;
+  const h = [0, 0.4, 0.8, 1, 1.25, 1.5][n] ?? 1;
+  assise(s, n, 1.95 + n * 0.14);
+  if (n === 1) {
+    for (const c of [-1, 1])
+      s.bloc(C, [c * 0.62, 0.95, -0.1], [1.13, 0.06, 1.35], 0.04, 'equipe', { rot: [0, 0, c * -0.98] });
+    s.membre(C, [0, 1.92, -1.55], [0, 1.92, 1.35], 0.08, 0.08, t.bord, roc);
+    armes(s, 1, 0.85, 1.55, 0.72);
+    return s;
+  }
+  s.bloc(C, [0, 0.3 + h, -0.1], [1.7 * e, h, 1.25 * e], 0.12, t.mur, roc);
+  if (n > 2) s.bloc(C, [0, 0.32 + h * 2, -0.1], [1.85 * e, 0.16, 1.4 * e], 0.06, t.sombre, roc);
+  pignon(s, n, 0.38 + h * 2, 1.75 * e, 1.5 * e, 0.7 + n * 0.1, -0.1);
+  porte(s, 1.15 * e, 0.58, 1.0 + n * 0.06, 'equipe');
+  armes(s, n, 1.0 + h * 2, 1.62 * e, 0.62 + n * 0.09);
+  if (n === 3) for (const x of [-1.85, 1.85]) etendard(s, x, 1.4, 2.8, 0, 0.3, 1.3);
+  if (n > 3) for (const x of [-1, 1]) tourelle(s, n, x * 1.85, 0.95, 0.46, 2.6 + n * 0.2);
+  if (n > 4) for (const x of [-1, 1]) tourelle(s, n, x * 1.85, -1.25, 0.46, 4.4);
+  if (n > 4) prestige(s, n, 2.45, 0.8 + h * 2 + 1);
   return s;
 }

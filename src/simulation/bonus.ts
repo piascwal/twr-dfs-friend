@@ -1,9 +1,10 @@
-/* Bonus en vigueur pour un joueur et son héros : recherches choisies, monument, camps, boss et mascottes battus,
+/* Bonus en vigueur pour un joueur et son héros : recherches choisies, bâtiments, camps, boss et mascottes battus,
    talents et objets du héros. Recalculés à la demande (peu d'entrées, rien à garder en mémoire). */
+import { AVANTAGES } from '../donnees/avantages';
 import { bonusMonument } from '../donnees/batiments';
 import { BONUS_NUL, OBJETS, RECHERCHES, TALENTS, cumule, type Bonus } from '../donnees/progression';
 import { MASCOTTES, NEUTRES } from '../donnees/reglages';
-import type { Etat, Heros, Joueur, Siege } from './types';
+import type { Etat, Heros, Joueur, Siege, TypeBatiment } from './types';
 
 /** Bonus du quartier : recherches, monuments, camp neutre et boss. */
 export function bonusJoueur(etat: Etat, j: Joueur | undefined): Bonus {
@@ -30,10 +31,22 @@ export function bonusJoueur(etat: Etat, j: Joueur | undefined): Bonus {
   return cumule(liste);
 }
 
-/** Bonus du héros : ceux du quartier, plus ses talents et ses objets. */
+/** Le plus haut niveau de chaque sorte de bâtiment debout chez ce joueur. */
+export function meilleursNiveaux(etat: Etat, siege: Siege): Map<TypeBatiment, number> {
+  const niveaux = new Map<TypeBatiment, number>();
+  for (const b of etat.batiments)
+    if (b.siege === siege) niveaux.set(b.type, Math.max(b.niveau, niveaux.get(b.type) ?? 0));
+  return niveaux;
+}
+
+/** Bonus du héros : ceux du quartier, ce que lui apportent ses bâtiments, ses talents et ses objets. */
 export function bonusHeros(etat: Etat, h: Heros): Bonus {
   const j = etat.joueurs.find((x) => x.siege === h.siege);
   const liste: Partial<Bonus>[] = [bonusJoueur(etat, j)];
+  for (const [type, niveau] of meilleursNiveaux(etat, h.siege)) {
+    const a = AVANTAGES[type];
+    if (a) liste.push({ [a.cle]: a.parNiveau * niveau });
+  }
   h.talents.forEach((choix, i) => {
     const b = TALENTS[i]?.[choix]?.bonus;
     if (b) liste.push(b);
