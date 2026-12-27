@@ -76,6 +76,10 @@
   color: #ff8a7a;
 }
 
+.fiche .avantage {
+  color: var(--or-clair);
+}
+
 .rappel .ico {
   margin-right: 0.5em;
 }
@@ -88,7 +92,7 @@
   border-left: 3px solid var(--or);
 }
 
-.fiche.loin :is([data-construit], [data-action], [data-recherche]) {
+.fiche.loin [data-construit] {
   filter: grayscale(0.8) brightness(0.6);
   pointer-events: none;
 }

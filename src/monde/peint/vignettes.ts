@@ -73,9 +73,14 @@ export class Vignettes {
     this.meshs.forEach((m, i) => (m.visible = i < this.n));
   }
 
+  /** Fait venir une image dont on aura bientôt besoin. */
+  prevois(id: string): void {
+    if (!this.images.has(id)) void this.charge(id);
+  }
+
   /** Pose un objet ; une image pas encore arrivée est demandée et `sinon` la remplace en attendant. */
   montre(id: string, pos: Vec, sol: number, a: Allure, sinon?: string): void {
-    if (!this.images.has(id)) void this.charge(id);
+    this.prevois(id);
     const v = this.images.get(id) ?? (sinon ? this.images.get(sinon) : null);
     if (!v) return;
     const mesh = this.suivant();

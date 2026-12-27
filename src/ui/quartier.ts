@@ -1,6 +1,8 @@
 /* Gestion du quartier, dans les fiches : construire sur l'emplacement touché, améliorer le bâtiment
    touché (effet « avant → après »). Recherches et âges : quartier-onglets.ts (laboratoire, QG). */
+import { texteAvantage } from '../donnees/avantages';
 import { BATIMENTS, CONSTRUCTIBLES, coutAmelioration, effet, niveauMaxPourAge } from '../donnees/batiments';
+import { meilleursNiveaux } from '../simulation/bonus';
 import { coutReel } from '../simulation/economie';
 import { joueurDe } from '../simulation/etat';
 import type { Batiment, Commande, Etat, Joueur, Siege, TypeBatiment } from '../simulation/types';
@@ -16,8 +18,18 @@ function choixConstruction(etat: Etat, j: Joueur, type: TypeBatiment, emplacemen
     ? `<span class="verrou">${icone('verrou')}Âge ${def.age}</span>`
     : coutHtml(cout, j.stock);
   return `<button class="choix-batiment${pret ? '' : ' grise'}" ${bloque ? 'disabled' : ''} data-construit="${type}" data-ou="${emplacement}">
-      ${icone(type)}<span class="nom"><b>${def.nom}</b><small>${effet(type, 1)}</small></span><span class="prix">${pied}</span>
+      ${icone(type)}<span class="nom"><b>${def.nom}</b><small>${effet(type, 1)}</small><small class="avantage">Héros : ${texteAvantage(type, 1)}</small></span><span class="prix">${pied}</span>
     </button>`;
+}
+
+/** Ce que le héros gagne à ce niveau et au suivant ; un double moins haut ne lui apporte rien. */
+function avantageHeros(etat: Etat, b: Batiment): string {
+  const texte = texteAvantage(b.type, b.niveau);
+  if (!texte) return '';
+  const meilleur = meilleursNiveaux(etat, b.siege).get(b.type) ?? 0;
+  if (b.niveau < meilleur)
+    return `<small class="avantage">Ton héros profite déjà de ton bâtiment de niveau ${meilleur}.</small>`;
+  return `<div class="effet avantage">Héros : ${texte} <span class="fleche">${icone('ameliorer')}</span> <b>${texteAvantage(b.type, b.niveau + 1)}</b></div>`;
 }
 
 /** Améliorer ce bâtiment : effet « avant → après » et prix, ou pourquoi il ne peut plus monter. */
@@ -29,6 +41,7 @@ export function htmlAmelioration(etat: Etat, j: Joueur, b: Batiment): string {
   }
   const cout = coutReel(etat, j.siege, coutAmelioration(b.type, b.niveau));
   return `<div class="effet">${effet(b.type, b.niveau)} <span class="fleche">${icone('ameliorer')}</span> <b>${effet(b.type, b.niveau + 1)}</b></div>
+    ${avantageHeros(etat, b)}
     <button class="btn principal${assez(cout, j.stock) ? '' : ' grise'}" data-action="ameliore" data-ou="${b.emplacement}">
       ${icone('ameliorer')}<span>Niveau ${b.niveau + 1}</span><span class="prix">${coutHtml(cout, j.stock)}</span>
     </button>`;

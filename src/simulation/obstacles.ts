@@ -5,6 +5,7 @@ import { cabaneCamp, distance, RAYON_CABANE } from './carte';
 import { rayonBatiment } from './combat';
 import { RAYON_SCENE, SCENES_MASCOTTE } from './lieux';
 import type { Etat, Vec } from './types';
+import { maisonsDe, RAYON_MAISON } from './village';
 
 export interface Obstacle {
   pos: Vec;
@@ -18,6 +19,7 @@ const EMPRISE = 0.8;
 export function obstacles(etat: Etat): Obstacle[] {
   return [
     ...etat.batiments.map((b) => ({ pos: b.pos, rayon: rayonBatiment(b.type) * EMPRISE })),
+    ...etat.joueurs.flatMap((j) => maisonsDe(j).map((pos) => ({ pos, rayon: RAYON_MAISON }))),
     ...SCENES_MASCOTTE.map((pos) => ({ pos, rayon: RAYON_SCENE })),
     ...etat.camps.map((c) => ({ pos: cabaneCamp(c.pos), rayon: RAYON_CABANE })),
   ];

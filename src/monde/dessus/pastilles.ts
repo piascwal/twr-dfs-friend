@@ -1,14 +1,15 @@
-/* Pastilles au-dessus du monde : « + » des emplacements libres quand le héros est à sa base, comptes à
+/* Pastilles au-dessus du monde : chevron des bâtiments qu'on peut améliorer, « + » des emplacements libres quand le héros est à sa base, comptes à
    rebours (gravats, camps vidés, mascotte, boss) et flèche sur la cible désignée. */
 import { MASCOTTES, NEUTRES, RUINES } from '../../donnees/reglages';
 import { cabaneCamp, CENTRE, LIEUX_BOSS, positionsEmplacements } from '../../simulation/carte';
-import { heroALaBase } from '../../simulation/economie';
+import { ameliorable, heroALaBase } from '../../simulation/economie';
 import { batimentSur, joueurDe } from '../../simulation/etat';
 import { sceneDe } from '../../simulation/lieux';
 import type { Etat, Siege, Vec } from '../../simulation/types';
 import { cibleDe } from '../personnages/troupe';
 import type { Monde } from '../monde';
 import { hauteurSol } from '../relief';
+import { toitDe } from '../vignettes';
 
 type C = CanvasRenderingContext2D;
 /** Rayon d'une pastille « + » en pixels (sert aussi à la viser). */
@@ -44,6 +45,10 @@ export class Pastilles {
       if (reste > 0) this.rebours(c, p, 1.5, reste, RUINES.deblaiement);
       else if (ici) this.plus(c, this.ecran(p, 0.9), temps + i);
     });
+    if (j?.vivant)
+      for (const b of etat.batiments)
+        if (this.monde.camera.visible(b.pos, 1) && ameliorable(etat, j, b))
+          this.monte(c, this.ecran(b.pos, toitDe(b.type, b.niveau) + 1.3), temps + b.id);
     this.minuteurs(c, etat);
     this.fleche(c, etat, temps);
   }
@@ -62,6 +67,25 @@ export class Pastilles {
     c.fillStyle = '#ffe9b0';
     c.fillRect(e.x - 7, y - 1.5, 14, 3);
     c.fillRect(e.x - 1.5, y - 7, 3, 14);
+  }
+
+  /** Chevron vert au-dessus d'un bâtiment qu'on a les moyens d'améliorer. */
+  private monte(c: C, e: Vec, temps: number): void {
+    const y = e.y + Math.sin(temps * 2.4) * 2;
+    c.beginPath();
+    c.moveTo(e.x, y - 9);
+    c.lineTo(e.x + 10, y + 1);
+    c.lineTo(e.x + 4, y + 1);
+    c.lineTo(e.x + 4, y + 8);
+    c.lineTo(e.x - 4, y + 8);
+    c.lineTo(e.x - 4, y + 1);
+    c.lineTo(e.x - 10, y + 1);
+    c.closePath();
+    c.lineWidth = 4;
+    c.strokeStyle = 'rgba(10,14,23,0.9)';
+    c.stroke();
+    c.fillStyle = '#7df09a';
+    c.fill();
   }
 
   private rebours(c: C, p: Vec, z: number, reste: number, total: number): void {

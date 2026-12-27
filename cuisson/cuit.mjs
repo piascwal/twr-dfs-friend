@@ -1,5 +1,5 @@
 /* Peint la carte et les bâtiments, et range les images dans la banque :
-     npm run cuisson -- [--vers ../sprite-bank/cartes/twr-dfs-friend] [--vues 0,1,2,3] [--vignettes citadelle-0,…]
+     npm run cuisson -- [--vers ../sprite-bank/cartes/twr-dfs-friend] [--vues 0,1,2,3] [--vignettes citadelle-n1,…]
                        [--accueil]
    À refaire quand le terrain, le décor ou une sculpture change. Une vue prend environ sept minutes sans carte
    graphique ; plusieurs vues peuvent se peindre séparément. Demande Playwright et Chromium (non installés

@@ -5,7 +5,7 @@ import type { Batiment, Etat, Heros, Siege, Unite, Vec } from '../../simulation/
 import type { Monde } from '../monde';
 import { sommet, TAILLE_HEROS, tailleUnite } from '../personnages/gabarits';
 import { hauteurMarche, hauteurSol } from '../relief';
-import { ALLURES } from '../vignettes';
+import { toitDe } from '../vignettes';
 
 type C = CanvasRenderingContext2D;
 const NEUTRE = '#d9a24a';
@@ -68,7 +68,7 @@ export class Barres {
   private batiment(c: C, b: Batiment, dt: number): void {
     if (b.pv >= b.pvMax && b.type !== 'qg' && b.type !== 'tour') return;
     if (!this.monde.camera.visible(b.pos, 5)) return;
-    const e = this.ecran(b.pos, ALLURES[b.type].haut, hauteurSol(b.pos.x, b.pos.y));
+    const e = this.ecran(b.pos, toitDe(b.type, b.niveau), hauteurSol(b.pos.x, b.pos.y));
     const l = Math.max(46, this.monde.camera.echelle * (b.type === 'qg' ? 4.2 : 2.6));
     this.jauge(c, e.x - l / 2, e.y, l, b.type === 'qg' ? 8 : 6, b.id, b.pv / b.pvMax, COULEURS[b.siege], dt);
   }

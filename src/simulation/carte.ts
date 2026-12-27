@@ -53,11 +53,14 @@ const EMPLACEMENTS_LOCAUX: readonly Vec[] = [
 ];
 export const NB_EMPLACEMENTS = EMPLACEMENTS_LOCAUX.length;
 
-export function positionsEmplacements(siege: Siege): Vec[] {
+/** Des points du repère d'un coin, posés sur la carte autour du QG de ce siège. */
+export function autourDuQg(siege: Siege, locaux: readonly Vec[]): Vec[] {
   const c = POSITIONS_QG[siege];
   const s = VERS_INTERIEUR[siege];
-  return EMPLACEMENTS_LOCAUX.map((l) => ({ x: c.x + l.x * s.x, y: c.y + l.y * s.y }));
+  return locaux.map((l) => ({ x: c.x + l.x * s.x, y: c.y + l.y * s.y }));
 }
+
+export const positionsEmplacements = (siege: Siege): Vec[] => autourDuQg(siege, EMPLACEMENTS_LOCAUX);
 
 /** Premier point visé par une avenue : le QG voisin (bords) ou le centre. */
 function premierBut(siege: Siege, route: number): Vec {
