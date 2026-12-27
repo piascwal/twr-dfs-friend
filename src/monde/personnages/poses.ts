@@ -14,7 +14,8 @@ const UNE_FOIS: Record<string, number> = {
 /** Part de la chute, à la fin, pendant laquelle le héros à terre s'efface. */
 const FONDU_KO = 0.3;
 
-const enAction = (pose: string | null): boolean => !!pose && !(pose in UNE_FOIS);
+/** Il frappe ou lance une capacité. */
+export const enAction = (pose: string | null): boolean => !!pose && !(pose in UNE_FOIS);
 
 export interface Image {
   anim: Animation;

@@ -47,6 +47,9 @@ La priorité est la **fluidité sur téléphone** : le jeu n'affiche que des ima
 - **Bâtiments** (`monde/peint/vignettes.ts`) : une image par palier, dont les étoffes prennent la couleur de l'équipe.
 - **Personnages en 2D** (`monde/personnages/`) : les planches isométriques des héros et de leurs troupes, dressées face à nous ; les
   créatures sont sculptées, animées et photographiées par la cuisson (`cuisson/bestiaire.ts`) ; derrière un obstacle, on devine leur silhouette.
+- **Héros en relief, à l'essai sur MAT** (`allure.ts`, liste `EN_RELIEF`) : sur les mêmes images, il pivote comme une feuille de
+  papier, rebondit, s'étire en frappant et blanchit sous un coup ; sa silhouette s'étend au sol à l'opposé du soleil, et les
+  lueurs proches (`lueurs.ts`) l'éclairent. Tout se fait à l'affichage de l'image : ni géométrie, ni ombre à calculer.
 - **Effets** (`monde/effets/`) : marques au sol, particules, faisceaux et volumes ; chaque héros a sa recette (`recettes.ts`)
   pour l'attaque de base, les deux capacités et l'ultime.
 - **Finesse adaptée** (`monde/moteur.ts`) : la définition baisse toute seule si l'appareil passe sous 45 images par seconde.
