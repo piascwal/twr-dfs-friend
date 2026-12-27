@@ -63,7 +63,7 @@ export async function bitmap(chemin: string, detouree: boolean): Promise<ImageBi
   }
 }
 
-export async function texture(chemin: string, detouree = false): Promise<Texture | null> {
+export async function texture(chemin: string, detouree = false, reduite = false): Promise<Texture | null> {
   const b = await bitmap(chemin, detouree);
-  return b && textureDe(b);
+  return b && textureDe(b, reduite);
 }

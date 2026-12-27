@@ -27,6 +27,8 @@ import { ELANS, OBJETS, palierDe } from './vignettes';
 
 /** Perte de PV du héros du joueur (part de ses PV) qui fait trembler la vue. */
 const GROS_COUP = 0.08;
+/** Le héros est « entré » dans la vue quand il a passé son bord de cette distance (mètres). */
+const ENTREE = 3;
 /** Hauteur du dessus d'un piédestal, et taille de la statue selon son palier. */
 const PIEDESTAL = 1.7;
 const STATUE = [2.4, 2.9, 3.4] as const;
@@ -48,6 +50,8 @@ export class Monde {
   readonly reperes: Reperes;
   /** Où regarde la caméra quand elle ne suit pas le héros. */
   vueLibre: Vec | null = null;
+  /** Un ordre est parti d'une vue libre : la caméra reprend le héros dès qu'il y entre. */
+  attendHeros = false;
   /** Endroit montré malgré la brume (la citadelle qui tombe). */
   devoile: Vec | null = null;
   temps = 0;
@@ -124,9 +128,29 @@ export class Monde {
   }
 
   private suitHeros(moi: Heros | undefined, dt: number): void {
-    const but = this.vueLibre ?? (moi && (this.troupe.posDe(moi.id) ?? moi.pos));
+    const lui = moi && (this.troupe.posDe(moi.id) ?? moi.pos);
+    if (this.attendHeros && lui && this.camera.visible(lui, -ENTREE)) this.regarde(null);
+    const but = this.vueLibre ?? lui;
     if (but) this.camera.suit(but, this.place ? dt : 0);
     this.place = true;
+  }
+
+  /** Regarde là (null : suit le héros). */
+  regarde(p: Vec | null): void {
+    this.vueLibre = p;
+    this.attendHeros = false;
+  }
+
+  /** Glisse la vue avec le doigt ou la souris (pixels). */
+  glisse(dx: number, dy: number): void {
+    this.camera.glisse(dx, dy);
+    this.regarde({ ...this.camera.centre });
+  }
+
+  /** Rapproche ou éloigne la vue ; en vue libre, le point `ancre` de l'écran reste sous les doigts. */
+  zoome(facteur: number, ancre: Vec): void {
+    this.camera.zoome(facteur, this.vueLibre && ancre);
+    if (this.vueLibre) this.vueLibre = { ...this.camera.centre };
   }
 
   private statues(etat: Etat): void {

@@ -30,6 +30,11 @@ export interface OptionsHud {
   depuisMinicarte: (u: number, v: number) => Vec;
   /** La caméra regarde là (null : elle suit le héros). */
   regarde: (p: Vec | null) => void;
+  /** Déplace la vue (pixels), la rapproche ou l'éloigne autour d'un point de l'écran. */
+  glisse: (dx: number, dy: number) => void;
+  zoome: (facteur: number, ancre: Vec) => void;
+  /** Un ordre est donné : une vue libre reste en place jusqu'à ce que le héros y arrive. */
+  attendHeros: () => void;
   vueLibre: () => boolean;
   surChoix: (sujet: Sujet | null) => void;
   portrait: (perso: string) => string | null;
@@ -68,6 +73,8 @@ export class Hud {
     this.ordres = new Ordres({
       vise: o.vise,
       sol: o.sol,
+      glisse: o.glisse,
+      zoome: o.zoome,
       va: (p, nouveau) => this.va(p, nouveau),
       attaque: (id, pos) => this.attaque(id, pos),
       choisit: (c) => (c ? this.fiche.bascule(c) : this.fiche.ferme()),
@@ -108,13 +115,13 @@ export class Hud {
   }
 
   private va(p: Vec, nouveau: boolean): void {
-    this.o.regarde(null);
+    this.o.attendHeros();
     this.o.envoie({ type: 'va', siege: this.o.siege, x: p.x, y: p.y });
     if (nouveau) this.o.marque(p, false);
   }
 
   private attaque(id: number, pos: Vec): void {
-    this.o.regarde(null);
+    this.o.attendHeros();
     this.o.envoie({ type: 'cible', siege: this.o.siege, id });
     this.o.marque(pos, true);
   }

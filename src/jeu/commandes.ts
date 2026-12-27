@@ -14,6 +14,7 @@ export type Action =
   | 'citadelle'
   | 'heros'
   | 'vue'
+  | 'zoom'
   | 'recentre'
   | 'pause';
 
@@ -43,7 +44,7 @@ export const COMMANDES: readonly DescriptionCommande[] = [
     libelle: 'Guider le héros en continu',
     touches: [],
     clavier: 'Garder le bouton enfoncé et glisser',
-    tactile: 'Garder le doigt posé et glisser',
+    tactile: 'Toucher un autre endroit',
   },
   {
     action: 'cible',
@@ -117,15 +118,22 @@ export const COMMANDES: readonly DescriptionCommande[] = [
     action: 'vue',
     libelle: 'Regarder ailleurs',
     touches: [],
-    clavier: 'Clic sur la minicarte (clic droit : y aller)',
-    tactile: 'Toucher la minicarte',
+    clavier: 'Clic sur la minicarte (clic droit : y aller), ou glisser avec le bouton du milieu',
+    tactile: 'Glisser le doigt sur la carte, ou toucher la minicarte',
+  },
+  {
+    action: 'zoom',
+    libelle: 'Voir de plus loin ou de plus près',
+    touches: [],
+    clavier: 'Molette',
+    tactile: 'Pincer avec deux doigts',
   },
   {
     action: 'recentre',
     libelle: 'Revenir sur le héros',
     touches: ['Space'],
     clavier: 'Espace',
-    tactile: "Donner un ordre au héros, ou bouton de l'œil",
+    tactile: "Bouton de l'œil",
   },
   {
     action: 'pause',

@@ -1,5 +1,6 @@
 /* Le HUD : le héros au centre du bas, le reste discret autour. Rien ne gêne les clics sur le monde. */
 .hud {
+  --carte: max(130px, calc(var(--u) * 19));
   position: absolute;
   inset: 0;
   pointer-events: none;
@@ -170,7 +171,7 @@
   position: absolute;
   top: calc(var(--marge) * 0.4);
   right: calc(var(--bord-d) * 0.5);
-  width: max(130px, calc(var(--u) * 19));
+  width: var(--carte);
   aspect-ratio: 1;
   pointer-events: none !important;
   filter: drop-shadow(0 0 1px var(--or)) drop-shadow(0 0 1px var(--or))
@@ -189,7 +190,7 @@
 .action.oeil {
   position: absolute;
   top: var(--marge);
-  right: calc(var(--bord-d) + max(130px, calc(var(--u) * 19)));
+  right: calc(var(--bord-d) + var(--carte));
 }
 
 .action.oeil {
@@ -266,5 +267,37 @@
 @keyframes pouls {
   to {
     filter: brightness(1.6);
+  }
+}
+
+/* Tactile : le strict nécessaire, pour laisser la carte respirer. */
+@media (pointer: coarse) {
+  .hud {
+    --carte: max(108px, calc(var(--u) * 15));
+  }
+
+  .ressource {
+    padding: 0.15em 0.55em;
+  }
+
+  .ressource b {
+    min-width: 1.7em;
+    font-size: 1.1em;
+  }
+
+  .ressource small {
+    display: none;
+  }
+
+  .equipes .equipe {
+    width: 32px;
+  }
+
+  .horloge {
+    padding: 0.1em 0.6em 0.2em;
+  }
+
+  .horloge > b {
+    font-size: 1.25em;
   }
 }

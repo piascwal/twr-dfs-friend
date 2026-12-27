@@ -11,6 +11,8 @@ ou en multijoueur sur le même Wi-Fi grâce à [lan-kit](https://github.com/pias
 
 - **Déplacement au clic** : cliquer ou toucher le sol y envoie le héros, qui contourne les obstacles
   (`simulation/chemins.ts`, `marche.ts`) ; toucher un ennemi l'attaque. Pas de joystick.
+- **Vue libre** : glisser le doigt déplace la carte, pincer zoome (molette et bouton du milieu à la souris). Après un ordre
+  donné au loin, la vue reste en place et reprend le héros quand il y arrive.
 - **Construire à la base** : on ne bâtit, n'améliore, ne recherche et n'entraîne que si le héros est près de sa
   citadelle (`BASE.rayon`). Le bouton Base (B) l'y ramène à pied ; diriger le héros annule le retour.
 - **Montée en puissance** : le HUD est centré sur le héros (portrait et XP, vie, statistiques, objets, douze niveaux

@@ -1,15 +1,21 @@
-/* Les ordres donnés au pointeur sur le monde : cliquer pour marcher, garder appuyé pour guider, cliquer un
-   ennemi pour l'attaquer, un emplacement ou un bâtiment à soi pour ouvrir sa fiche. */
+/* Les gestes sur le monde : toucher pour marcher, attaquer un ennemi ou ouvrir la fiche d'un bâtiment ; glisser
+   le doigt pour déplacer la carte, pincer pour zoomer. À la souris, garder appuyé guide le héros, la molette zoome
+   et le bouton du milieu déplace la carte. */
 import type { Vec } from '../simulation/types';
 import type { Cible } from './visee';
 
 /** Secondes entre deux ordres quand on glisse, mètres pour en renvoyer un, et pixels d'un vrai glissement. */
 const GLISSE = { periode: 0.12, ecart: 0.6, pixels: 10 };
+/** Zoom par cran de molette. */
+const MOLETTE = 0.0012;
 
 export interface OptionsOrdres {
   vise: (x: number, y: number) => Cible;
   /** Le sol sous ce point de l'écran, quoi qu'il y ait dessus. */
   sol: (x: number, y: number) => Vec;
+  /** Déplace la carte (pixels) ; zoome autour d'un point de l'écran. */
+  glisse: (dx: number, dy: number) => void;
+  zoome: (facteur: number, ancre: Vec) => void;
   va: (p: Vec, nouveau: boolean) => void;
   attaque: (id: number, pos: Vec) => void;
   /** Emplacement ou bâtiment à soi ; null : clic à côté (la fiche se ferme). */
@@ -17,20 +23,20 @@ export interface OptionsOrdres {
 }
 
 interface Appui {
-  id: number;
   x: number;
   y: number;
-  /** Position actuelle du doigt : l'ordre suit même si seule la caméra bouge. */
+  /** Position actuelle : l'ordre suit même si seule la caméra bouge. */
   ici: Vec;
+  /** Ce que fait le glissement : guider le héros (souris) ou déplacer la carte (doigt, bouton du milieu). */
+  tire: 'heros' | 'carte';
   glisse: boolean;
-  /** Fiche à ouvrir si on relâche sans glisser. */
-  fiche: Extract<Cible, { genre: 'emplacement' | 'batiment' }> | null;
-  marche: boolean;
+  cible: Cible;
 }
 
 export class Ordres {
   readonly element = document.createElement('div');
-  private appui: Appui | null = null;
+  /** Doigts posés (ou souris enfoncée). */
+  private readonly appuis = new Map<number, Appui>();
   private attente = 0;
   private dernier: Vec = { x: 0, y: 0 };
 
@@ -40,27 +46,40 @@ export class Ordres {
     this.element.addEventListener('pointermove', (e) => this.bouge(e));
     this.element.addEventListener('pointerup', (e) => this.lache(e, true));
     this.element.addEventListener('pointercancel', (e) => this.lache(e, false));
+    this.element.addEventListener('wheel', (e) => this.roule(e), { passive: false });
   }
 
   private presse(e: PointerEvent): void {
-    if (this.appui || e.button === 1) return;
+    if (this.appuis.size > 1) return;
+    e.preventDefault();
     this.element.setPointerCapture(e.pointerId);
+    const ici = { x: e.clientX, y: e.clientY };
+    const milieu = e.button === 1;
+    const souris = e.pointerType === 'mouse';
+    const cible = this.viseAvec(e);
+    const appui: Appui = { ...ici, ici, tire: souris && !milieu ? 'heros' : 'carte', glisse: milieu, cible };
+    this.appuis.set(e.pointerId, appui);
+    // deux doigts : on pince, plus aucun des deux ne donne d'ordre
+    if (this.appuis.size > 1) for (const a of this.appuis.values()) a.glisse = true;
+    else if (souris && !milieu) this.obeis(cible, false);
+  }
+
+  /** Ce que désigne l'appui ; le clic droit traverse les bâtiments à soi : il fait toujours marcher. */
+  private viseAvec(e: PointerEvent): Cible {
     const c = this.o.vise(e.clientX, e.clientY);
-    const droit = e.button === 2;
-    const fiche = !droit && (c.genre === 'emplacement' || c.genre === 'batiment') ? c : null;
-    const marche = c.genre === 'sol' || (droit && c.genre !== 'ennemi');
-    this.appui = {
-      id: e.pointerId,
-      x: e.clientX,
-      y: e.clientY,
-      ici: { x: e.clientX, y: e.clientY },
-      glisse: false,
-      fiche,
-      marche,
-    };
+    const fiche = c.genre === 'emplacement' || c.genre === 'batiment';
+    return e.button === 2 && fiche ? { genre: 'sol', pos: this.o.sol(e.clientX, e.clientY) } : c;
+  }
+
+  /** Donne l'ordre visé ; une fiche ne s'ouvre qu'en relâchant (`fini`). */
+  private obeis(c: Cible, fini: boolean): void {
+    if (c.genre === 'emplacement' || c.genre === 'batiment') {
+      if (fini) this.o.choisit(c);
+      return;
+    }
     if (c.genre === 'ennemi') this.o.attaque(c.id, c.pos);
-    if (c.genre === 'sol') this.ordonne(c.pos, true);
-    if (!fiche) this.o.choisit(null);
+    else this.ordonne(c.pos, true);
+    this.o.choisit(null);
   }
 
   private ordonne(p: Vec, nouveau: boolean): void {
@@ -70,27 +89,43 @@ export class Ordres {
   }
 
   private bouge(e: PointerEvent): void {
-    const a = this.appui;
-    if (!a || a.id !== e.pointerId) return;
-    a.ici = { x: e.clientX, y: e.clientY };
-    if (Math.hypot(e.clientX - a.x, e.clientY - a.y) < GLISSE.pixels || a.glisse) return;
+    const a = this.appuis.get(e.pointerId);
+    if (!a) return;
+    const [autre] = [...this.appuis.values()].filter((b) => b !== a);
+    const avant = a.ici;
+    if (!a.glisse && Math.hypot(e.clientX - a.x, e.clientY - a.y) < GLISSE.pixels) return;
     a.glisse = true;
-    a.fiche = null;
-    a.marche = true;
+    a.ici = { x: e.clientX, y: e.clientY };
+    if (autre) this.pince(avant, a.ici, autre.ici);
+    else if (a.tire === 'carte') this.o.glisse(a.ici.x - avant.x, a.ici.y - avant.y);
+  }
+
+  /** Un doigt a bougé pendant que l'autre tient : on zoome autour de leur milieu. */
+  private pince(avant: Vec, ici: Vec, autre: Vec): void {
+    const ecart = (p: Vec): number => Math.max(20, Math.hypot(p.x - autre.x, p.y - autre.y));
+    this.o.zoome(ecart(avant) / ecart(ici), { x: (ici.x + autre.x) / 2, y: (ici.y + autre.y) / 2 });
+  }
+
+  private roule(e: WheelEvent): void {
+    e.preventDefault();
+    this.o.zoome(Math.exp(Math.max(-120, Math.min(120, e.deltaY)) * MOLETTE), { x: e.clientX, y: e.clientY });
   }
 
   private lache(e: PointerEvent, valide: boolean): void {
-    const a = this.appui;
-    if (!a || a.id !== e.pointerId) return;
-    this.appui = null;
-    if (valide && a.fiche) this.o.choisit(a.fiche);
+    const a = this.appuis.get(e.pointerId);
+    if (!a) return;
+    this.appuis.delete(e.pointerId);
+    if (!valide || a.glisse) return;
+    // au doigt, l'ordre part en relâchant : on sait alors que ce n'était pas un glissement
+    if (a.tire === 'carte') this.obeis(this.o.vise(a.x, a.y), true);
+    else if (a.cible.genre === 'emplacement' || a.cible.genre === 'batiment') this.obeis(a.cible, true);
   }
 
-  /** À appeler à chaque image : le héros suit le pointeur tenu. */
+  /** À appeler à chaque image : le héros suit la souris tenue. */
   tour(dt: number): void {
     this.attente -= dt;
-    const a = this.appui;
-    if (!a?.marche || !a.glisse || this.attente > 0) return;
+    const [a] = this.appuis.values();
+    if (!a || a.tire !== 'heros' || !a.glisse || this.attente > 0) return;
     const p = this.o.sol(a.ici.x, a.ici.y);
     if (Math.hypot(p.x - this.dernier.x, p.y - this.dernier.y) > GLISSE.ecart) this.ordonne(p, false);
   }

@@ -93,7 +93,8 @@ export class CartePeinte {
     if (this.tuiles.has(cle) || this.demandes.has(cle)) return;
     this.demandes.add(cle);
     const [image, hauteurs] = await Promise.all([
-      texture(this.chemin(cle)),
+      // versions réduites : l'image ne scintille pas quand on dézoome
+      texture(this.chemin(cle), false, true),
       texture(this.chemin(`${cle}-h`)),
     ]);
     if (!image || !hauteurs) {
