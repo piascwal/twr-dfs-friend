@@ -16,7 +16,7 @@ import {
   positionsEmplacements,
   troncons,
 } from './carte';
-import { HERBES, LIEUX_PLANTES, MARES, SCENES_MASCOTTE } from './lieux';
+import { HERBES, LIEUX_FONTAINES, LIEUX_PLANTES, MARES, SCENES_MASCOTTE } from './lieux';
 import type { Vec } from './types';
 
 export const SOL = {
@@ -70,6 +70,7 @@ const LIBRES: readonly { pos: Vec; rayon: number }[] = [
   { pos: CENTRE, rayon: 13 },
   ...SCENES_MASCOTTE.map((pos) => ({ pos, rayon: 7 })),
   ...LIEUX_BOSS.map((pos) => ({ pos, rayon: 7 })),
+  ...LIEUX_FONTAINES.map((pos) => ({ pos, rayon: 6 })),
   ...LIEUX_PLANTES.map((p) => ({ pos: p.pos, rayon: 5 })),
   ...HERBES.map((h) => ({ pos: h.pos, rayon: h.rayon + 2 })),
   ...MARES.map((m) => ({ pos: m.pos, rayon: m.marais + 2 })),

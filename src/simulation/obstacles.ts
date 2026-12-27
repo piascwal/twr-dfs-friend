@@ -3,7 +3,7 @@ import { bloque, CASES } from './terrain';
 import { CASE } from '../donnees/reglages';
 import { cabaneCamp, distance, RAYON_CABANE } from './carte';
 import { rayonBatiment } from './combat';
-import { RAYON_SCENE, SCENES_MASCOTTE } from './lieux';
+import { LIEUX_FONTAINES, RAYON_BASSIN, RAYON_SCENE, SCENES_MASCOTTE } from './lieux';
 import type { Etat, Vec } from './types';
 import { maisonsDe, RAYON_MAISON } from './village';
 
@@ -21,6 +21,7 @@ export function obstacles(etat: Etat): Obstacle[] {
     ...etat.batiments.map((b) => ({ pos: b.pos, rayon: rayonBatiment(b.type) * EMPRISE })),
     ...etat.joueurs.flatMap((j) => maisonsDe(j).map((pos) => ({ pos, rayon: RAYON_MAISON }))),
     ...SCENES_MASCOTTE.map((pos) => ({ pos, rayon: RAYON_SCENE })),
+    ...LIEUX_FONTAINES.map((pos) => ({ pos, rayon: RAYON_BASSIN })),
     ...etat.camps.map((c) => ({ pos: cabaneCamp(c.pos), rayon: RAYON_CABANE })),
   ];
 }

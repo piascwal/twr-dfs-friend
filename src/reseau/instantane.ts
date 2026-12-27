@@ -1,8 +1,9 @@
 /* Instantané de la partie envoyé par l'hôte (une dizaine de fois par seconde) : compacté à l'envoi,
    entièrement revalidé à la réception, champ par champ, avec des bornes (voir champs.ts). */
+import { CAMPS_SORTES } from '../donnees/creatures';
 import { DIFFICULTES, PROGRESSION, RUINES } from '../donnees/reglages';
-import { LIEUX_BOSS, NB_EMPLACEMENTS } from '../simulation/carte';
-import { SCENES_MASCOTTE } from '../simulation/lieux';
+import { CAMPS, LIEUX_BOSS, NB_EMPLACEMENTS } from '../simulation/carte';
+import { LIEUX_FONTAINES, SCENES_MASCOTTE } from '../simulation/lieux';
 import { BATIMENTS } from '../donnees/batiments';
 import { RECHERCHES } from '../donnees/progression';
 import type {
@@ -13,6 +14,7 @@ import type {
   Coffre,
   Eclat,
   Etat,
+  Fontaine,
   GenreUnite,
   Heros,
   Joueur,
@@ -22,6 +24,7 @@ import type {
   Revele,
   SortePlante,
   Son,
+  SorteCamp,
   TypeBatiment,
   Unite,
 } from '../simulation/types';
@@ -39,7 +42,17 @@ const SONS: readonly Son[] = [
   'coffre',
 ];
 const TYPES = Object.keys(BATIMENTS) as TypeBatiment[];
-const GENRES: readonly GenreUnite[] = ['melee', 'distance', 'super', 'bestiole', 'chef', 'boss', 'mascotte'];
+const GENRES: readonly GenreUnite[] = [
+  'melee',
+  'distance',
+  'super',
+  'loup',
+  'araignee',
+  'dragonnet',
+  'chef',
+  'boss',
+  'mascotte',
+];
 const ECLATS: readonly Eclat['genre'][] = [
   'impact',
   'explosion',
@@ -54,6 +67,7 @@ const ECLATS: readonly Eclat['genre'][] = [
   'apparition',
   'mascotte',
   'plante',
+  'souffle',
 ];
 
 const arrondi = (_cle: string, v: unknown): unknown =>
@@ -213,13 +227,14 @@ const eclat = (v: unknown): Eclat => {
   return e;
 };
 
+const SORTES_CAMPS = Object.keys(CAMPS_SORTES) as SorteCamp[];
 const campNeutre = (v: unknown): CampNeutre => {
   const x = o(v);
   return {
     id: n(x.id, 0),
     pos: vec(x.pos),
-    bonus: parmi(x.bonus, ['force', 'vitesse'] as const),
-    chef: b(x.chef),
+    sorte: parmi(x.sorte, SORTES_CAMPS),
+    bonus: parmi(x.bonus, ['aucun', 'force', 'vitesse'] as const),
     retour: n(x.retour, 0, 999),
   };
 };
@@ -243,6 +258,10 @@ const plante = (v: unknown): Plante => {
     sorte: parmi(x.sorte, SORTES_PLANTES),
     repousse: n(x.repousse, 0, 999),
   };
+};
+const fontaine = (v: unknown): Fontaine => {
+  const x = o(v);
+  return { id: n(x.id, 0), pos: vec(x.pos), eau: n(x.eau, 0, 1), retour: n(x.retour, 0, 999) };
 };
 const revele = (v: unknown): Revele => {
   const x = o(v);
@@ -272,11 +291,12 @@ export function valideInstantane(v: unknown): Etat | null {
       heros: liste(x.heros, heros, 4),
       projectiles: liste(x.projectiles, projectile),
       eclats: liste(x.eclats, eclat),
-      camps: liste(x.camps, campNeutre, 12),
+      camps: liste(x.camps, campNeutre, CAMPS.length),
       coffres: liste(x.coffres, coffre, 8),
       antennes: liste(x.antennes, antenne, 8),
       mascotte: mascotte(x.mascotte),
       plantes: liste(x.plantes, plante, 16),
+      fontaines: liste(x.fontaines, fontaine, LIEUX_FONTAINES.length),
       reveles: liste(x.reveles, revele, 16),
       gagnant: siegeOuNul(x.gagnant),
       lieuBoss: Math.round(n(x.lieuBoss, 0, LIEUX_BOSS.length - 1)),

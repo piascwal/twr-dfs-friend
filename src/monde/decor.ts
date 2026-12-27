@@ -4,7 +4,7 @@
 import { CASE, TAILLE_CARTE } from '../donnees/reglages';
 import { bruit } from '../simulation/alea';
 import { cabaneCamp, CAMPS, CENTRE, distance, positionQg, positionsEmplacements, SIEGES, troncons } from '../simulation/carte'; // prettier-ignore
-import { HERBES, LIEUX_PLANTES, SCENES_MASCOTTE } from '../simulation/lieux';
+import { HERBES, LIEUX_FONTAINES, LIEUX_PLANTES, SCENES_MASCOTTE } from '../simulation/lieux';
 import { CASES, DEMI_ROUTE, milieuRiviere, SOL, solEn, TERRAIN } from '../simulation/terrain';
 import type { Siege, Vec } from '../simulation/types';
 
@@ -36,6 +36,7 @@ const PRIS: readonly { pos: Vec; rayon: number }[] = [
   ...SIEGES.flatMap(positionsEmplacements).map((pos) => ({ pos, rayon: 3 })),
   ...CAMPS.map((c) => ({ pos: cabaneCamp(c.pos), rayon: 3 })),
   ...SCENES_MASCOTTE.map((pos) => ({ pos, rayon: 5.2 })),
+  ...LIEUX_FONTAINES.map((pos) => ({ pos, rayon: 3 })),
   ...LIEUX_PLANTES.map((p) => ({ pos: p.pos, rayon: 2 })),
   ...HERBES.map((h) => ({ pos: h.pos, rayon: h.rayon })),
 ];

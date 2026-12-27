@@ -33,7 +33,8 @@ const ROLES: Record<TypeBatiment, string> = {
   tour: "Garde l'avenue : tire sur les ennemis qui passent. Abattue, elle ouvre la route vers la citadelle.",
 };
 
-const nomBatiment = (b: Batiment): string => (b.type === 'tour' ? "Tour d'avenue" : BATIMENTS[b.type].nom);
+const nomBatiment = (b: Batiment): string =>
+  b.type === 'tour' ? (b.rang === 0 ? 'Tour avancée' : "Tour d'avenue") : BATIMENTS[b.type].nom;
 
 const ligne = (ico: string, texte: string): string =>
   `<div class="ligne">${icone(ico)}<span>${texte}</span></div>`;
@@ -58,7 +59,8 @@ function niveauBatiment(etat: Etat, b: Batiment): string {
 }
 
 function ceQuIlFait(b: Batiment, mien: boolean): string {
-  if (b.type === 'tour') return ligne('degats', `${TOURS.degats} dégâts, portée ${TOURS.portee} m`);
+  if (b.type === 'tour')
+    return ligne('degats', `${TOURS.degats[b.rang] ?? 0} dégâts, portée ${TOURS.portee} m`);
   const actuel = effet(b.type, b.niveau);
   const suivant = mien && b.niveau < NIVEAU_MAX && b.type !== 'qg' ? effet(b.type, b.niveau + 1) : '';
   return (

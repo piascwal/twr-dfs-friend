@@ -3,7 +3,7 @@
 import { COULEURS } from '../../donnees/equipes';
 import type { Batiment, Etat, Heros, Siege, Unite, Vec } from '../../simulation/types';
 import type { Monde } from '../monde';
-import { sommet, TAILLE_HEROS, tailleUnite } from '../personnages/gabarits';
+import { estGrande, hautDeBarre, sommet, TAILLE_HEROS } from '../personnages/gabarits';
 import { hauteurMarche, hauteurSol } from '../relief';
 import { toitDe } from '../vignettes';
 
@@ -75,9 +75,9 @@ export class Barres {
 
   private unite(c: C, u: Unite, dt: number): void {
     const p = this.monde.troupe.posDe(u.id) ?? u.pos;
-    const grand = u.genre === 'boss' || u.genre === 'mascotte' || u.genre === 'chef';
+    const grand = estGrande(u.genre);
     if ((u.pv >= u.pvMax && u.camp < 0 && !grand) || !this.monde.camera.visible(p, 2)) return;
-    const e = this.ecran(p, sommet(tailleUnite(u.genre)), hauteurMarche(p.x, p.y));
+    const e = this.ecran(p, hautDeBarre(u.genre), hauteurMarche(p.x, p.y));
     const l = this.monde.camera.echelle * (grand ? 2.8 : 1);
     this.jauge(
       c,

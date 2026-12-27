@@ -25,10 +25,20 @@ export interface FicheVignette {
   pied: [number, number];
 }
 
+/** Une créature : sa planche d'images carrées, toutes animations à la suite. */
+export interface FicheCreature {
+  /** Côté d'une image et hauteur des pieds depuis le bas, en mètres d'écran. */
+  cote: number;
+  pied: number;
+  parLigne: number;
+  animations: { nom: string; images: number; fps: number }[];
+}
+
 export interface FicheCarte {
   /** Change à chaque cuisson : une image de l'ancienne carte ne se mêle jamais à la nouvelle. */
   cuisson: string;
   vignettes: Record<string, FicheVignette>;
+  creatures?: Record<string, FicheCreature>;
 }
 
 const surCarte = ({ droite, devant }: Axes, u: number, v: number): boolean => {

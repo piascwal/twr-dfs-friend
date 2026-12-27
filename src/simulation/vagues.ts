@@ -32,7 +32,7 @@ export interface CompositionVague {
 
 export function compositionVague(etat: Etat, j: Joueur, route: number): CompositionVague {
   const b = bonusJoueur(etat, j);
-  let melee = 1 + b.recruesEnPlus;
+  let melee = VAGUES.melee + b.recruesEnPlus;
   let tireurs = 0;
   for (const bat of etat.batiments) {
     if (bat.siege !== j.siege) continue;

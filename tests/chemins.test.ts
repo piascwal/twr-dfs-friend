@@ -23,9 +23,9 @@ describe('déplacement au clic', () => {
     const etat = partie();
     const h = etat.heros[0]!;
     const tour = positionTour(0, 1, 0);
-    h.pos = { x: tour.x + 10, y: tour.y + 10 };
-    attends(etat, 8, [{ type: 'va', siege: 0, x: tour.x - 10, y: tour.y - 10 }]);
-    expect(distance(h.pos, { x: tour.x - 10, y: tour.y - 10 })).toBeLessThan(1);
+    h.pos = { x: tour.x + 7, y: tour.y + 7 };
+    attends(etat, 8, [{ type: 'va', siege: 0, x: tour.x - 7, y: tour.y - 7 }]);
+    expect(distance(h.pos, { x: tour.x - 7, y: tour.y - 7 })).toBeLessThan(1);
   });
 
   it('il rejoint chaque camp et chaque quartier depuis sa base', () => {

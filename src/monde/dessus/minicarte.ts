@@ -97,6 +97,8 @@ export class Minicarte {
     const b = this.monde.brume;
     for (const k of etat.camps)
       if (b.estExplore(k.pos)) point(cabaneCamp(k.pos), 5, k.retour > 0 ? '#6c7486' : '#e79a3a');
+    // les fontaines se voient toujours : on sait où aller se soigner
+    for (const f of etat.fontaines) point(f.pos, 4.5, f.retour > 0 ? '#4d6a62' : '#7dffc0');
     for (const a of etat.antennes)
       if (b.estExplore(a.pos)) point(a.pos, 5, a.proprio === null ? '#cfd6e4' : COULEURS[a.proprio]);
     const s = sceneDe(etat);

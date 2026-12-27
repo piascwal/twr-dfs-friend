@@ -4,7 +4,7 @@ import { BATIMENTS, RAYON_TAILLE } from '../donnees/batiments';
 import { TOURS } from '../donnees/reglages';
 import { RAYON_PASTILLE } from '../monde/dessus/pastilles';
 import type { Monde } from '../monde/monde';
-import { sommet, TAILLE_HEROS, tailleUnite } from '../monde/personnages/gabarits';
+import { estGrande, sommet, TAILLE_HEROS, tailleUnite } from '../monde/personnages/gabarits';
 import { hauteurSol } from '../monde/relief';
 import { toitDe } from '../monde/vignettes';
 import { positionsEmplacements } from '../simulation/carte';
@@ -52,7 +52,7 @@ function ennemiSous(m: Monde, etat: Etat, x: number, y: number): Cible | null {
     ...etat.unites
       .filter((u) => u.camp !== m.siege && m.brume.estVisible(u.pos))
       .map((u) => {
-        const gros = u.genre === 'boss' || u.genre === 'mascotte' || u.genre === 'chef';
+        const gros = estGrande(u.genre);
         return { id: u.id, pos: u.pos, z: sommet(tailleUnite(u.genre)) / 2, bonus: gros ? 1.6 : 0 };
       }),
   ];

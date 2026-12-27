@@ -1,6 +1,7 @@
 /* Le décor vivant de la partie : bâtiments qui sortent de terre, s'effondrent et clignotent quand on les
    frappe, emplacements libres, tanières, obélisques, coffres, plantes et autels. */
 import { AGE_MAX } from '../donnees/progression';
+import { CAMPS_SORTES } from '../donnees/creatures';
 import { cabaneCamp, positionsEmplacements } from '../simulation/carte';
 import { batimentSur } from '../simulation/etat';
 import { SCENES_MASCOTTE } from '../simulation/lieux';
@@ -18,6 +19,8 @@ const ECLAIR = 0.12;
 /** Écart entre deux maisons quand le village passe à un nouvel âge, et hauteur d'une maison. */
 const VAGUE_MAISONS = 0.14;
 const TOIT_MAISON = 4;
+/** Taille d'une tour avancée à côté de celle qui garde la base. */
+const TOUR_AVANCEE = 0.8;
 const MEME_PLACE = 1.2;
 
 interface Suivi {
@@ -75,6 +78,7 @@ export class Base {
     const sorti = 1 - (1 - k) ** 3;
     this.vignettes.montre(vignetteDe(b.type, b.niveau), b.pos, hauteurSol(b.pos.x, b.pos.y), {
       camp: b.siege,
+      taille: b.type === 'tour' && b.rang === 0 ? TOUR_AVANCEE : 1,
      
       enfonce: (1 - sorti) * toitDe(b.type, b.niveau),
       eclair: Math.max(0, 1 - (temps - s.touche) / ECLAIR) * 0.3,
@@ -130,7 +134,8 @@ export class Base {
     const montre = (id: string, p: Vec, camp: number | null, taille = 1): void => {
       if (brume.estExplore(p)) f.montre(id, p, hauteurSol(p.x, p.y), { camp, taille });
     };
-    for (const c of etat.camps) montre('taniere', cabaneCamp(c.pos), null, c.chef ? 1.25 : 1);
+    for (const c of etat.camps) montre('taniere', cabaneCamp(c.pos), null, CAMPS_SORTES[c.sorte].taniere);
+    for (const x of etat.fontaines) montre(x.retour > 0 ? 'fontaine-vide' : 'fontaine', x.pos, null);
     for (const a of etat.antennes) montre('obelisque', a.pos, a.proprio);
     for (const p of etat.plantes) montre(PLANTES[p.sorte], p.pos, null, p.repousse > 0 ? 0.45 : 1.15);
     for (const s of SCENES_MASCOTTE) montre('autel', s, null);

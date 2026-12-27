@@ -1,7 +1,7 @@
 /* Ce qu'on trouve entre les avenues, en plus des camps : la scène des mascottes géantes, les plantes à
    cueillir, les touffes de hautes herbes (on s'y cache) et les mares entourées de marécage. Tout est fixe
    (le même à chaque partie) et symétrique d'un coin à l'autre autant que possible. */
-import { distance, surPlan } from './carte';
+import { autourDuQg, distance, SIEGES, surPlan } from './carte';
 import type { Etat, Heros, Siege, SortePlante, Vec } from './types';
 
 /** Les deux scènes où apparaissent les mascottes, symétriques par rapport au centre (au sud-est et au
@@ -12,6 +12,15 @@ export const sceneDe = (etat: Etat): Vec => SCENES_MASCOTTE[etat.mascotte.scene]
 /** Rayon plein de la scène (on ne la traverse pas). */
 export const RAYON_SCENE = 2.4;
 
+/** Fontaines de soin : deux par coin, à l'écart des avenues de bord, derrière les tours avancées. */
+const FONTAINES_LOCALES: readonly Vec[] = [
+  { x: 42, y: -11 },
+  { x: -11, y: 42 },
+];
+export const LIEUX_FONTAINES: readonly Vec[] = SIEGES.flatMap((s) => autourDuQg(s, FONTAINES_LOCALES));
+/** Rayon plein du bassin (on s'y tient autour). */
+export const RAYON_BASSIN = 1.1;
+
 /** Plantes : deux par zone entre les avenues, sortes en alternance. */
 export const LIEUX_PLANTES: readonly { pos: Vec; sorte: SortePlante }[] = [
   { pos: surPlan(48, 36), sorte: 'soin' },
@@ -19,7 +28,7 @@ export const LIEUX_PLANTES: readonly { pos: Vec; sorte: SortePlante }[] = [
   { pos: surPlan(48, 84), sorte: 'phare' },
   { pos: surPlan(72, 84), sorte: 'soin' },
   { pos: surPlan(46, 42), sorte: 'petard' },
-  { pos: surPlan(22, 84), sorte: 'soin' },
+  { pos: surPlan(22, 78), sorte: 'soin' },
   { pos: surPlan(100, 44), sorte: 'soin' },
   { pos: surPlan(100, 68), sorte: 'petard' },
 ];

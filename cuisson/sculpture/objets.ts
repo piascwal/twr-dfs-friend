@@ -211,3 +211,38 @@ export function roc(): Sculpture {
   s.bloc(C, [-0.36, 0.16, 0.12], [0.24, 0.34, 0.26], 0.09, 0x5c5249, { ...ROC, rot: [-0.2, 0.3, 0.6] });
   return s;
 }
+
+/** Fontaine de soin : un bassin rond, une vasque, un cristal d'eau vive ; éteinte quand elle est vide. */
+function fontaineDe(pleine: boolean): Sculpture {
+  const s = new Sculpture();
+  const eau = pleine ? 0x0fa88c : 0x2f4650;
+  const o = { matiere: (pleine ? 'lueur' : 'laque') as 'lueur' | 'laque' };
+  s.disque(C, [0, 0.12, 0], 2.1, 1.95, 0.14, OMBRE, ROC);
+  s.disque(C, [0, 0.38, 0], 1.5, 1.6, 0.3, CLAIR, {
+    ...ROC,
+    sans: { c: [0, 0.75, 0], r: [1.35, 0.5, 1.35] },
+  });
+  s.anneau(C, [0, 0.68, 0], 1.5, 0.12, PIERRE, ROC);
+  s.anneau(C, [0, 0.8, 0], 1.5, 0.05, BRONZE, metal);
+  s.disque(C, [0, 0.52, 0], 1.38, 1.38, 0.05, eau, o);
+  s.disque(C, [0, 0.95, 0], 0.32, 0.22, 0.55, CLAIR, ROC);
+  s.disque(C, [0, 1.55, 0], 0.3, 0.8, 0.14, PIERRE, ROC);
+  s.anneau(C, [0, 1.68, 0], 0.76, 0.06, BRONZE, metal);
+  s.disque(C, [0, 1.68, 0], 0.7, 0.7, 0.04, eau, o);
+  if (pleine) {
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * PI * 2;
+      const [x, z] = [sin(a), cos(a)];
+      s.ruban(C, [[x * 0.74, 1.7, z * 0.74], [x * 0.98, 1.35, z * 0.98], [x * 1.08, 0.55, z * 1.08]], 0.08, 0.05, 0x35c9ad, o); // prettier-ignore
+    }
+    s.cristal(O.flotte, [0, 2.5, 0], [0.3, 0.62, 0.3], 0x2fe0b0);
+  }
+  for (let i = 0; i < 4; i++) {
+    const a = (i / 4) * PI * 2 + 0.78;
+    s.disque(C, [sin(a) * 1.85, 0.45, cos(a) * 1.85], 0.22, 0.17, 0.35, PIERRE, ROC);
+    s.boule(C, [sin(a) * 1.85, 0.92, cos(a) * 1.85], 0.17, pleine ? 0x25c890 : 0x59606f, o);
+  }
+  return s;
+}
+export const fontaine = (): Sculpture => fontaineDe(true);
+export const fontaineVide = (): Sculpture => fontaineDe(false);

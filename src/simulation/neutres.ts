@@ -1,5 +1,6 @@
 /* Ce qu'on trouve hors des avenues : camps neutres qui reviennent, boss du centre, colis surprise
-   (un objet pour le héros, ou des ressources) et antennes relais à capturer. */
+   (un objet pour le héros, ou des ressources), obélisques à capturer et fontaines de soin. */
+import { FONTAINES } from '../donnees/creatures';
 import { OBJETS, OBJETS_MAX } from '../donnees/progression';
 import { NEUTRES } from '../donnees/reglages';
 import { entier } from './alea';
@@ -35,7 +36,9 @@ function boss(etat: Etat, dt: number): void {
   oublieCibles(etat);
   annonce(
     etat,
-    etat.lieuBoss === 0 ? 'Le boss est apparu au centre !' : 'Le boss est apparu dans une clairière !',
+    etat.lieuBoss === 0
+      ? 'Le grand dragon se pose au centre !'
+      : 'Le grand dragon se pose dans une clairière !',
   );
   // le prochain apparaîtra ailleurs, tiré au sort (montré une minute avant sur la carte)
   etat.lieuBoss = (etat.lieuBoss + 1 + entier(etat, LIEUX_BOSS.length - 1)) % LIEUX_BOSS.length;
@@ -107,10 +110,32 @@ function antennes(etat: Etat, dt: number): void {
   }
 }
 
+/** Une fontaine rend des forces à qui s'y tient ; vidée, elle se remplit avant de couler de nouveau. */
+function fontaines(etat: Etat, dt: number): void {
+  for (const f of etat.fontaines) {
+    if (f.retour > 0) {
+      f.retour = Math.max(0, f.retour - dt);
+      if (f.retour === 0) f.eau = 1;
+      continue;
+    }
+    const blesses = etat.heros.filter(
+      (h) => h.reapparition <= 0 && h.pv < h.pvMax && distance(h.pos, f.pos) < FONTAINES.rayon,
+    );
+    for (const h of blesses) {
+      h.pv = Math.min(h.pvMax, h.pv + h.pvMax * FONTAINES.soin * dt);
+      if (!etat.eclats.some((e) => e.suit === h.id && e.genre === 'soin'))
+        eclat(etat, 'soin', h.pos, 1.3, '#7dffa0', 0.8).suit = h.id;
+    }
+    f.eau = Math.min(1, f.eau + (blesses.length ? -dt / FONTAINES.reserve : dt / FONTAINES.remplissage));
+    if (f.eau <= 0) [f.eau, f.retour] = [0, FONTAINES.remplissage];
+  }
+}
+
 export function agitNeutres(etat: Etat, dt: number): void {
   campsQuiReviennent(etat, dt);
   boss(etat, dt);
   colis(etat, dt);
   ramassage(etat);
   antennes(etat, dt);
+  fontaines(etat, dt);
 }

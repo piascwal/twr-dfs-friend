@@ -23,6 +23,8 @@ import { degatsContreBatiments } from './vagues';
 const ARRIVEE = 1;
 /** Au-delà de cette distance, une recrue lâche sa cible et reprend sa route. */
 const ABANDON = PORTEE_REPERAGE * 1.5;
+/** Couleur du souffle du dragonnet. */
+const GIVRE = '#8ff4ff';
 /** Rayon du coup de zone du boss. */
 const ZONE_BOSS = 3.5;
 const ZONE_MASCOTTE = 2.5;
@@ -59,12 +61,13 @@ function suitChemin(etat: Etat, u: Unite, pas: number): void {
 
 function frappe(etat: Etat, u: Unite, cible: Cible): void {
   const pointe = cible.genre === 'batiment' ? degatsContreBatiments(etat) : 1;
-  if (u.genre === 'distance')
-    tireSur(etat, u.camp, u.pos, cible, u.degats, u.camp === -1 ? '#ffffff' : COULEURS[u.camp], pointe);
+  if (u.genre === 'distance' || u.genre === 'dragonnet')
+    tireSur(etat, u.camp, u.pos, cible, u.degats, u.camp === -1 ? GIVRE : COULEURS[u.camp], pointe);
   else if (u.genre === 'boss' || u.genre === 'mascotte') {
     const zone = u.genre === 'boss' ? ZONE_BOSS : ZONE_MASCOTTE;
     frappeZone(etat, -1, cible.pos, zone, { degats: u.degats, etourdit: 0.4 });
-    eclat(etat, 'onde', cible.pos, zone, u.genre === 'boss' ? '#ffe08a' : '#ff9fd0', 0.5);
+    if (u.genre === 'boss') eclat(etat, 'souffle', cible.pos, zone, '#ff7a1f', 0.7).depart = { ...u.pos };
+    else eclat(etat, 'onde', cible.pos, zone, '#ff9fd0', 0.5);
   } else inflige(etat, cible.id, { degats: u.degats * pointe }, u.camp);
   u.recharge = RECRUES[u.genre].cadence;
   u.frappe = DUREE_FRAPPE;

@@ -129,6 +129,41 @@ export function cristal(c: V3, r: V3, rot: V3 = NUL): Forme {
   };
 }
 
+const moins = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const point = (a: V3, b: V3): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const croix = (a: V3, b: V3): V3 => [
+  a[1] * b[2] - a[2] * b[1],
+  a[2] * b[0] - a[0] * b[2],
+  a[0] * b[1] - a[1] * b[0],
+];
+
+/** Plaque mince tendue entre trois points, aux bords arrondis. */
+export function triangle(a: V3, b: V3, c: V3, epais: number): Forme {
+  const normale = croix(moins(b, a), moins(c, a));
+  const n2 = point(normale, normale);
+  const cotes = ([[a, b], [b, c], [c, a]] as const).map(([p, q]) => {
+    const d = moins(q, p);
+    return { p, d, l2: point(d, d), dehors: croix(d, normale) };
+  }); // prettier-ignore
+  const centre: V3 = [(a[0] + b[0] + c[0]) / 3, (a[1] + b[1] + c[1]) / 3, (a[2] + b[2] + c[2]) / 3];
+  return {
+    centre,
+    portee: epais + max(...[a, b, c].map((p) => sqrt(point(moins(p, centre), moins(p, centre))))),
+    distance: (x, y, z) => {
+      const m: V3 = [x, y, z];
+      let bord = Infinity;
+      let dedans = true;
+      for (const { p, d, l2, dehors } of cotes) {
+        const v = moins(m, p);
+        if (point(v, dehors) > 0) dedans = false;
+        const t = max(0, min(1, point(v, d) / l2));
+        bord = min(bord, hypot(v[0] - d[0] * t, v[1] - d[1] * t, v[2] - d[2] * t));
+      }
+      return (dedans ? abs(point(moins(m, a), normale)) / sqrt(n2) : bord) - epais;
+    },
+  };
+}
+
 /** Une forme évidée par une autre. */
 export const evide = (f: Forme, trou: Forme): Forme => ({
   centre: f.centre,

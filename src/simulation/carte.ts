@@ -2,7 +2,7 @@
    sens horaire, la diagonale par le centre, le bord dans l'autre sens), deux tours par avenue et par
    joueur, les emplacements à bâtir, les camps neutres, les antennes et les endroits où tombent les colis. */
 import { RECUL_QG, TAILLE_CARTE, TOURS } from '../donnees/reglages';
-import type { Siege, Vec } from './types';
+import type { Siege, SorteCamp, Vec } from './types';
 
 export const SIEGES: readonly Siege[] = [0, 1, 2, 3];
 export const NB_ROUTES = 3;
@@ -124,22 +124,35 @@ export function distanceSegment(p: Vec, a: Vec, b: Vec): number {
   return Math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy);
 }
 
-/** Camps neutres, entre les avenues ; bonus de force au nord et au sud, de vitesse à l'ouest et à l'est. */
-export const CAMPS: readonly { pos: Vec; bonus: 'force' | 'vitesse'; chef?: boolean }[] = [
-  { pos: surPlan(60, 34), bonus: 'force' },
-  { pos: surPlan(60, 86), bonus: 'force' },
-  { pos: surPlan(28, 46), bonus: 'vitesse' },
-  { pos: surPlan(92, 74), bonus: 'vitesse' },
-  // zones de boss : un chef et sa bande, entre le centre et les bords
-  { pos: surPlan(36, 72), bonus: 'force', chef: true },
-  { pos: surPlan(84, 48), bonus: 'vitesse', chef: true },
+/** Deux meutes par coin, entre les avenues, à deux pas de la base (repère du coin). */
+const MEUTES_LOCALES: readonly Vec[] = [
+  { x: 30, y: 13 },
+  { x: 13, y: 30 },
+];
+
+/** Camps neutres : les meutes près des bases, les nids au bord de la carte et entre les avenues, les
+    dragonnets et les repaires plus au centre. Chaque camp a son symétrique. */
+export const CAMPS: readonly { pos: Vec; bonus: 'aucun' | 'force' | 'vitesse'; sorte: SorteCamp }[] = [
+  ...SIEGES.flatMap((s) => autourDuQg(s, MEUTES_LOCALES)).map(
+    (pos) => ({ pos, bonus: 'aucun', sorte: 'meute' }) as const,
+  ),
+  { pos: surPlan(60, 34), bonus: 'force', sorte: 'toile' },
+  { pos: surPlan(60, 86), bonus: 'force', sorte: 'toile' },
+  { pos: surPlan(28, 46), bonus: 'vitesse', sorte: 'toile' },
+  { pos: surPlan(92, 74), bonus: 'vitesse', sorte: 'toile' },
+  { pos: { x: 84, y: 12 }, bonus: 'vitesse', sorte: 'toile' },
+  { pos: { x: 84, y: 156 }, bonus: 'vitesse', sorte: 'toile' },
+  { pos: { x: 48, y: 90 }, bonus: 'force', sorte: 'givre' },
+  { pos: { x: 120, y: 78 }, bonus: 'force', sorte: 'givre' },
+  // un chef et sa bande, entre le centre et les bords
+  { pos: surPlan(36, 72), bonus: 'force', sorte: 'repaire' },
+  { pos: surPlan(84, 48), bonus: 'vitesse', sorte: 'repaire' },
 ];
 
 /** Où le boss peut apparaître : au centre, ou dans une des deux clairières symétriques ; tiré au sort
     à chaque fois (et annoncé une minute avant sur la carte) pour ne pas favoriser le plus proche. */
 export const LIEUX_BOSS: readonly Vec[] = [{ ...CENTRE }, surPlan(44, 30), surPlan(76, 90)];
 
-/** Antennes relais à capturer. */
 /** Recul de la cabane d'un camp derrière ses bestioles (vers l'extérieur de la carte) et son rayon plein. */
 const RECUL_CABANE = 4;
 export const RAYON_CABANE = 2.2;
@@ -153,6 +166,7 @@ export function cabaneCamp(pos: Vec): Vec {
   };
 }
 
+/** Obélisques à capturer. */
 export const ANTENNES: readonly Vec[] = [surPlan(28, 76), surPlan(92, 44)];
 
 /** Endroits où un colis peut tomber (dans les zones entre les avenues). */

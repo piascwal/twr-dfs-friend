@@ -1,7 +1,8 @@
 /* Les images des personnages : planches isométriques et profil des héros, planches des troupes et monstres.
    Chacune devient une seule texture, réduite à la taille utile à l'écran. */
 import { CanvasTexture, type Texture } from 'three';
-import { bitmap, json, textureDe } from '../images';
+import { bitmap, json, texture, textureDe } from '../images';
+import type { FicheCarte } from '../plan';
 
 /** Une animation : sa ligne dans la texture, ses images, son rythme. */
 export interface Animation {
@@ -163,6 +164,24 @@ export async function plancheUnite(ids: readonly string[], monstre: boolean): Pr
       pied: PART_PIED / PART_DEBOUT,
     });
     debut += r.frames;
+  }
+  return planche;
+}
+
+/** La planche d'une créature sculptée, photographiée avec la carte ; `debout` : sa taille en jeu (mètres). */
+export async function plancheCreature(carte: FicheCarte, id: string, debout: number): Promise<Planche> {
+  const planche: Planche = new Map();
+  const f = carte.creatures?.[id];
+  const image = f && (await texture(`carte/creatures/${id}.webp?c=${carte.cuisson}`, true, true));
+  if (!f || !image) return planche;
+  const lignes = Math.ceil(f.animations.reduce((s, a) => s + a.images, 0) / f.parLigne);
+  let debut = 0;
+  for (const a of f.animations) {
+    planche.set(a.nom, {
+      image, u: 0, v: 0, du: 1 / f.parLigne, dv: 1 / lignes, parLigne: f.parLigne, debut,
+      images: a.images, fps: a.fps, largeur: f.cote / debout, hauteur: f.cote / debout, pied: f.pied / debout,
+    }); // prettier-ignore
+    debut += a.images;
   }
   return planche;
 }

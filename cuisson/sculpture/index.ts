@@ -2,6 +2,9 @@
 import { citadelle, forge, halle, tresor } from './batiments';
 import { maison, observatoire, piedestal, portail, tour, vigie } from './batiments-2';
 import type { Niveau } from './niveaux';
+import { araignee } from './araignee';
+import { brute, loup } from './betes';
+import { dragon, dragonnet } from './dragon';
 import * as decor from './decor';
 import {
   autel,
@@ -9,6 +12,8 @@ import {
   emplacement,
   epineux,
   floraison,
+  fontaine,
+  fontaineVide,
   gravats,
   obelisque,
   phare,
@@ -41,6 +46,8 @@ export const SCULPTURES: Record<string, () => Sculpture> = {
   taniere,
   coffre,
   floraison,
+  fontaine,
+  'fontaine-vide': fontaineVide,
   phare,
   epineux,
   autel,
@@ -49,4 +56,9 @@ export const SCULPTURES: Record<string, () => Sculpture> = {
   ...decor,
   pic,
   roc,
+  loup,
+  brute,
+  araignee,
+  dragonnet,
+  dragon,
 };

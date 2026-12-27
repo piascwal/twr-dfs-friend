@@ -1,6 +1,6 @@
 /* Peint la carte et les bâtiments, et range les images dans la banque :
      npm run cuisson -- [--vers ../sprite-bank/cartes/twr-dfs-friend] [--vues 0,1,2,3] [--vignettes citadelle-n1,…]
-                       [--accueil]
+                       [--creatures dragon,…] [--accueil]
    À refaire quand le terrain, le décor ou une sculpture change. Une vue prend environ sept minutes sans carte
    graphique ; plusieurs vues peuvent se peindre séparément. Demande Playwright et Chromium (non installés
    avec le jeu : `npm i --no-save playwright`). */
@@ -15,6 +15,7 @@ const { values: options } = parseArgs({
     vers: { type: 'string', default: '../sprite-bank/cartes/twr-dfs-friend' },
     vues: { type: 'string', default: '0,1,2,3' },
     vignettes: { type: 'string' },
+    creatures: { type: 'string' },
     accueil: { type: 'boolean', default: false },
   },
 });
@@ -41,19 +42,20 @@ async function peintVue(page, siege) {
   range(await page.evaluate((s) => window.atelier.vueLoin(s), siege));
 }
 
-async function peintVignettes(page) {
+/** Peint les images d'une sorte (« vignettes » ou « creatures ») : toutes, ou celles demandées. */
+async function peintSorte(page, sorte, demande, outil) {
   const fiches = {};
-  const noms = options.vignettes === undefined ? await page.evaluate(() => window.atelier.noms) : liste(options.vignettes); // prettier-ignore
+  const noms = demande === undefined ? await page.evaluate((s) => window.atelier[s], sorte) : liste(demande);
   for (const nom of noms) {
-    const { fiche, images } = await page.evaluate((v) => window.atelier.vignette(v), nom);
+    const { fiche, images } = await page.evaluate(([o, v]) => window.atelier[o](v), [outil, nom]);
     range(images);
     fiches[nom] = fiche;
   }
-  console.log(`${noms.length} vignettes`);
+  console.log(`${noms.length} ${sorte}`);
   return fiches;
 }
 
-function ecrisFiche(vignettes) {
+function ecrisFiche(vignettes, creatures) {
   const chemin = join(options.vers, 'carte.json');
   let avant = {};
   try {
@@ -65,6 +67,7 @@ function ecrisFiche(vignettes) {
     jeu: 'twr-dfs-friend',
     cuisson: new Date().toISOString().slice(0, 16),
     vignettes: { ...avant.vignettes, ...vignettes },
+    creatures: { ...avant.creatures, ...creatures },
   };
   writeFileSync(chemin, `${JSON.stringify(fiche, null, 2)}\n`);
 }
@@ -85,10 +88,11 @@ try {
   page.setDefaultTimeout(180_000);
   await page.goto(`http://127.0.0.1:${serveur.httpServer.address().port}/cuisson/index.html`);
   await page.waitForFunction(() => document.title === 'pret');
-  const vignettes = await peintVignettes(page);
+  const vignettes = await peintSorte(page, 'vignettes', options.vignettes, 'vignette');
+  const creatures = await peintSorte(page, 'creatures', options.creatures, 'creature');
   if (options.accueil) range(await page.evaluate(() => window.atelier.accueil()));
   for (const v of liste(options.vues)) await peintVue(page, Number(v));
-  ecrisFiche(vignettes);
+  ecrisFiche(vignettes, creatures);
 } finally {
   await navigateur.close();
   await serveur.close();

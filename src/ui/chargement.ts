@@ -6,7 +6,10 @@ import type { Joueur } from '../simulation/types';
 import { el } from './dom';
 
 const CONSEILS = [
-  'Ton héros doit être à sa base pour construire et améliorer.',
+  'On construit à la base, mais on améliore ses bâtiments de n’importe où.',
+  'Blessé ? Une fontaine (point vert de la minicarte) soigne bien plus vite que de rentrer.',
+  'Les loups près de ta base font monter ton héros dès le début. Les monstres du centre valent bien plus.',
+  'Le grand dragon se pose à six minutes : le terrasser renforce toute ton armée.',
   'Garde le bouton d’une capacité appuyé pour voir sa zone avant de la lancer.',
   'À chaque niveau, choisis : ton héros plus fort, ou ta citadelle vers l’âge suivant.',
   'Le gardien de l’autel donne un bonus définitif à l’équipe qui le terrasse.',

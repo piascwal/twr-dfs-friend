@@ -1,7 +1,18 @@
 /* Une sculpture : des formes posées dans l'ordre, chacune attachée à un os, avec sa couleur et sa matière.
    On ajoute, on creuse, ou on peint seulement la surface. Le maillage se fait dans maillage.ts. */
 import { Color } from 'three';
-import { anneau, bloc, cristal, disque, ellipse, evide, membre, type Forme, type V3 } from './formes';
+import {
+  anneau,
+  bloc,
+  cristal,
+  disque,
+  ellipse,
+  evide,
+  membre,
+  triangle,
+  type Forme,
+  type V3,
+} from './formes';
 
 /** Couleur d'une forme : code hexadécimal, ou la couleur de l'équipe. */
 export type Teinte = number | 'equipe';
@@ -57,6 +68,10 @@ const tourneMiroir = (r: V3 | undefined): V3 | undefined => (r ? [r[0], -r[1], -
 export class Sculpture {
   readonly traits: Trait[] = [];
   private readonly tampon = new Color();
+
+  /** `symetrique` : l'os droit qui répond à un os gauche (créatures seulement). */
+  constructor(private readonly symetrique: (os: number) => number = (o) => o) {}
+
   private pose(
     fabrique: (m: (v: V3) => V3, rot: V3 | undefined) => Forme,
     os: number,
@@ -70,7 +85,8 @@ export class Sculpture {
     };
     const meme = (v: V3): V3 => v;
     this.ajoute(taille(fabrique(meme, o.rot), meme), os, c, o);
-    if (o.miroir) this.ajoute(taille(fabrique(enMiroir, tourneMiroir(o.rot)), enMiroir), os, c, o);
+    if (o.miroir)
+      this.ajoute(taille(fabrique(enMiroir, tourneMiroir(o.rot)), enMiroir), this.symetrique(os), c, o);
     return this;
   }
 
@@ -127,6 +143,11 @@ export class Sculpture {
     o: Options & { plat?: number } = {},
   ): this {
     return this.pose((m, rot) => anneau(m(c), rayon, tube, rot, o.plat), os, teinte, o);
+  }
+
+  /** Peau tendue entre trois points (ailes). */
+  peau(os: number, a: V3, b: V3, c: V3, epais: number, teinte: Teinte, o: Options = {}): this {
+    return this.pose((m) => triangle(m(a), m(b), m(c), epais), os, teinte, o);
   }
 
   cristal(os: number, c: V3, r: V3, teinte: Teinte, o: Options = {}): this {
