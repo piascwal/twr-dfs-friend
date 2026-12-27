@@ -1,4 +1,5 @@
 /* Création d'une partie et petits accès à l'état partagés par les systèmes. */
+import { CAMPS_SORTES, ENDURCISSEMENT } from '../donnees/creatures';
 import { familleDe } from '../donnees/heros';
 import { pvAuNiveau } from '../donnees/batiments';
 import { RECHERCHES } from '../donnees/progression';
@@ -21,7 +22,7 @@ import {
   positionTour,
   positionsEmplacements,
 } from './carte';
-import { LIEUX_PLANTES } from './lieux';
+import { LIEUX_FONTAINES, LIEUX_PLANTES } from './lieux';
 import { devantQg } from './marche';
 import type {
   Batiment,
@@ -44,6 +45,9 @@ export interface JoueurPartie {
   heros: string;
   ia: boolean;
 }
+
+/** Distance des créatures au centre de leur camp. */
+const ECART_BANDE = 2;
 
 export const sansEffets = (): Effets => ({ etourdi: 0, ralenti: 0 });
 
@@ -138,21 +142,23 @@ export function creeUnite(etat: Etat, camp: Camp, genre: GenreUnite, pos: Vec): 
   };
 }
 
-/** Les bestioles d'un camp neutre, autour de son centre. */
+/** La bande d'un camp neutre, autour de son centre : plus coriace à mesure que la partie avance. */
 export function peupleCamp(etat: Etat, camp: CampNeutre): void {
-  for (let i = 0; i < NEUTRES.bestiolesParCamp; i++) {
-    const angle = (i / NEUTRES.bestiolesParCamp) * Math.PI * 2;
-    const u = creeUnite(etat, -1, 'bestiole', {
-      x: camp.pos.x + Math.cos(angle) * 1.8,
-      y: camp.pos.y + Math.sin(angle) * 1.8,
+  const { bande } = CAMPS_SORTES[camp.sorte];
+  const force = 1 + (ENDURCISSEMENT * etat.temps) / 60;
+  bande.forEach((genre, i) => {
+    const seul = bande.filter((g) => g === genre).length === 1;
+    const angle = (i / bande.length) * Math.PI * 2;
+    const r = seul ? 0 : ECART_BANDE;
+    const u = creeUnite(etat, -1, genre, {
+      x: camp.pos.x + Math.cos(angle) * r,
+      y: camp.pos.y + Math.sin(angle) * r,
     });
+    u.pv = u.pvMax = Math.round(u.pvMax * force);
+    u.degats *= force;
     u.campNeutre = camp.id;
     etat.unites.push(u);
-  }
-  if (!camp.chef) return;
-  const chef = creeUnite(etat, -1, 'chef', { ...camp.pos });
-  chef.campNeutre = camp.id;
-  etat.unites.push(chef);
+  });
 }
 
 function etatVide(graine: number): Etat {
@@ -174,6 +180,7 @@ function etatVide(graine: number): Etat {
     antennes: [],
     mascotte: { sorte: 0, scene: graine % 2, retour: MASCOTTES.premiere },
     plantes: [],
+    fontaines: [],
     reveles: [],
     gagnant: null,
     lieuBoss: graine % 3,
@@ -228,8 +235,8 @@ export function creePartie(
     const camp: CampNeutre = {
       id: nouvelId(etat),
       pos: { ...c.pos },
+      sorte: c.sorte,
       bonus: c.bonus,
-      chef: c.chef ?? false,
       retour: 0,
     };
     etat.camps.push(camp);
@@ -237,6 +244,8 @@ export function creePartie(
   }
   for (const p of LIEUX_PLANTES)
     etat.plantes.push({ id: nouvelId(etat), pos: { ...p.pos }, sorte: p.sorte, repousse: 0 });
+  for (const pos of LIEUX_FONTAINES)
+    etat.fontaines.push({ id: nouvelId(etat), pos: { ...pos }, eau: 1, retour: 0 });
   for (const pos of ANTENNES)
     etat.antennes.push({ id: nouvelId(etat), pos: { ...pos }, proprio: null, capture: 0, preneur: null });
   return etat;

@@ -23,11 +23,14 @@ ou en multijoueur sur le même Wi-Fi grâce à [lan-kit](https://github.com/pias
   Statue du héros (âge 3). **Âges** : Avant-poste, Bastion, Forteresse, Légende. **Recherches** par paires exclusives.
 - **Le village sert le héros** : chaque sorte de bâtiment lui donne un avantage par niveau (`donnees/avantages.ts`), le plus
   haut de chaque sorte compte. Chaque niveau a son allure, et des maisons s'ajoutent à chaque âge (`simulation/village.ts`).
-- **Avenues** : une tour par avenue ; l'abattre donne des colosses. À 15 min l'**heure sombre** durcit les
+- **Avenues** : deux tours chacune, une avancée puis celle qui garde la base ; abattre la seconde donne des colosses. À 15 min l'**heure sombre** durcit les
   vagues ; à 25 min la **finale** renforce les dégâts contre les bâtiments, pour qu'une partie finisse toujours.
-- **Entre les avenues** : tanières, deux repaires gardés par un chef, boss central, gardiens géants sur leur autel (flamant,
+- **Monde vivant** (`donnees/creatures.ts`) : meutes de loups près des bases, nids d'araignées, antres de dragonnets, repaires de
+  brutes, puis le grand dragon à 6 min. Plus on va vers le centre, plus c'est fort, et tout s'endurcit avec le temps.
+- **Fontaines** : deux par coin ; s'y tenir soigne vite, puis elles se remplissent en 40 s.
+- **Entre les avenues** : gardiens géants sur leur autel (flamant,
   taureau, cigale : bonus définitif), obélisques à capturer, plantes, hautes herbes, sous la brume.
-- **Équité** : gardiens et boss changent de place, tous les lieux sont accessibles à pied (`tests/equite.test.ts`).
+- **Équité** : gardiens et dragon changent de place, tous les lieux sont accessibles à pied (`tests/equite.test.ts`).
 - **Solo** : Facile, Normal ou Difficile (`DIFFICULTES`), avec rattrapage (`simulation/difficulte.ts`).
 - **Musique** : épopée synthétisée (`src/moteur/musique.ts`) qui s'étoffe à 4 min puis à l'heure sombre.
 
@@ -42,8 +45,8 @@ La priorité est la **fluidité sur téléphone** : le jeu n'affiche que des ima
   (`monde/peint/programmes.ts`) : les personnages passent derrière les arbres, l'eau bouge, la brume épouse le sol.
 - La carte arrive en tuiles (`monde/peint/carte.ts`) : celles du départ pendant le chargement, les autres en silence ensuite.
 - **Bâtiments** (`monde/peint/vignettes.ts`) : une image par palier, dont les étoffes prennent la couleur de l'équipe.
-- **Personnages en 2D** (`monde/personnages/`) : les planches isométriques des héros, de leurs troupes et des créatures, dressées
-  face à nous ; derrière un obstacle, on devine leur silhouette.
+- **Personnages en 2D** (`monde/personnages/`) : les planches isométriques des héros et de leurs troupes, dressées face à nous ; les
+  créatures sont sculptées, animées et photographiées par la cuisson (`cuisson/bestiaire.ts`) ; derrière un obstacle, on devine leur silhouette.
 - **Effets** (`monde/effets/`) : marques au sol, particules, faisceaux et volumes ; chaque héros a sa recette (`recettes.ts`)
   pour l'attaque de base, les deux capacités et l'ultime.
 - **Finesse adaptée** (`monde/moteur.ts`) : la définition baisse toute seule si l'appareil passe sous 45 images par seconde.
@@ -56,7 +59,8 @@ La priorité est la **fluidité sur téléphone** : le jeu n'affiche que des ima
 npm i --no-save playwright   # une fois
 npm run cuisson              # vignettes et quatre vues, dans ../sprite-bank/cartes/twr-dfs-friend
 npm run cuisson -- --vues "" --vignettes citadelle-2,tour   # seulement deux images
-npm run cuisson -- --vues "" --vignettes "" --accueil       # le décor des menus
+npm run cuisson -- --vues "" --vignettes "" --creatures dragon   # une créature
+npm run cuisson -- --vues "" --vignettes "" --creatures "" --accueil       # le décor des menus
 ```
 
 Les commandes sont dans le jeu : **Réglages > Commandes**.

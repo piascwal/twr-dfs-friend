@@ -93,7 +93,9 @@ export interface Effets {
   ralenti: number;
 }
 
-export type GenreUnite = 'melee' | 'distance' | 'super' | 'bestiole' | 'chef' | 'boss' | 'mascotte';
+export type GenreUnite = 'melee' | 'distance' | 'super' | Creature;
+/** Créatures neutres : loups, araignées et dragonnet des camps, brute (chef), grand dragon (boss), gardiens. */
+export type Creature = 'loup' | 'araignee' | 'dragonnet' | 'chef' | 'boss' | 'mascotte';
 
 /** Recrues des joueurs et créatures neutres. */
 export interface Unite {
@@ -197,7 +199,8 @@ export interface Eclat {
     | 'thunes'
     | 'apparition'
     | 'mascotte'
-    | 'plante';
+    | 'plante'
+    | 'souffle';
   pos: Vec;
   rayon: number;
   couleur: string;
@@ -212,15 +215,16 @@ export interface Eclat {
   depart?: Vec;
 }
 
-/** Camp neutre : ses bestioles réapparaissent un moment après avoir été vaincues. */
+export type SorteCamp = 'meute' | 'toile' | 'givre' | 'repaire';
+
+/** Camp neutre : sa bande réapparaît un moment après avoir été vaincue. */
 export interface CampNeutre {
   id: number;
   pos: Vec;
-  /** Bonus donné à l'équipe qui le libère. */
-  bonus: 'force' | 'vitesse';
-  /** Zone de boss : un chef garde le camp avec ses bestioles. */
-  chef: boolean;
-  /** Secondes avant le retour des bestioles (0 = occupé). */
+  sorte: SorteCamp;
+  /** Bonus donné à l'équipe qui le libère (aucun pour une simple meute). */
+  bonus: 'aucun' | 'force' | 'vitesse';
+  /** Secondes avant le retour de la bande (0 = occupé). */
   retour: number;
 }
 
@@ -230,6 +234,16 @@ export interface Mascotte {
   /** Index de la scène (SCENES_MASCOTTE) où elle se tient ou arrivera. */
   scene: number;
   /** Secondes avant son arrivée (0 = elle est là). */
+  retour: number;
+}
+
+/** Fontaine de soin : on s'y tient pour reprendre des forces ; vidée, elle met un moment à se remplir. */
+export interface Fontaine {
+  id: number;
+  pos: Vec;
+  /** Ce qu'il reste d'eau (0 à 1). */
+  eau: number;
+  /** Secondes avant qu'elle coule de nouveau (0 = elle soigne). */
   retour: number;
 }
 
@@ -285,6 +299,7 @@ export interface Etat {
   antennes: Antenne[];
   mascotte: Mascotte;
   plantes: Plante[];
+  fontaines: Fontaine[];
   reveles: Revele[];
   gagnant: Siege | null;
   /** Index du lieu (LIEUX_BOSS) où le boss se tient ou apparaîtra. */

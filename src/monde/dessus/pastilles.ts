@@ -1,6 +1,7 @@
 /* Pastilles au-dessus du monde : chevron des bâtiments qu'on peut améliorer, « + » des emplacements libres quand le héros est à sa base, comptes à
    rebours (gravats, camps vidés, mascotte, boss) et flèche sur la cible désignée. */
-import { MASCOTTES, NEUTRES, RUINES } from '../../donnees/reglages';
+import { CAMPS_SORTES, FONTAINES } from '../../donnees/creatures';
+import { MASCOTTES, RUINES } from '../../donnees/reglages';
 import { cabaneCamp, CENTRE, LIEUX_BOSS, positionsEmplacements } from '../../simulation/carte';
 import { ameliorable, heroALaBase } from '../../simulation/economie';
 import { batimentSur, joueurDe } from '../../simulation/etat';
@@ -113,7 +114,9 @@ export class Pastilles {
   }
 
   private minuteurs(c: C, etat: Etat): void {
-    for (const k of etat.camps) this.rebours(c, cabaneCamp(k.pos), 3.4, k.retour, NEUTRES.retourCamp);
+    for (const k of etat.camps)
+      this.rebours(c, cabaneCamp(k.pos), 3.4, k.retour, CAMPS_SORTES[k.sorte].retour);
+    for (const f of etat.fontaines) this.rebours(c, f.pos, 1.6, f.retour, FONTAINES.remplissage);
     const m = etat.mascotte.retour;
     this.rebours(c, sceneDe(etat), 3, m, Math.max(MASCOTTES.retour, m));
     if (etat.boss < ANNONCE_BOSS && !etat.unites.some((u) => u.genre === 'boss'))

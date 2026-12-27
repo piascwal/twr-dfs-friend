@@ -22,7 +22,9 @@ export const VAGUES = {
   intervallePointe: 20,
   /** Écart entre deux recrues d'une même vague, en mètres. */
   ecart: 1.4,
-  maxMelee: 5,
+  /** Gardes d'une vague sans aucun bâtiment, et au plus. */
+  melee: 2,
+  maxMelee: 6,
   maxDistance: 3,
 };
 
@@ -57,9 +59,11 @@ export const RECRUES = {
   melee: { pv: 140, degats: 13, portee: 1.3, vitesse: 4.4, cadence: 1 },
   distance: { pv: 90, degats: 15, portee: 7, vitesse: 4.4, cadence: 1.3 },
   super: { pv: 380, degats: 34, portee: 1.6, vitesse: 4.4, cadence: 1 },
-  bestiole: { pv: 420, degats: 22, portee: 1.6, vitesse: 4, cadence: 1.1 },
+  loup: { pv: 190, degats: 11, portee: 1.6, vitesse: 5, cadence: 1.1 },
+  araignee: { pv: 420, degats: 22, portee: 1.6, vitesse: 4, cadence: 1.1 },
+  dragonnet: { pv: 1300, degats: 40, portee: 6, vitesse: 4, cadence: 1.3 },
   chef: { pv: 2000, degats: 50, portee: 2.2, vitesse: 3.5, cadence: 1.3 },
-  boss: { pv: 6000, degats: 90, portee: 3.5, vitesse: 3, cadence: 1.6 },
+  boss: { pv: 5500, degats: 90, portee: 7, vitesse: 3, cadence: 1.7 },
   mascotte: { pv: 3800, degats: 70, portee: 3, vitesse: 3.2, cadence: 1.4 },
 };
 /** Distance à laquelle une unité repère un ennemi et quitte sa route. */
@@ -68,10 +72,11 @@ export const PORTEE_REPERAGE = 8;
 export const LAISSE_NEUTRES = 9;
 
 export const TOURS = {
-  /** Une tour par avenue : sa distance au QG, le long de l'avenue, et ses PV. */
-  distances: [34],
-  pv: [2600],
-  degats: 55,
+  /** Deux tours par avenue, l'avancée puis celle qui garde la base : distance au QG le long de l'avenue, PV
+      et dégâts. */
+  distances: [50, 34],
+  pv: [2000, 3000],
+  degats: [40, 55],
   portee: 11,
   cadence: 1.1,
   rayon: 1.6,
@@ -112,23 +117,23 @@ export const BASE = { rayon: 24 };
 
 /** Récompenses quand on abat quelque chose. */
 export const PRIMES = {
-  recrue: { argent: 4, reputation: 0.5, xp: 26 },
+  recrue: { argent: 3, reputation: 0.4, xp: 18 },
   heros: { argent: 60, reputation: 6, xp: 160 },
   tour: { argent: 160, materiaux: 120, reputation: 16, xp: 140 },
   batiment: { argent: 60, xp: 60 },
-  bestiole: { argent: 20, reputation: 2, xp: 70 },
+  loup: { argent: 12, reputation: 1, xp: 30 },
+  araignee: { argent: 22, reputation: 2, xp: 70 },
+  dragonnet: { argent: 70, reputation: 8, xp: 180 },
   chef: { argent: 90, reputation: 10, xp: 240 },
   boss: { argent: 200, reputation: 30, xp: 400 },
   mascotte: { argent: 120, reputation: 15, xp: 300 },
 };
 
 export const NEUTRES = {
-  retourCamp: 90,
-  bestiolesParCamp: 2,
   dureeBonusCamp: 120,
   /** Bonus de camp : +25 % de dégâts (force) ou de vitesse (vitesse) aux recrues et au héros. */
   bonusCamp: 0.25,
-  apparitionBoss: 10 * 60,
+  apparitionBoss: 6 * 60,
   retourBoss: 4 * 60,
   dureeBonusBoss: 180,
   bonusBoss: 0.5,
@@ -151,9 +156,9 @@ export const DUREE_FRAPPE = 0.35;
 /** Effets : prime minimale qui fait tomber des pièces ; durée de l'aura de montée de niveau (s). */
 export const EFFETS = { piecesMin: 20, dureeNiveau: 1.8 };
 
-/** Mascottes géantes : la première arrive à 5 min, la suivante 2 min 30 après la chute de la précédente. */
+/** Mascottes géantes : la première arrive à 4 min, la suivante 2 min 30 après la chute de la précédente. */
 export const MASCOTTES = {
-  premiere: 5 * 60,
+  premiere: 4 * 60,
   retour: 150,
   /** Bonus définitif à l'équipe qui l'abat, cumulable : dégâts (flamant), PV (taureau), vitesse (cigale). */
   bonus: 0.08,

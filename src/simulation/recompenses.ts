@@ -1,5 +1,6 @@
 /* Ce qui tombe : primes et XP pour celui qui a porté le dernier coup, bonus des camps et du boss,
    super-recrues après une tour intérieure, élimination d'un joueur dont le QG tombe. */
+import { CAMPS_SORTES } from '../donnees/creatures';
 import { COULEURS } from '../donnees/equipes';
 import { EFFETS, PRIMES, NEUTRES, HEROS, PROGRESSION, RUINES, TOURS } from '../donnees/reglages';
 import { bonusDe } from './bonus';
@@ -37,26 +38,24 @@ function uniteTombee(etat: Etat, u: Unite): void {
     const j = u.dernierCoup === -1 ? undefined : joueurDe(etat, u.dernierCoup);
     if (j) {
       j.bonusBoss = NEUTRES.dureeBonusBoss;
-      annonce(etat, `${j.nom} a terrassé le titan !`);
+      annonce(etat, `${j.nom} a terrassé le grand dragon !`);
     }
     etat.boss = NEUTRES.retourBoss;
     return;
   }
-  if (u.genre === 'bestiole' || u.genre === 'chef') {
-    recompense(etat, u.dernierCoup, PRIMES[u.genre], u.pos);
-    campLibere(etat, u);
-    return;
-  }
-  recompense(etat, u.dernierCoup, PRIMES.recrue, u.pos);
+  if (u.genre === 'melee' || u.genre === 'distance' || u.genre === 'super')
+    return recompense(etat, u.dernierCoup, PRIMES.recrue, u.pos);
+  recompense(etat, u.dernierCoup, PRIMES[u.genre], u.pos);
+  campLibere(etat, u);
 }
 
 function campLibere(etat: Etat, u: Unite): void {
   const camp = etat.camps.find((c) => c.id === u.campNeutre);
   const restants = etat.unites.some((x) => x.campNeutre === u.campNeutre && x.pv > 0);
   if (!camp || restants) return;
-  camp.retour = NEUTRES.retourCamp;
+  camp.retour = CAMPS_SORTES[camp.sorte].retour;
   const j = u.dernierCoup === -1 ? undefined : joueurDe(etat, u.dernierCoup);
-  if (j) {
+  if (j && camp.bonus !== 'aucun') {
     j.bonusCamp = NEUTRES.dureeBonusCamp;
     annonce(
       etat,

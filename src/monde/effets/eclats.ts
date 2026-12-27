@@ -3,7 +3,7 @@
 import type { Eclat, Etat, Vec } from '../../simulation/types';
 import type { Brume } from '../brume';
 import { colonne, fumees, montee } from './briques-ciel';
-import { surgit } from './briques-elan';
+import { sillage, surgit } from './briques-elan';
 import { choc, gerbe, marque, trace, type Brique, type Effets, type Theme } from './palette';
 import { recetteDe } from './recettes';
 
@@ -36,11 +36,13 @@ const ORDINAIRES: Record<Eclat['genre'], readonly Brique[]> = {
   thunes: [gerbe(7, 3, 'piece', 1.2)],
   apparition: [colonne(1, 9), marque('runes', 1), montee(12, 'lueur')],
   mascotte: [colonne(5, 14), choc(), marque('runes', 2.4), gerbe(30, 8)],
+  souffle: [sillage(34), choc(0.1), gerbe(24, 5, 'flamme'), trace('brulure', 2.5)],
   plante: [marque('ondes', 0.8), montee(14, 'feuille'), gerbe(8, 3, 'petale')],
 };
 /** Secousse de la caméra selon l'éclat, en mètres. */
 const SECOUSSES: Partial<Record<Eclat['genre'], number>> = {
   explosion: 0.3,
+  souffle: 0.2,
   effondrement: 0.55,
   mascotte: 0.5,
 };

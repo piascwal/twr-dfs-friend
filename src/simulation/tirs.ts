@@ -77,7 +77,7 @@ export function tireSur(
 function armeDe(etat: Etat, b: Batiment): { degats: number; portee: number; cadence: number } | null {
   const base =
     b.type === 'tour'
-      ? { degats: TOURS.degats, portee: TOURS.portee, cadence: TOURS.cadence }
+      ? { degats: TOURS.degats[b.rang] ?? 0, portee: TOURS.portee, cadence: TOURS.cadence }
       : tirDe(b.type, b.niveau);
   if (!base) return null;
   const bonus = bonusDe(etat, b.siege);

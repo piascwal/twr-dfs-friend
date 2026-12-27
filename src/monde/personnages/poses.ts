@@ -74,14 +74,15 @@ export function imageUnite(
   frappe: number,
   chute: number | null,
 ): Image | null {
-  const nom = chute !== null ? 'KO' : frappe > 0 ? 'Attaque' : 'Marche';
+  const nom =
+    chute !== null ? 'KO' : frappe > 0 ? 'Attaque' : bouge || !planche.has('Repos') ? 'Marche' : 'Repos';
   const anim = planche.get(nom);
   if (!anim) return null;
   const part = chute ?? (frappe > 0 ? 1 - frappe / DUREE_FRAPPE : null);
   const image =
     part !== null
       ? Math.max(0, Math.min(anim.images - 1, Math.floor(part * anim.images)))
-      : bouge
+      : bouge || nom === 'Repos'
         ? Math.floor(temps * anim.fps) % anim.images
         : 0;
   return { anim, image, opacite: chute === null ? 1 : Math.min(1, (1 - chute) * 3), elan: 0 };

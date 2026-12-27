@@ -1,20 +1,28 @@
 /* Tous les personnages de la partie, en images : héros, troupes et créatures. Leur place glisse en douceur
    entre deux pas de la simulation ; une troupe vaincue s'écroule avant de disparaître. */
 import { COULEURS } from '../../donnees/equipes';
-import type { Etat, Heros, Siege, Unite, Vec } from '../../simulation/types';
+import type { FicheCarte } from '../plan';
+import type { Etat, GenreUnite, Heros, Siege, Unite, Vec } from '../../simulation/types';
 import type { Axes } from '../projection';
 import { hauteurMarche } from '../relief';
 import { Figures, PEINTURES } from './figures';
 import {
-  estMonstre,
+  GARDIENS,
   imageNeutre,
   imagesTroupe,
-  NEUTRES,
+  SCULPTEES,
   sommet,
   TAILLE_HEROS,
   tailleUnite,
 } from './gabarits';
-import { plancheHeros, plancheUnite, textureOmbres, type Animation, type Planche } from './planches';
+import {
+  plancheCreature,
+  plancheHeros,
+  plancheUnite,
+  textureOmbres,
+  type Animation,
+  type Planche,
+} from './planches';
 import { imageHeros, imageUnite, type Image } from './poses';
 
 type Couleur = readonly [number, number, number];
@@ -73,7 +81,10 @@ export class Troupe {
   private readonly tombes: (Suivi & { id: number; depuis: number })[] = [];
   private readonly ombre: Animation;
 
-  constructor(private readonly axes: Axes) {
+  constructor(
+    private readonly axes: Axes,
+    private readonly carte: FicheCarte,
+  ) {
     this.figures = new Figures(axes);
     const image = textureOmbres();
     this.ombre = { image, u: 0, v: 0, du: 0.5, dv: 1, parLigne: 2, debut: 0, images: 2, fps: 1, largeur: 1, hauteur: 1, pied: 0.5 }; // prettier-ignore
@@ -90,7 +101,10 @@ export class Troupe {
           this.troupes.set(`${h}/${g}`, await plancheUnite(imagesTroupe(h, g), false)),
         ),
       ),
-      ...NEUTRES.map(async (id) => this.troupes.set(id, await plancheUnite([id], estMonstre(id)))),
+      ...GARDIENS.map(async (id) => this.troupes.set(id, await plancheUnite([id], true))),
+      ...(Object.entries(SCULPTEES) as [GenreUnite, string][]).map(async ([genre, id]) =>
+        this.troupes.set(id, await plancheCreature(this.carte, id, tailleUnite(genre))),
+      ),
     ];
     let faites = 0;
     await Promise.all(taches.map((t) => t.then(() => avance(++faites / taches.length))));

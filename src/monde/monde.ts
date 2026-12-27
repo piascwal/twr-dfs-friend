@@ -69,7 +69,7 @@ export class Monde {
     const { axes } = this.camera;
     this.carte = new CartePeinte(siege, this.camera, fiche.cuisson);
     this.vignettes = new Vignettes(axes, fiche);
-    this.troupe = new Troupe(axes);
+    this.troupe = new Troupe(axes, fiche);
     this.base = new Base(this.vignettes);
     this.reperes = new Reperes(this.effets, siege);
     const e = this.effets;
@@ -100,7 +100,7 @@ export class Monde {
   private async prepareSolides(): Promise<void> {
     const elans = await Promise.all(ELANS.map((id) => this.elan(id)));
     const marche = (id: string): Animation | undefined => this.troupe.animation(id, 'Marche');
-    const images = { pic: elans[0], roc: elans[1], rodeur: marche('bestiole'), taureau: marche('mascotte-taureau'), titan: marche('boss') }; // prettier-ignore
+    const images = { pic: elans[0], roc: elans[1], rodeur: marche('loup'), taureau: marche('mascotte-taureau'), titan: marche('dragon') }; // prettier-ignore
     const presentes = Object.fromEntries(Object.entries(images).filter(([, a]) => a));
     this.effets.solides.branche(this.troupe.figures, presentes, this.camera.axes.droite);
   }

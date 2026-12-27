@@ -35,6 +35,8 @@ export const OBJETS = [
   'tour',
   'obelisque',
   'taniere',
+  'fontaine',
+  'fontaine-vide',
   'coffre',
   'floraison',
   'phare',

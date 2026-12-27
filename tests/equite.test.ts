@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { NEUTRES } from '../src/donnees/reglages';
 import { ANTENNES, CAMPS, LIEUX_BOSS, POINTS_COLIS, positionQg } from '../src/simulation/carte';
 import { creePartie } from '../src/simulation/etat';
-import { HERBES, LIEUX_PLANTES, SCENES_MASCOTTE } from '../src/simulation/lieux';
+import { HERBES, LIEUX_FONTAINES, LIEUX_PLANTES, SCENES_MASCOTTE } from '../src/simulation/lieux';
 import { mascotteTombee } from '../src/simulation/mascottes';
 import { agitNeutres } from '../src/simulation/neutres';
 import { CASES, bloque } from '../src/simulation/terrain';
@@ -29,6 +29,7 @@ describe('carte équitable', () => {
     const lieux: Vec[] = [
       ...LIEUX_PLANTES.map((p) => p.pos),
       ...CAMPS.map((c) => c.pos),
+      ...LIEUX_FONTAINES,
       ...ANTENNES,
       ...POINTS_COLIS,
       ...HERBES.map((h) => h.pos),

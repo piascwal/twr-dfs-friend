@@ -3,7 +3,15 @@
 import { Color, Mesh, PlaneGeometry, Scene, ShadowMaterial, Vector3 } from 'three';
 import { TAILLE_CARTE } from '../src/donnees/reglages';
 import { ornements } from '../src/monde/decor';
-import { COTE_TUILE, FINESSE, LOIN, TUILE, tuilesDe, type FicheVignette } from '../src/monde/plan';
+import {
+  COTE_TUILE,
+  FINESSE,
+  LOIN,
+  TUILE,
+  tuilesDe,
+  type FicheCreature,
+  type FicheVignette,
+} from '../src/monde/plan';
 import { axesDe, versNous } from '../src/monde/projection';
 import { textureSol } from '../src/monde/sol';
 import { UNIFORMES } from '../src/monde/uniformes';
@@ -11,6 +19,7 @@ import { ELANS, VIGNETTES } from '../src/monde/vignettes';
 import { positionQg } from '../src/simulation/carte';
 import type { Siege, Vec } from '../src/simulation/types';
 import { dresseBase, peintAccueil } from './accueil';
+import { CREATURES, photographieCreature } from './bestiaire';
 import { creeEau } from './eau';
 import { couleurCamp, Figurants } from './figurants';
 import { poseTexturePierre } from './foule';
@@ -192,6 +201,12 @@ async function accueil(): Promise<Images> {
   return { 'accueil.webp': image };
 }
 
+/** La planche d'une créature. */
+async function creature(id: string): Promise<{ fiche: FicheCreature; images: Images }> {
+  const { fiche, planche } = await photographieCreature(peintre, env, id);
+  return { fiche, images: { [`creatures/${id}.webp`]: encode(planche, 0.86) } };
+}
+
 const atelier = {
   accueil,
   blocs,
@@ -199,7 +214,9 @@ const atelier = {
   commenceVue,
   vueLoin: (siege: Siege): Images => ({ [`vue-${siege}/loin.webp`]: encode(loin, 0.8) }),
   vignette,
-  noms: [...VIGNETTES, ...ELANS],
+  creature,
+  creatures: Object.keys(CREATURES),
+  vignettes: [...VIGNETTES, ...ELANS],
 };
 export type Atelier = typeof atelier;
 (window as unknown as { atelier: Atelier }).atelier = atelier;

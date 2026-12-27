@@ -1,5 +1,6 @@
 /* Le héros d'une IA : il accompagne ses recrues sur son avenue, se bat, va libérer un camp neutre ou
    ramasser un colis quand c'est près, et rentre se soigner quand il faiblit. */
+import { FONTAINES } from '../donnees/creatures';
 import { familleDe } from '../donnees/heros';
 import { HEROS } from '../donnees/reglages';
 import { capaciteDe } from './capacites';
@@ -9,7 +10,7 @@ import { devantQg } from './marche';
 import { plusProche } from './combat';
 import { meneur, reglageDifficulte } from './difficulte';
 import { siegesVivants } from './etat';
-import type { Commande, Etat, Heros, Siege, Vec } from './types';
+import type { Commande, Etat, Heros, Siege, SorteCamp, Vec } from './types';
 
 /** Distance à laquelle le héros de l'IA va chercher la bagarre. */
 const AGRESSIVITE = 12;
@@ -17,6 +18,11 @@ const AGRESSIVITE = 12;
 const REPLI = 0.3;
 /** Distance max pour faire un détour vers un colis ou un camp. */
 const DETOUR = 26;
+
+/** Niveau du héros à partir duquel une IA s'attaque à chaque sorte de camp. */
+const NIVEAU_CAMP: Record<SorteCamp, number> = { meute: 2, toile: 3, givre: 5, repaire: 6 };
+/** Part de vie qu'une IA attend de retrouver à une fontaine, et distance où elle fait halte. */
+const REPRISE = 0.85;
 
 const vers = (de: Vec, a: Vec): Vec => ({ x: a.x - de.x, y: a.y - de.y });
 
@@ -47,15 +53,17 @@ function front(etat: Etat, siege: Siege): Vec {
       (!meilleur || distance(u.pos, maison) > distance(meilleur, maison))
     )
       meilleur = u.pos;
-  return meilleur ?? pointSurRoute(siege, route, 37);
+  return meilleur ?? pointSurRoute(siege, route, 46);
 }
 
-/** Un colis ou un camp occupé pas trop loin (camps seulement à partir du niveau 3). */
+/** Un colis ou un camp occupé pas trop loin (chaque sorte de camp à partir d'un certain niveau). */
 function detour(etat: Etat, h: Heros): Vec | null {
   const colis = etat.coffres.find((c) => distance(c.pos, h.pos) < DETOUR);
   if (colis) return colis.pos;
-  if (h.niveau < 3 || h.pv < h.pvMax * 0.7) return null;
-  const camp = etat.camps.find((c) => c.retour === 0 && distance(c.pos, h.pos) < DETOUR);
+  if (h.pv < h.pvMax * 0.7) return null;
+  const camp = etat.camps.find(
+    (c) => c.retour === 0 && h.niveau >= NIVEAU_CAMP[c.sorte] && distance(c.pos, h.pos) < DETOUR,
+  );
   return camp ? camp.pos : null;
 }
 
@@ -90,12 +98,25 @@ function combat(etat: Etat, h: Heros): Commande[] | null {
   return commandes;
 }
 
+/** La fontaine qui coule la plus proche, si elle est moins loin que la base. */
+function fontaineProche(etat: Etat, h: Heros): Vec | null {
+  let mieux: Vec | null = null;
+  let ecart = distance(h.pos, positionQg(h.siege));
+  for (const f of etat.fontaines) {
+    const d = distance(h.pos, f.pos);
+    if (f.retour <= 0 && d < ecart) [mieux, ecart] = [f.pos, d];
+  }
+  return mieux;
+}
+
 /** Ce que fait le héros de l'IA ; `travaux` : il a de quoi bâtir et doit repasser par sa base. */
 export function decisionHeros(etat: Etat, h: Heros, travaux = false): Commande[] {
   if (h.reapparition > 0) return [];
-  if (h.pv < h.pvMax * REPLI) {
-    return [marche(h, devantQg(h.siege))];
-  }
+  const source = fontaineProche(etat, h);
+  if (h.pv < h.pvMax * REPLI) return [marche(h, source ?? devantQg(h.siege))];
+  // déjà au bord de l'eau : il finit de se soigner
+  if (source && h.pv < h.pvMax * REPRISE && distance(h.pos, source) < FONTAINES.rayon)
+    return [{ type: 'deplace', siege: h.siege, x: 0, y: 0 }];
   const bagarre = combat(etat, h);
   if (bagarre) return bagarre;
   if (travaux) return [marche(h, devantQg(h.siege))];

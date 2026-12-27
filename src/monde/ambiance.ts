@@ -61,6 +61,8 @@ export function ambiance(etat: Etat, brume: Brume, e: Effets, cam: CameraJeu, dt
   for (const p of etat.plantes)
     if (p.repousse <= 0 && vu(p.pos) && parfois(5))
       monte(p.pos, PLANTES[p.sorte].motif, PLANTES[p.sorte].couleur, 0.7, 0.5, 0.26);
+  for (const f of etat.fontaines)
+    if (f.retour <= 0 && vu(f.pos) && parfois(9)) monte(f.pos, 'croix', 0x7dffc0, 1.6, 0.6, 0.3);
   for (const b of etat.batiments) {
     if (!vu(b.pos)) continue;
     const abime = 1 - b.pv / b.pvMax;
