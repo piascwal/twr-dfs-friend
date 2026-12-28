@@ -1,8 +1,5 @@
-/* L'allure d'un personnage de papier : il pivote pour changer de côté, rebondit en marchant, se tasse puis
+/* L'allure des héros, personnages de papier : il pivote pour changer de côté, rebondit en marchant, se tasse puis
    s'étire en frappant, et blanchit sous un coup. Rien que des nombres, à partir du temps. */
-
-/** Héros montrés ainsi ; les autres gardent l'affichage simple. */
-export const EN_RELIEF: ReadonlySet<string> = new Set(['mat']);
 
 export interface Allure {
   /** Demi-tour en cours : 0 regarde à droite, π à gauche. */

@@ -18,7 +18,7 @@ interface Vu {
 
 const NEUTRE: Omit<Theme, 'forte' | 'claire' | 'seconde'> = { motif: 'lueur', autre: 'etincelle' };
 
-export function themeDe(p: Projectile): Theme {
+function themeDe(p: Projectile): Theme {
   const heros = p.image?.split('-attaques')[0] ?? '';
   const connu = RECETTES[heros];
   if (connu) return connu.theme;
