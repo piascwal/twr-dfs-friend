@@ -203,11 +203,7 @@ async function accueil(): Promise<Images> {
 }
 
 /** Les icônes de l'application. */
-async function icone(): Promise<Images> {
-  eclaireEtabli({ x: TAILLE_CARTE / 2, y: TAILLE_CARTE / 2 }, axesDe(0));
-  ombre.visible = false;
-  return peintIcones(peintre.rendu, etabli, sculptures);
-}
+const icone = (): Promise<Images> => peintIcones(peintre.rendu, env);
 
 /** La planche d'une créature. */
 async function creature(id: string): Promise<{ fiche: FicheCreature; images: Images }> {

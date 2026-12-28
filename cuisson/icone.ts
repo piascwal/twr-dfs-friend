@@ -1,16 +1,17 @@
-/* L'icône de l'application : la citadelle et son cristal, vus d'en bas, devant un soleil d'or dans la nuit. */
-import { ACESFilmicToneMapping, Color, PerspectiveCamera, type Scene, type WebGLRenderer } from 'three';
-import { TAILLE_CARTE } from '../src/donnees/reglages';
-import { axesDe, versNous } from '../src/monde/projection';
-import type { Figurants } from './figurants';
+/* L'icône de l'application : la tour tient tête au grand dragon, le tir du cristal contre le souffle de feu. */
+import type { Texture, WebGLRenderer } from 'three';
+import { photoDragon, photoTour } from './icone-modeles';
 
 const COTE = 1024;
-const MODELE = 'citadelle-n3';
-const COULEUR = 0x2f8bff;
-/** Où se place l'œil, et le point visé (mètres). */
-const OEIL = { recul: 24, haut: 6, vise: 6.9 };
-/** Centre du cristal dans l'image détourée (parts du côté). */
-const CRISTAL = { x: 0.5, y: 0.29 };
+/** Place des adversaires dans l'image (coin et côté), puis des points d'où part chaque tir. */
+const TOUR = { x: -270, y: 415, cote: 1060 };
+const DRAGON = { x: 336, y: -299, cote: 1358 };
+const CRISTAL: Point = [260, 575];
+const GUEULE: Point = [590, 418];
+/** Là où les deux tirs se heurtent. */
+const CHOC: Point = [398, 500];
+
+type Point = readonly [x: number, y: number];
 
 function toile(cote: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
   const t = document.createElement('canvas');
@@ -21,90 +22,102 @@ function toile(cote: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
   return [t, c];
 }
 
-function halo(c: CanvasRenderingContext2D, [x, y, r]: [number, number, number], teintes: string[]): void {
+function halo(c: CanvasRenderingContext2D, [x, y]: Point, r: number, teintes: string[]): void {
   const g = c.createRadialGradient(x, y, 0, x, y, r);
   teintes.forEach((t, i) => g.addColorStop(i / (teintes.length - 1), t));
   c.fillStyle = g;
-  c.fillRect(0, 0, COTE, COTE);
+  c.fillRect(x - COTE * 2, y - COTE * 2, COTE * 4, COTE * 4);
 }
 
-/** La nuit, et le soleil dont les rayons partent de derrière la tour. */
-function fond(c: CanvasRenderingContext2D): void {
-  const m = COTE / 2;
-  const y = COTE * 0.5;
-  halo(c, [m, y, COTE * 0.75], ['#ffe7ab', '#f0a63c', '#3f4f94', '#1c2c62', '#0d1530']);
+/** Pointes qui partent d'un centre : les rayons du ciel, puis l'éclat du choc. */
+function pointes(c: CanvasRenderingContext2D, [x, y]: Point, n: number, r: number, teinte: string): void {
+  c.fillStyle = teinte;
+  c.beginPath();
+  for (let i = 0; i < n * 2; i++) {
+    const a = (i / n) * Math.PI + 0.2;
+    // longueurs inégales, toujours les mêmes d'une cuisson à l'autre
+    const l = i % 2 ? r * 0.36 : r * (0.7 + 0.3 * Math.sin(i * 2.4));
+    c.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l);
+  }
+  c.fill();
+}
+
+function ciel(c: CanvasRenderingContext2D): void {
+  halo(c, CHOC, COTE * 0.95, ['#ffb24a', '#c2477a', '#4a3aa8', '#1d2a70', '#0a1030']);
   c.save();
-  c.translate(m, y);
-  for (let i = 0; i < 16; i++) {
-    c.rotate(Math.PI / 8);
-    const g = c.createLinearGradient(0, 0, 0, -COTE * 0.72);
-    g.addColorStop(0, 'rgba(255,231,171,0.55)');
-    g.addColorStop(1, 'rgba(255,200,110,0)');
+  c.translate(...CHOC);
+  for (let i = 0; i < 14; i++) {
+    c.rotate((Math.PI * 2) / 14);
+    const g = c.createLinearGradient(0, 0, COTE, 0);
+    g.addColorStop(0, 'rgba(255,220,150,0.4)');
+    g.addColorStop(1, 'rgba(130,150,255,0.06)');
     c.fillStyle = g;
     c.beginPath();
     c.moveTo(0, 0);
-    c.lineTo(-COTE * 0.07, -COTE * 0.75);
-    c.lineTo(COTE * 0.07, -COTE * 0.75);
+    c.lineTo(COTE * 1.2, -COTE * 0.13);
+    c.lineTo(COTE * 1.2, COTE * 0.13);
     c.fill();
   }
   c.restore();
 }
 
-/** Photographie la citadelle seule, détourée. */
-async function citadelle(
-  rendu: WebGLRenderer,
-  scene: Scene,
-  sculptures: Figurants,
-): Promise<HTMLCanvasElement> {
-  const m = TAILLE_CARTE / 2;
-  const axes = axesDe(0);
-  await sculptures.prepare([MODELE]);
-  sculptures.commence();
-  sculptures.montre(MODELE, { x: m, y: m }, 0, {
-    cap: versNous(axes),
-    taille: 1,
-    couleur: new Color(COULEUR),
+/** Un tir en fuseau, de sa source jusqu'au choc : large et coloré dehors, blanc au cœur. */
+function tir(
+  c: CanvasRenderingContext2D,
+  de: Point,
+  large: readonly [number, number],
+  teintes: string[],
+): void {
+  const [dx, dy] = [CHOC[0] - de[0], CHOC[1] - de[1]];
+  const l = Math.hypot(dx, dy);
+  const [nx, ny] = [-dy / l, dx / l];
+  teintes.forEach((teinte, i) => {
+    const k = 1 - i / teintes.length;
+    const [a, b] = [large[0] * k, large[1] * k];
+    c.fillStyle = teinte;
+    c.shadowColor = teintes[0] ?? teinte;
+    c.shadowBlur = i ? 0 : 50;
+    c.beginPath();
+    c.moveTo(de[0] + nx * a, de[1] + ny * a);
+    c.lineTo(CHOC[0] + nx * b, CHOC[1] + ny * b);
+    c.lineTo(CHOC[0] - nx * b, CHOC[1] - ny * b);
+    c.lineTo(de[0] - nx * a, de[1] - ny * a);
+    c.fill();
   });
-  sculptures.finit();
-  const camera = new PerspectiveCamera(32, 1, 0.5, 200);
-  camera.position.set(m - axes.devant.x * OEIL.recul, OEIL.haut, m - axes.devant.y * OEIL.recul);
-  camera.lookAt(m, OEIL.vise, m);
-  rendu.toneMapping = ACESFilmicToneMapping;
-  rendu.setRenderTarget(null);
-  rendu.setSize(COTE * 2, COTE * 2, false);
-  rendu.clear();
-  rendu.render(scene, camera);
-  const [t, c] = toile(COTE);
-  c.drawImage(rendu.domElement, 0, 0, COTE, COTE);
-  return t;
+  c.shadowBlur = 0;
 }
 
-/** Assemble l'icône pleine page ; `part` : place prise par la citadelle. */
-function assemble(tour: HTMLCanvasElement, part: number): HTMLCanvasElement {
+/** Un adversaire, cerné de nuit pour rester lisible en tout petit. */
+function campe(c: CanvasRenderingContext2D, image: HTMLCanvasElement, p: typeof TOUR): void {
+  c.shadowColor = '#080b1e';
+  c.shadowBlur = 16;
+  for (let i = 0; i < 3; i++) c.drawImage(image, p.x, p.y, p.cote, p.cote);
+  c.shadowBlur = 0;
+}
+
+/** Assemble l'icône pleine page ; `part` : réduction de la scène, pour les découpes d'Android. */
+function assemble(tour: HTMLCanvasElement, dragon: HTMLCanvasElement, part = 1): HTMLCanvasElement {
   const [t, c] = toile(COTE);
-  fond(c);
-  const l = COTE * part;
-  const x = (COTE - l) / 2;
-  const y = COTE - l; // le pied de la tour touche toujours le bas
-  c.shadowColor = 'rgba(8,10,24,0.75)';
-  c.shadowBlur = COTE * 0.035;
-  c.drawImage(tour, x, y, l, l);
-  c.shadowColor = 'transparent';
+  const bord = (COTE * (1 - part)) / 2;
+  c.setTransform(part, 0, 0, part, bord, bord);
+  ciel(c);
+  campe(c, dragon, DRAGON);
+  campe(c, tour, TOUR);
+  tir(c, GUEULE, [22, 74], ['#ff5a14', '#ff9a1f', '#ffd84a', '#fff6c8']);
+  tir(c, CRISTAL, [26, 60], ['#1668ff', '#3fa9ff', '#a5e6ff', '#ffffff']);
   c.globalCompositeOperation = 'lighter';
-  halo(c, [x + l * CRISTAL.x, y + l * CRISTAL.y, l * 0.2], ['rgba(110,190,255,0.55)', 'rgba(60,140,255,0.2)', 'rgba(40,110,255,0)']); // prettier-ignore
+  halo(c, CHOC, 200, ['rgba(255,240,200,0.9)', 'rgba(255,170,70,0.35)', 'rgba(255,110,40,0)']);
+  halo(c, CRISTAL, 150, ['rgba(120,200,255,0.8)', 'rgba(50,130,255,0.25)', 'rgba(40,110,255,0)']);
   c.globalCompositeOperation = 'source-over';
-  const g = c.createLinearGradient(0, COTE * 0.72, 0, COTE);
-  g.addColorStop(0, 'rgba(10,15,28,0)');
-  g.addColorStop(1, 'rgba(10,15,28,0.8)');
-  c.fillStyle = g;
-  c.fillRect(0, 0, COTE, COTE);
+  pointes(c, CHOC, 11, 165, '#ff9d2e');
+  pointes(c, CHOC, 11, 130, '#ffe68a');
+  pointes(c, CHOC, 11, 90, '#ffffff');
   return t;
 }
 
 /** Coins arrondis et liseré d'or, pour les systèmes qui montrent l'icône telle quelle. */
 function cadree(pleine: HTMLCanvasElement): HTMLCanvasElement {
   const [t, c] = toile(COTE);
-  const e = COTE * 0.028;
   c.beginPath();
   c.roundRect(0, 0, COTE, COTE, COTE * 0.2);
   c.clip();
@@ -114,7 +127,7 @@ function cadree(pleine: HTMLCanvasElement): HTMLCanvasElement {
   or.addColorStop(0.5, '#d2a85a');
   or.addColorStop(1, '#8a6428');
   c.strokeStyle = or;
-  c.lineWidth = e * 2;
+  c.lineWidth = COTE * 0.05;
   c.stroke();
   return t;
 }
@@ -125,20 +138,17 @@ function png(image: HTMLCanvasElement, cote: number): string {
   return t.toDataURL('image/png');
 }
 
-/** Les quatre images attendues par les téléphones et les navigateurs (voir outils/manifeste.ts). */
-export async function peintIcones(
-  rendu: WebGLRenderer,
-  scene: Scene,
-  sculptures: Figurants,
-): Promise<Record<string, string>> {
-  const tour = await citadelle(rendu, scene, sculptures);
-  const pleine = assemble(tour, 1);
-  const encadree = cadree(assemble(tour, 0.98));
+/** Les quatre images attendues par les téléphones et les navigateurs (voir outils/pwa.ts). */
+export async function peintIcones(rendu: WebGLRenderer, env: Texture): Promise<Record<string, string>> {
+  const tour = await photoTour(rendu, env, COTE);
+  const dragon = await photoDragon(rendu, env, DRAGON.cote);
+  const pleine = assemble(tour, dragon);
+  const encadree = cadree(pleine);
   return {
     'icone/icone-512.png': png(encadree, 512),
     'icone/icone-192.png': png(encadree, 192),
-    // Android découpe jusqu'à 20 % du bord : la citadelle tient dans le disque central
-    'icone/masquable-512.png': png(assemble(tour, 0.92), 512),
+    // Android découpe jusqu'à 20 % du bord : les adversaires tiennent dans le disque central
+    'icone/masquable-512.png': png(assemble(tour, dragon, 0.86), 512),
     'icone/apple-180.png': png(pleine, 180),
   };
 }
