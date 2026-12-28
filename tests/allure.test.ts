@@ -3,7 +3,7 @@ import { allure, pivote, type Gestes } from '../src/monde/personnages/allure';
 
 const calme: Gestes = { tour: 0, marche: null, frappe: null, touche: 99, aTerre: false };
 
-describe('allure d’un héros en relief', () => {
+describe('allure d’un héros', () => {
   it('au repos, il ne bouge pas', () => {
     expect(allure(calme)).toEqual({ tour: 0, saut: 0, etirement: 1, penche: 0, eclair: 0 });
   });

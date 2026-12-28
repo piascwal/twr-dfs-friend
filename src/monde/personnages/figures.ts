@@ -44,19 +44,12 @@ export interface Figure {
   tour?: number;
   etirement?: number;
   penche?: number;
-  /** En relief seulement : liseré lumineux et lueur voisine. */
+  /** Héros seulement : liseré lumineux. */
   contour?: { teinte: readonly [number, number, number]; force: number };
-  lampe?: Lampe | null;
 }
 
-/** Une lueur qui éclaire un personnage : couleur (déjà à sa force) et direction d'où elle vient à l'écran. */
-export interface Lampe {
-  teinte: readonly [number, number, number];
-  angle: number;
-}
-
-/** Comment une image se dessine : au sol sous les personnages, debout, debout en relief, ou en ombre portée. */
-export type Rendu = 'sol' | 'debout' | 'relief' | 'ombre';
+/** Comment une image se dessine : au sol sous les personnages, debout, héros, ou en ombre portée. */
+export type Rendu = 'sol' | 'debout' | 'heros' | 'ombre';
 
 const TAILLES = {
   aPied: 4,
@@ -66,14 +59,12 @@ const TAILLES = {
   aEtat: 2,
   aAllure: 4,
   aContour: 4,
-  aLampe: 4,
 } as const;
 type Nom = keyof typeof TAILLES;
-const DU_RELIEF: readonly Nom[] = ['aContour', 'aLampe'];
+const DES_HEROS: readonly Nom[] = ['aContour'];
 /** Sur la tranche, une feuille garde un peu d'épaisseur. */
 const TRANCHE = 0.1;
 const BLANC = [1, 1, 1] as const;
-const NOIR = [0, 0, 0] as const;
 
 class Lot {
   readonly meshs: Mesh[] = [];
@@ -92,7 +83,7 @@ class Lot {
     this.geometrie.index = plan.index;
     for (const nom of ['position', 'uv']) this.geometrie.setAttribute(nom, plan.getAttribute(nom));
     for (const nom of Object.keys(TAILLES) as Nom[]) {
-      if (rendu !== 'relief' && DU_RELIEF.includes(nom)) continue;
+      if (rendu !== 'heros' && DES_HEROS.includes(nom)) continue;
       const a = new InstancedBufferAttribute(new Float32Array(max * TAILLES[nom]), TAILLES[nom]);
       a.setUsage(DynamicDrawUsage);
       this.geometrie.setAttribute(nom, a);
@@ -105,7 +96,7 @@ class Lot {
           vertexShader: SOMMETS,
           fragmentShader: FRAGMENTS,
           uniforms: { ...axes, uImage: { value: image }, uCache: { value: cache ? 1 : 0 } },
-          defines: rendu === 'relief' ? { RELIEF: '' } : rendu === 'ombre' ? { OMBRE: '' } : {},
+          defines: rendu === 'heros' ? { LISERE: '' } : rendu === 'ombre' ? { OMBRE: '' } : {},
           transparent: true,
           depthWrite: !sol && !cache,
           ...(cache ? { depthFunc: GreaterDepth } : {}),
@@ -126,7 +117,7 @@ class Lot {
   ajoute(a: Animation, g: Figure): void {
     if (this.n >= this.max) return;
     const i = this.n++;
-    const { aPied, aTaille, aCase, aTeinte, aEtat, aAllure, aContour, aLampe } = this.attributs;
+    const { aPied, aTaille, aCase, aTeinte, aEtat, aAllure, aContour } = this.attributs;
     const rang = a.debut + g.image;
     const pose = this.rendu === 'ombre' ? 2 : g.plat ? 1 : 0;
     aPied.setXYZW(i, g.x, g.z, g.y, pose);
@@ -145,9 +136,8 @@ class Lot {
     const face = Math.cos(tour);
     const cote = Math.max(TRANCHE, Math.abs(face)) * (face < 0 ? -1 : 1);
     aAllure.setXYZW(i, cote, Math.sin(tour), g.etirement ?? 1, g.penche ?? 0);
-    if (this.rendu !== 'relief') return;
+    if (this.rendu !== 'heros') return;
     aContour.setXYZW(i, ...(g.contour?.teinte ?? BLANC), g.contour?.force ?? 0);
-    aLampe.setXYZW(i, ...(g.lampe?.teinte ?? NOIR), g.lampe?.angle ?? 0);
   }
 
   finit(): void {
@@ -165,7 +155,7 @@ class Lot {
 export class Figures {
   readonly groupe = new Group();
   private readonly lots = new Map<Texture, Lot>();
-  /** Ombres portées des personnages en relief, tirées de leurs propres images. */
+  /** Ombres portées des héros, tirées de leurs propres images. */
   private readonly ombres = new Map<Texture, Lot>();
   private readonly axes: ReturnType<typeof uniformesAxes>;
 
@@ -173,11 +163,11 @@ export class Figures {
     this.axes = uniformesAxes(axes);
   }
 
-  /** Annonce une image d'avance ; `sol` passe sous les personnages, `relief` ajoute son ombre portée. */
+  /** Annonce une image d'avance ; `sol` passe sous les personnages, `heros` ajoute son ombre portée. */
   declare(image: Texture, max = 120, rendu: Rendu = 'debout'): void {
     if (this.lots.has(image)) return;
     this.ouvre(this.lots, image, max, rendu);
-    if (rendu === 'relief') this.ouvre(this.ombres, image, max, 'ombre');
+    if (rendu === 'heros') this.ouvre(this.ombres, image, max, 'ombre');
   }
 
   private ouvre(lots: Map<Texture, Lot>, image: Texture, max: number, rendu: Rendu): void {
@@ -199,7 +189,7 @@ export class Figures {
     this.lots.get(a.image)?.ajoute(a, g);
   }
 
-  /** L'ombre d'un personnage en relief, étendue au sol à l'opposé du soleil. */
+  /** L'ombre d'un héros, étendue au sol à l'opposé du soleil. */
   porte(a: Animation, g: Figure): void {
     this.ombres.get(a.image)?.ajoute(a, g);
   }
