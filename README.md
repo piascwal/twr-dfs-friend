@@ -64,7 +64,20 @@ npm run cuisson              # vignettes et quatre vues, dans ../sprite-bank/car
 npm run cuisson -- --vues "" --vignettes citadelle-2,tour   # seulement deux images
 npm run cuisson -- --vues "" --vignettes "" --creatures dragon   # une créature
 npm run cuisson -- --vues "" --vignettes "" --creatures "" --accueil       # le décor des menus
+npm run cuisson -- --vues "" --vignettes "" --creatures "" --icone         # l'icône de l'application
 ```
+
+## Installé et hors ligne
+
+Le jeu est une application web : l'accueil propose **Installer le jeu**, qui s'ouvre ensuite en plein écran paysage.
+Le solo se joue sans réseau dès que l'accueil affiche « Prêt hors ligne » ; le Wi-Fi a toujours besoin d'Internet.
+
+- Le **veilleur** (`src/hors-ligne/veilleur.ts`, construit dans `sw.js`) garde le code et les images sur l'appareil. À la
+  construction, `outils/pwa.ts` écrit le manifeste et l'inventaire des fichiers (empreinte de chacun).
+- `reserve.ts` télécharge en silence les images du solo (environ 19 Mo), jamais pendant une partie ni si le téléphone
+  économise ses données. Ce qui sert au solo est décidé par `sorteDe` (`tri.ts`) : **une nouvelle sorte d'image doit y passer**.
+- Une mise à jour ne reprend que les fichiers changés. Trouvée à l'ouverture, elle s'installe seule ; sinon, le bandeau la propose.
+- `npm run dev` n'a pas de veilleur : pour l'essayer, `npm run build` puis `npm run preview`.
 
 Les commandes sont dans le jeu : **Réglages > Commandes**.
 
@@ -93,6 +106,8 @@ pour récupérer de nouvelles images de la banque.
 | `src/moteur/`     | Boucle, écran, audio et musique synthétisés, stockage, version et mise à jour                                       |
 | `src/monde/`      | Ce qu'on voit : carte peinte, personnages, brume, caméra, effets, et `dessus/` (barres de vie, chiffres, minicarte) |
 | `cuisson/`        | Outil qui sculpte et peint la carte et les bâtiments ; jamais livré aux joueurs                                     |
+| `src/hors-ligne/` | Application installée : veilleur, réserve d'images, mise à jour, installation                                       |
+| `outils/`         | Construction : manifeste et inventaire des fichiers hors ligne                                                      |
 | `src/ui/`         | Menus, choix du héros, HUD centré sur le héros, fiches, talents, boutique, icônes, réglages                         |
 | `src/jeu/`        | Enchaînement des écrans, sessions (solo / hôte / invité), commandes, salon Wi-Fi                                    |
 | `src/reseau/`     | Protocole lan-kit : annonces, messages validés, instantanés de l'état                                               |

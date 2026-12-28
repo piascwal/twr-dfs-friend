@@ -23,6 +23,7 @@ import { CREATURES, photographieCreature } from './bestiaire';
 import { creeEau } from './eau';
 import { couleurCamp, Figurants } from './figurants';
 import { poseTexturePierre } from './foule';
+import { peintIcones } from './icone';
 import { eclaire, environnement, versSoleil } from './lumiere';
 import { chargeMonde } from './matieres';
 import { Peintre, type Cadre } from './peintre';
@@ -201,6 +202,13 @@ async function accueil(): Promise<Images> {
   return { 'accueil.webp': image };
 }
 
+/** Les icônes de l'application. */
+async function icone(): Promise<Images> {
+  eclaireEtabli({ x: TAILLE_CARTE / 2, y: TAILLE_CARTE / 2 }, axesDe(0));
+  ombre.visible = false;
+  return peintIcones(peintre.rendu, etabli, sculptures);
+}
+
 /** La planche d'une créature. */
 async function creature(id: string): Promise<{ fiche: FicheCreature; images: Images }> {
   const { fiche, planche } = await photographieCreature(peintre, env, id);
@@ -209,6 +217,7 @@ async function creature(id: string): Promise<{ fiche: FicheCreature; images: Ima
 
 const atelier = {
   accueil,
+  icone,
   blocs,
   bloc,
   commenceVue,

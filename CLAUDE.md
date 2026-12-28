@@ -15,4 +15,5 @@
   commentaires en français.
 - Changer le terrain, le décor ou une sculpture oblige à relancer `npm run cuisson` et à publier la banque avant le jeu.
 - `src/` n'importe jamais `cuisson/`. Ce qui s'anime dans le monde s'écrit en recette d'effet (`src/monde/effets/recettes.ts`).
+- Le solo doit rester jouable sans réseau : toute image nouvelle doit être reconnue par `sorteDe` (`src/hors-ligne/tri.ts`).
 - On ne construit un bâtiment neuf qu'à la base ; l'améliorer se fait de n'importe où. On se déplace au clic.

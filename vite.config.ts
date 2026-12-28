@@ -3,6 +3,7 @@ import { execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
+import { appli } from './outils/pwa';
 
 const version = (JSON.parse(readFileSync('package.json', 'utf8')) as { version: string }).version;
 
@@ -31,6 +32,15 @@ function fichierVersion(): Plugin {
 export default defineConfig({
   base: './',
   define: { __VERSION__: JSON.stringify(version), __COMMIT__: JSON.stringify(commit) },
-  plugins: [fichierVersion()],
+  plugins: [fichierVersion(), appli()],
+  build: {
+    rolldownOptions: {
+      // le veilleur est construit à part, à la racine : il doit couvrir tout le jeu
+      input: { index: 'index.html', sw: 'src/hors-ligne/veilleur.ts' },
+      output: {
+        entryFileNames: ({ name }) => (name === 'sw' ? 'sw.js' : 'assets/[name]-[hash].js'),
+      },
+    },
+  },
   test: { environment: 'node' },
 });

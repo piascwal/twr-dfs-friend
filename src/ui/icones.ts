@@ -41,6 +41,7 @@ const TRACES: Record<string, string> = {
   musique: 'M9 4l12-2v14.5a3 3 0 1 1-2-2.8V6.5L11 8v10.5a3 3 0 1 1-2-2.8z',
   'musique-coupee': 'M9 4l12-2v5l-10 2v9.5a3 3 0 1 1-2-2.8zM2 3.5L3.5 2 22 20.5 20.5 22z',
   'plein-ecran': 'M3 3h7v3H6v4H3zM14 3h7v7h-3V6h-4zM3 14h3v4h4v3H3zM18 14h3v7h-7v-3h4z',
+  installer: 'M10 2h4v9h4l-6 7-6-7h4zM3 19h18v3H3z',
   reglages:
     'M10 2h4l.6 3 2.4 1 2.6-1.7 2.8 2.8-1.7 2.6 1 2.4 3 .6v4l-3 .6-1 2.4 1.7 2.6-2.8 2.8-2.6-1.7-2.4 1-.6 3h-4l-.6-3-2.4-1-2.6 1.7-2.8-2.8 1.7-2.6-1-2.4-3-.6v-4l3-.6 1-2.4-1.7-2.6 2.8-2.8 2.6 1.7 2.4-1zM12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8z',
   joueurs: GROUPE,
