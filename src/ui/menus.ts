@@ -1,5 +1,6 @@
 /* Écrans de menu : titre, pause et fin de partie. */
-import { pleinEcran } from '../moteur/ecran';
+import { metsAJour } from '../hors-ligne/releve';
+import { boutonsAppli, etatHorsLigne } from './appli';
 import { htmlBilan, type LigneBilan } from './bilan';
 import { bouton, boutonIcone, el } from './dom';
 
@@ -12,12 +13,16 @@ export interface ActionsTitre {
 /** Bandeau non bloquant « Nouvelle version » (titre, pause, fin seulement). */
 export function bandeauMiseAJour(version: string | null): HTMLElement | null {
   if (!version) return null;
-  return el(
-    'div',
-    { class: 'bandeau-maj' },
-    `Nouvelle version ${version}`,
-    bouton('Mettre à jour', () => location.reload(), 'btn principal'),
+  const b = bouton(
+    'Mettre à jour',
+    () => {
+      b.disabled = true;
+      b.textContent = 'Mise à jour…';
+      void metsAJour();
+    },
+    'btn principal',
   );
+  return el('div', { class: 'bandeau-maj' }, `Nouvelle version ${version}`, b);
 }
 
 export function ecranTitre(actions: ActionsTitre, nouvelleVersion: string | null): HTMLElement {
@@ -31,9 +36,9 @@ export function ecranTitre(actions: ActionsTitre, nouvelleVersion: string | null
       boutonIcone('jouer', 'Partir au combat', actions.solo, 'btn principal grand'),
       boutonIcone('wifi', 'Jouer en Wi-Fi', actions.wifi, 'btn grand'),
       boutonIcone('reglages', 'Réglages', actions.reglages, 'btn discret'),
-      boutonIcone('plein-ecran', 'Plein écran', pleinEcran, 'btn discret'),
+      ...boutonsAppli(),
     ),
-    el('div', { class: 'version' }, `v${__VERSION__}`),
+    el('div', { class: 'version' }, `v${__VERSION__}`, etatHorsLigne()),
     bandeauMiseAJour(nouvelleVersion),
   );
 }

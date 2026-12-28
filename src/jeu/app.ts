@@ -11,6 +11,7 @@ import type { JoueurPartie } from '../simulation/etat';
 import type { Siege } from '../simulation/types';
 import { ecranChoixHeros, type Bascule } from '../ui/choix-heros';
 import { ecranChargement } from '../ui/chargement';
+import { prepareAppli } from '../ui/appli';
 import { affiche, couche } from '../ui/dom';
 import type { LigneBilan } from '../ui/bilan';
 import { ecranFin, ecranPause, ecranTitre } from '../ui/menus';
@@ -41,6 +42,7 @@ export class App {
     private readonly dessus: HTMLCanvasElement,
   ) {
     void chargeCarte();
+    prepareAppli(() => !this.session && !document.hidden);
     this.audio.reglages(!this.prefs.son, this.prefs.volume, this.prefs.musique);
     window.addEventListener('pointerdown', () => this.audio.reveille(), { capture: true });
     surveilleMiseAJour(__VERSION__, (v) => {

@@ -1,6 +1,6 @@
 /* Peint la carte et les bâtiments, et range les images dans la banque :
      npm run cuisson -- [--vers ../sprite-bank/cartes/twr-dfs-friend] [--vues 0,1,2,3] [--vignettes citadelle-n1,…]
-                       [--creatures dragon,…] [--accueil]
+                       [--creatures dragon,…] [--accueil] [--icone]
    À refaire quand le terrain, le décor ou une sculpture change. Une vue prend environ sept minutes sans carte
    graphique ; plusieurs vues peuvent se peindre séparément. Demande Playwright et Chromium (non installés
    avec le jeu : `npm i --no-save playwright`). */
@@ -17,6 +17,7 @@ const { values: options } = parseArgs({
     vignettes: { type: 'string' },
     creatures: { type: 'string' },
     accueil: { type: 'boolean', default: false },
+    icone: { type: 'boolean', default: false },
   },
 });
 const liste = (texte) => (texte ? texte.split(',') : []);
@@ -91,8 +92,11 @@ try {
   const vignettes = await peintSorte(page, 'vignettes', options.vignettes, 'vignette');
   const creatures = await peintSorte(page, 'creatures', options.creatures, 'creature');
   if (options.accueil) range(await page.evaluate(() => window.atelier.accueil()));
+  if (options.icone) range(await page.evaluate(() => window.atelier.icone()));
   for (const v of liste(options.vues)) await peintVue(page, Number(v));
-  ecrisFiche(vignettes, creatures);
+  // la fiche ne parle ni du décor des menus ni de l'icône : sans autre image, elle ne change pas
+  const rienDeNeuf = !options.vues && options.vignettes === '' && options.creatures === '';
+  if (!rienDeNeuf) ecrisFiche(vignettes, creatures);
 } finally {
   await navigateur.close();
   await serveur.close();
